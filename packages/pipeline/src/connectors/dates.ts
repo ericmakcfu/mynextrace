@@ -95,7 +95,7 @@ export interface ParsedDateRange {
  * - cross-month ranges: "30/1-1/2/2026" or "24/9-6/10/2026"
  */
 export function parseMmarkDateRange(value: string): ParsedDateRange | undefined {
-  const compact = value.replace(/\s+/g, '');
+  const compact = value.replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, '');
   if (compact.length === 0) {
     return undefined;
   }

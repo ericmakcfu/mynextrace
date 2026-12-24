@@ -2,7 +2,7 @@ import { isHttpsUrl, type RegistrationStatus, type SourceRaceRecord } from '../s
 import { countryNameToCode } from './countries';
 import { parseUtmbDate } from './dates';
 import { SourceParseError } from './errors';
-import { buildRaceId, slugify } from './text';
+import { buildRaceId, makeUniqueId, slugify } from './text';
 import {
   verificationDate,
   type Connector,
@@ -107,7 +107,7 @@ function parseUtmbStats(rawDetails: unknown): UtmbStats {
 }
 
 function splitLocation(rawLocation: string): {
-  venue: string;
+  venue?: string;
   city: string;
   countryName: string;
 } {
@@ -116,14 +116,18 @@ function splitLocation(rawLocation: string): {
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
   if (parts.length === 0) {
-    return { venue: rawLocation, city: rawLocation, countryName: '' };
+    return { city: rawLocation, countryName: '' };
+  }
+  if (parts.length === 1) {
+    return { city: parts[0]!, countryName: parts[0]! };
   }
   const countryName = parts[parts.length - 1]!;
-  const venueParts = parts.length > 1 ? parts.slice(0, -1) : parts;
-  const middleParts = parts.length > 2 ? parts.slice(1, -1) : [];
+  if (parts.length === 2) {
+    return { city: parts[0]!, countryName };
+  }
   return {
-    venue: venueParts.join(', '),
-    city: middleParts.length > 0 ? middleParts.join(', ') : countryName,
+    venue: parts.slice(0, -1).join(', '),
+    city: parts.slice(1, -1).join(', '),
     countryName,
   };
 }
@@ -147,7 +151,11 @@ function parseUtmbPage(payload: unknown, url: string): UtmbPage {
   return { nbHits, races };
 }
 
-function normalizeUtmbRace(raw: unknown, verifiedAt: string): SourceRaceRecord {
+function normalizeUtmbRace(
+  raw: unknown,
+  verifiedAt: string,
+  usedIds: Set<string>,
+): SourceRaceRecord {
   if (!isRecord(raw)) {
     throw new SourceParseError(UTMB_SOURCE_ID, 'Race entry was not an object');
   }
@@ -215,17 +223,18 @@ function normalizeUtmbRace(raw: unknown, verifiedAt: string): SourceRaceRecord {
   const registrationStatus = mapRegistrationStatus(rawStatus);
 
   const rawGeneratedId = buildRaceId(name, startDate);
-  let id: string;
+  let baseId: string;
   if (!rawGeneratedId.startsWith('-')) {
-    id = rawGeneratedId;
+    baseId = rawGeneratedId;
   } else if (rawId !== undefined && slugify(String(rawId)).length > 0) {
-    id = `utmb-race-${slugify(String(rawId))}-${startDate.slice(0, 4)}`;
+    baseId = `utmb-race-${slugify(String(rawId))}-${startDate.slice(0, 4)}`;
   } else {
     throw new SourceParseError(
       UTMB_SOURCE_ID,
       `Race "${name}" cannot produce a stable id`,
     );
   }
+  const id = makeUniqueId(baseId, usedIds);
 
   return {
     id,
@@ -234,7 +243,7 @@ function normalizeUtmbRace(raw: unknown, verifiedAt: string): SourceRaceRecord {
     region: countryCode === 'HK' ? 'hk' : 'global',
     countryCode,
     city: { en: city },
-    venue: { en: venue },
+    ...(venue !== undefined && venue.length > 0 ? { venue: { en: venue } } : {}),
     startDate,
     series: [UTMB_SERIES],
     categories: [category],
@@ -263,6 +272,7 @@ export async function fetchUtmbRaces(
 
   const verifiedAt = verificationDate(context);
   const records: SourceRaceRecord[] = [];
+  const usedIds = new Set<string>();
   let offset = 0;
   let pages = 0;
 
@@ -282,7 +292,7 @@ export async function fetchUtmbRaces(
     pages += 1;
 
     for (const rawRace of page.races) {
-      records.push(normalizeUtmbRace(rawRace, verifiedAt));
+      records.push(normalizeUtmbRace(rawRace, verifiedAt, usedIds));
     }
 
     offset += page.races.length;

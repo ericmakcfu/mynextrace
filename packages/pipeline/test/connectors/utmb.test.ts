@@ -145,6 +145,8 @@ describe('fetchUtmbRaces', () => {
     expect(trailAlsace.countryCode).toBe('FR');
     expect(trailAlsace.registration.status).toBe('unknown');
     expect(trailAlsace.startDate).toBe('2027-05-15');
+    expect(trailAlsace.city).toEqual({ en: 'Obernai' });
+    expect(trailAlsace.venue).toBeUndefined();
     expect(trailAlsace.categories[0]).toMatchObject({
       distanceKm: 10.5,
       elevationGainM: 400,
@@ -167,6 +169,53 @@ describe('fetchUtmbRaces', () => {
       expect(new URL(request).pathname).not.toContain('/runner/');
     }
     expect(sleeps).toEqual([2000]);
+  });
+
+  it('disambiguates duplicate slugs across paginated UTMB results', async () => {
+    const duplicateRace = (id: number, slugSuffix: string) => ({
+      id,
+      startDate: '9th January 2027',
+      startLocation: 'Obernai, France',
+      raceStatus: { open: true, status: 'registration_open' },
+      name: 'Duplicate Trail by UTMB - 100K',
+      slug: `https://example.utmb.world/races/duplicate-${slugSuffix}`,
+      raceLink: null,
+      details: {
+        summaryUp: null,
+        summaryDown: null,
+        statsUp: [
+          { name: 'distance', value: 100, postfix: 'km' },
+          { name: 'elevationGain', value: 5000, postfix: 'm' },
+        ],
+        statsDown: [],
+      },
+    });
+    const pageOne = JSON.stringify({
+      nbHits: 2,
+      limit: 1,
+      offset: 0,
+      races: [duplicateRace(1, 'a')],
+    });
+    const pageTwo = JSON.stringify({
+      nbHits: 2,
+      limit: 1,
+      offset: 1,
+      races: [duplicateRace(2, 'b')],
+    });
+    const { client } = createUtmbClient((url) =>
+      url.searchParams.get('offset') === '0' ? pageOne : pageTwo,
+    );
+
+    const records = await fetchUtmbRaces({ client, now: fixedNow }, { pageSize: 1 });
+
+    expect(records.map((record) => record.id)).toEqual([
+      'duplicate-trail-by-utmb-100k-2027',
+      'duplicate-trail-by-utmb-100k-2027-2',
+    ]);
+    expect(records.map((record) => record.officialUrl)).toEqual([
+      'https://example.utmb.world/races/duplicate-a',
+      'https://example.utmb.world/races/duplicate-b',
+    ]);
   });
 
   it('fails closed with ComplianceBlockedError on HTTP 403 without retrying', async () => {

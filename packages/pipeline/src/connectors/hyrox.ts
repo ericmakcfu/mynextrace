@@ -6,7 +6,7 @@ import {
 } from '../schema';
 import { parseHyroxDateValue } from './dates';
 import { SourceParseError } from './errors';
-import { buildRaceId, stripHtmlTags } from './text';
+import { buildRaceId, makeUniqueId, stripHtmlTags } from './text';
 import {
   verificationDate,
   type Connector,
@@ -217,17 +217,6 @@ function mapDefaultCategories(): Category[] {
   return HYROX_DEFAULT_CATEGORIES.map((category) => ({
     name: { ...category.name } as LocalizedText,
   }));
-}
-
-function makeUniqueId(baseId: string, usedIds: Set<string>): string {
-  let candidate = baseId;
-  let suffix = 2;
-  while (usedIds.has(candidate)) {
-    candidate = `${baseId}-${suffix}`;
-    suffix += 1;
-  }
-  usedIds.add(candidate);
-  return candidate;
 }
 
 interface HyroxCard {

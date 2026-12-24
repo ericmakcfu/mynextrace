@@ -2,7 +2,7 @@ import { isHttpsUrl, type SourceRaceRecord } from '../schema';
 import { parseCsv } from './csv';
 import { parseMmarkDateRange } from './dates';
 import { SourceParseError } from './errors';
-import { buildRaceId } from './text';
+import { buildRaceId, makeUniqueId } from './text';
 import {
   verificationDate,
   type Connector,
@@ -144,18 +144,22 @@ function normalizeOfficialUrl(raw: string): string | undefined {
   if (!isHttpsUrl(value)) {
     return undefined;
   }
-  return value;
-}
-
-function makeUniqueId(baseId: string, usedIds: Set<string>): string {
-  let candidate = baseId;
-  let suffix = 2;
-  while (usedIds.has(candidate)) {
-    candidate = `${baseId}-${suffix}`;
-    suffix += 1;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return undefined;
   }
-  usedIds.add(candidate);
-  return candidate;
+  const labels = parsed.hostname.split('.');
+  const tld = labels[labels.length - 1] ?? '';
+  if (
+    labels.length < 2 ||
+    labels.some((label) => label.length === 0) ||
+    tld.length < 2
+  ) {
+    return undefined;
+  }
+  return value;
 }
 
 export async function fetchHkMMarkRaces(

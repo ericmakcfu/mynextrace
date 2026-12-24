@@ -22,6 +22,21 @@ export function buildRaceId(name: string, startDate: string): string {
   return `${slugify(withoutTrailingYear)}-${year}`;
 }
 
+/**
+ * Ensures generated ids stay unique across a source snapshot by appending a
+ * deterministic numeric suffix when the base id was already used.
+ */
+export function makeUniqueId(baseId: string, usedIds: Set<string>): string {
+  let candidate = baseId;
+  let suffix = 2;
+  while (usedIds.has(candidate)) {
+    candidate = `${baseId}-${suffix}`;
+    suffix += 1;
+  }
+  usedIds.add(candidate);
+  return candidate;
+}
+
 export function decodeHtmlEntities(value: string): string {
   return value
     .replace(/&#(\d+);/g, (match, code: string) => {

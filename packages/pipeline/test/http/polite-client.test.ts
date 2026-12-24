@@ -146,15 +146,28 @@ describe('PoliteClient', () => {
       expectedReason: 'waf_challenge',
     },
     {
-      label: 'HTTP 200 CAPTCHA challenge',
+      label: 'HTTP 503 CAPTCHA challenge',
       response: {
-        status: 200,
-        body: '<form><div class="g-recaptcha" data-sitekey="x"></div></form>',
+        status: 503,
+        body: '<form><div class="h-captcha" data-sitekey="x"></div></form>',
       },
-      expectedStatus: 200,
+      expectedStatus: 503,
       expectedReason: 'waf_challenge',
     },
   ];
+
+  it('allows normal HTTP 200 pages that merely embed a CAPTCHA widget', async () => {
+    const harness = createHarness(() => ({
+      status: 200,
+      body: '<html><body><section>Race details</section><footer><div class="g-recaptcha" data-sitekey="newsletter"></div></footer></body></html>',
+    }));
+
+    const response = await harness.client.get('https://hyrox.com/contact/');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toContain('g-recaptcha');
+    expect(harness.requests).toHaveLength(1);
+  });
 
   it.each(blockedCases)(
     'fails closed with ComplianceBlockedError without retrying on $label',

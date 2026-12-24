@@ -146,6 +146,42 @@ describe('fetchHkMMarkRaces', () => {
     expect(names).not.toContain('Hong Kong Esports Festival 2026');
   });
 
+  it('rejects placeholder website values without a dot/TLD', async () => {
+    const csv = [
+      'date_en,date_tc,date_sc,event_name_en,event_name_tc,event_name_sc,venue_en,venue_tc,venue_sc,organizer_en,organizer_tc,organizer_sc,enquiry,website',
+      '18/1/2026,18/1/2026,18/1/2026,Hong Kong TBC 10K Road Race 2026,香港待定十公里路跑賽 2026,香港待定十公里路跑赛 2026,Victoria Park,維多利亞公園,维多利亚公园,Organizer,主辦,主办,,TBC',
+      '18/1/2026,18/1/2026,18/1/2026,Hong Kong NA 10K Road Race 2026,香港未有十公里路跑賽 2026,香港未有十公里路跑赛 2026,Victoria Park,維多利亞公園,维多利亚公园,Organizer,主辦,主办,,N/A',
+      '18/1/2026,18/1/2026,18/1/2026,Hong Kong Dash 10K Road Race 2026,香港破折號十公里路跑賽 2026,香港破折号十公里路跑赛 2026,Victoria Park,維多利亞公園,维多利亚公园,Organizer,主辦,主办,,-',
+      '18/1/2026,18/1/2026,18/1/2026,Hong Kong Real 10K Road Race 2026,香港真實十公里路跑賽 2026,香港真实十公里路跑赛 2026,Victoria Park,維多利亞公園,维多利亚公园,Organizer,主辦,主办,,https://real.example.hk',
+    ].join('\n');
+    const { client } = createMmarkClient(csv);
+
+    const records = await fetchHkMMarkRaces({ client, now: fixedNow });
+
+    expect(records).toHaveLength(1);
+    expect(records[0]!.name.en).toBe('Hong Kong Real 10K Road Race 2026');
+    expect(records[0]!.officialUrl).toBe('https://real.example.hk');
+  });
+
+  it('normalizes en-dash and em-dash range separators in dates', async () => {
+    const csv = [
+      'date_en,date_tc,date_sc,event_name_en,event_name_tc,event_name_sc,venue_en,venue_tc,venue_sc,organizer_en,organizer_tc,organizer_sc,enquiry,website',
+      '30/1–1/2/2026,30/1–1/2/2026,30/1–1/2/2026,Hong Kong En Dash Trail 2026,香港長破折號越野賽 2026,香港长破折号越野赛 2026,Tai Mo Shan,大帽山,大帽山,Organizer,主辦,主办,,https://endash.example.hk',
+      '24/9—6/10/2026,24/9—6/10/2026,24/9—6/10/2026,Hong Kong Em Dash Trail 2026,香港短破折號越野賽 2026,香港短破折号越野赛 2026,Tai Mo Shan,大帽山,大帽山,Organizer,主辦,主办,,https://emdash.example.hk',
+    ].join('\n');
+    const { client } = createMmarkClient(csv);
+
+    const records = await fetchHkMMarkRaces({ client, now: fixedNow });
+
+    expect(records).toHaveLength(2);
+    const enDash = findByEnglishName(records, 'Hong Kong En Dash Trail 2026');
+    expect(enDash.startDate).toBe('2026-01-30');
+    expect(enDash.endDate).toBe('2026-02-01');
+    const emDash = findByEnglishName(records, 'Hong Kong Em Dash Trail 2026');
+    expect(emDash.startDate).toBe('2026-09-24');
+    expect(emDash.endDate).toBe('2026-10-06');
+  });
+
   it('fails closed with SourceParseError when required CSV columns are missing', async () => {
     const { client } = createMmarkClient('date_en,event_name_en\n18/1/2026,Some Race\n');
 

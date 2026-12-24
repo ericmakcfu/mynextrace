@@ -124,11 +124,12 @@ const WAF_BODY_SIGNATURES: ReadonlyArray<{
   },
   { label: 'challenge-platform', pattern: /challenge-platform/i },
   { label: 'cf-chl', pattern: /\bcf-chl[-_]/i },
-  {
-    label: 'CAPTCHA',
-    pattern: /captcha|cf-turnstile|g-recaptcha|h-captcha/i,
-  },
 ];
+
+const CAPTCHA_BODY_SIGNATURE = {
+  label: 'CAPTCHA',
+  pattern: /captcha|cf-turnstile|g-recaptcha|h-captcha/i,
+};
 
 function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolveSleep) => {
@@ -136,7 +137,15 @@ function defaultSleep(ms: number): Promise<void> {
   });
 }
 
-function detectWafSignature(headers: Headers, body: string): WafSignature | undefined {
+function isCaptchaChallengeStatus(status: number): boolean {
+  return status === 403 || status === 429 || status === 503;
+}
+
+function detectWafSignature(
+  status: number,
+  headers: Headers,
+  body: string,
+): WafSignature | undefined {
   const mitigated = headers.get('cf-mitigated');
   if (mitigated !== null && mitigated.trim().length > 0) {
     return { label: `cf-mitigated: ${mitigated.trim()}` };
@@ -145,6 +154,12 @@ function detectWafSignature(headers: Headers, body: string): WafSignature | unde
     if (signature.pattern.test(body)) {
       return { label: signature.label };
     }
+  }
+  if (
+    isCaptchaChallengeStatus(status) &&
+    CAPTCHA_BODY_SIGNATURE.pattern.test(body)
+  ) {
+    return { label: CAPTCHA_BODY_SIGNATURE.label };
   }
   return undefined;
 }
@@ -339,7 +354,7 @@ export class PoliteClient {
     response: Response,
     body: string,
   ): void {
-    const signature = detectWafSignature(response.headers, body);
+    const signature = detectWafSignature(response.status, response.headers, body);
     let reason: ComplianceBlockedReason | undefined;
     if (response.status === 403) {
       reason = 'http_403';
