@@ -1,0 +1,92 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import { formatResultCount, getDictionary, type Locale } from '../../i18n';
+import {
+  DEFAULT_FILTER_STATE,
+  filterRaces,
+  getAvailableMonths,
+  toIsoDate,
+} from '../../lib/filter';
+import EmptyState from './EmptyState.astro';
+import FilterBar from './FilterBar.astro';
+import RaceCard from './RaceCard.astro';
+
+interface Props {
+  locale: Locale;
+  races: Race[];
+}
+
+const { locale, races } = Astro.props;
+const t = getDictionary(locale);
+const months = getAvailableMonths(races);
+
+const todayIso = toIsoDate(new Date());
+const initialVisible = filterRaces(races, DEFAULT_FILTER_STATE, todayIso);
+const initialVisibleIds = new Set(initialVisible.map((race) => race.id));
+const initialCount = initialVisible.length;
+---
+
+<div class="page-heading">
+  <h1>{t.page.title}</h1>
+  <p class="lede">{t.page.lede}</p>
+</div>
+
+<FilterBar locale={locale} months={months} />
+
+<section class="directory" aria-labelledby="race-list-heading">
+  <div class="results-header">
+    <h2
+      id="race-list-heading"
+      class="results-count"
+      data-testid="race-count"
+      aria-live="polite"
+    >
+      {formatResultCount(t, initialCount, races.length)}
+    </h2>
+    <div class="active-controls">
+      <ul
+        class="active-chips"
+        data-testid="active-filters"
+        aria-label={t.filters.activeLabel}
+        hidden
+      >
+      </ul>
+      <button
+        type="button"
+        class="button button--ghost"
+        data-testid="clear-filters"
+        hidden
+      >
+        {t.filters.clear}
+      </button>
+    </div>
+  </div>
+
+  <ul
+    class="race-list"
+    data-testid="race-list"
+    aria-label={t.results.listLabel}
+    hidden={initialCount === 0}
+  >
+    {
+      races.map((race) => (
+        <RaceCard
+          race={race}
+          locale={locale}
+          hidden={!initialVisibleIds.has(race.id)}
+        />
+      ))
+    }
+  </ul>
+
+  <EmptyState
+    locale={locale}
+    total={races.length}
+    hidden={initialCount > 0}
+  />
+</section>
+
+<script>
+  import '../../scripts/directory';
+</script>

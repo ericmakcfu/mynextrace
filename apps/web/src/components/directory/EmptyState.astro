@@ -1,0 +1,43 @@
+---
+import { getDictionary, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+  total: number;
+  hidden: boolean;
+}
+
+const { locale, total, hidden } = Astro.props;
+const t = getDictionary(locale);
+const body = t.empty.body.replace('{total}', String(total));
+---
+
+<section class="empty-state" data-testid="empty-state" hidden={hidden}>
+  <svg
+    class="empty-icon"
+    width="40"
+    height="40"
+    viewBox="0 0 40 40"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <rect x="5.5" y="8" width="29" height="26" rx="4" />
+    <path d="M5.5 15.5h29" />
+    <path d="M13 5.5v5M27 5.5v5" />
+    <path d="m15 22 10 8M25 22l-10 8" />
+  </svg>
+  <h2 class="empty-title">{t.empty.title}</h2>
+  <p class="empty-body">{body}</p>
+  <button
+    type="button"
+    class="button button--primary"
+    data-testid="clear-filters-empty"
+  >
+    {t.empty.clearAll}
+  </button>
+</section>

@@ -1,0 +1,162 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import {
+  getDictionary,
+  getSeriesInfo,
+  localePath,
+  localizeText,
+  type Locale,
+} from '../../i18n';
+import {
+  formatCategoriesSummary,
+  formatDateBlock,
+  formatRegistrationHint,
+} from '../../i18n/format';
+import { buildSearchText } from '../../lib/filter';
+
+interface Props {
+  race: Race;
+  locale: Locale;
+  hidden: boolean;
+}
+
+const { race, locale, hidden } = Astro.props;
+const t = getDictionary(locale);
+
+const name = localizeText(race.name, locale);
+const alternateName = locale === 'en' ? race.name['zh-HK'] : race.name.en;
+const alternateLang = locale === 'en' ? 'zh-HK' : 'en';
+const city = localizeText(race.city, locale);
+const venue = race.venue !== undefined ? localizeText(race.venue, locale) : undefined;
+const dateBlock = formatDateBlock(race, locale);
+const categoriesSummary = formatCategoriesSummary(race.categories, locale);
+const registrationHint = formatRegistrationHint(race.registration, locale, t);
+const searchText = buildSearchText(race);
+const detailsHref = localePath(locale, `/races/${race.id}/`);
+const seriesItems = race.series.map((seriesId) => ({
+  id: seriesId,
+  ...getSeriesInfo(t, seriesId),
+}));
+---
+
+<li
+  class="race-row"
+  data-testid="race-item"
+  data-race-id={race.id}
+  data-discipline={race.discipline}
+  data-region={race.region}
+  data-start-date={race.startDate}
+  data-end-date={race.endDate ?? ''}
+  data-status={race.registration.status}
+  data-search={searchText}
+  hidden={hidden}
+>
+  <div class="race-row__date">
+    <time class="date-block" datetime={dateBlock.iso}>
+      <span class="date-block__day">{dateBlock.primary}</span>
+      {
+        dateBlock.secondary !== '' && (
+          <span class="date-block__month">{dateBlock.secondary}</span>
+        )
+      }
+    </time>
+  </div>
+
+  <div class="race-row__body">
+    <div class="race-row__headline">
+      <h3 class="race-title">{name}</h3>
+      <span class={`badge badge--discipline badge--discipline-${race.discipline}`}>
+        {t.disciplines[race.discipline]}
+      </span>
+    </div>
+
+    {
+      alternateName !== undefined && alternateName !== name && (
+        <p class="race-subtitle" lang={alternateLang}>
+          {alternateName}
+        </p>
+      )
+    }
+
+    <p class="race-location">
+      <span>{city}</span>
+      <span aria-hidden="true"> · </span>
+      <span>{race.countryCode}</span>
+      {
+        venue !== undefined && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <span>{venue}</span>
+          </>
+        )
+      }
+    </p>
+
+    <div class="race-row__meta">
+      {
+        categoriesSummary !== '' && (
+          <p class="race-categories">{categoriesSummary}</p>
+        )
+      }
+      {
+        seriesItems.length > 0 && (
+          <ul class="series-tags" aria-label={t.race.series}>
+            {seriesItems.map((series) => (
+              <li class="tag" title={series.full}>
+                {series.label}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="race-row__registration">
+    <span class={`badge badge--status badge--status-${race.registration.status}`}>
+      {t.statuses[race.registration.status]}
+    </span>
+    {
+      registrationHint !== null && (
+        <p class="registration-hint">{registrationHint}</p>
+      )
+    }
+  </div>
+
+  <div class="race-row__actions">
+    <a
+      class="button button--secondary"
+      href={detailsHref}
+      data-testid="details-link"
+    >
+      {t.race.details}
+    </a>
+    <a
+      class="link-external"
+      href={race.officialUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid="official-link"
+    >
+      {t.race.officialSite}
+      <svg
+        class="icon"
+        width="12"
+        height="12"
+        viewBox="0 0 12 12"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M7 2.5h2.5V5" />
+        <path d="M9.5 2.5 5 7" />
+        <path d="M5 2.5H3a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .5.5h6a.5.5 0 0 0 .5-.5V7" />
+      </svg>
+    </a>
+  </div>
+</li>

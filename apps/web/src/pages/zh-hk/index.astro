@@ -1,0 +1,11 @@
+---
+import DirectoryPage from '../../components/directory/DirectoryPage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadRaces } from '../../lib/races';
+
+const races = loadRaces();
+---
+
+<BaseLayout locale="zh-HK">
+  <DirectoryPage locale="zh-HK" races={races} />
+</BaseLayout>
