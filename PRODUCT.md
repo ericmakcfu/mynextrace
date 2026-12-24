@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: Monorepo (`apps/web` + `packages/pipeline` + `data/`); tentatively Astro + TypeScript static frontend and Node/TypeScript data pipeline, to be locked in Step 2 architecture spec.
+Monorepo (`pnpm` workspaces): Astro + TypeScript static frontend (`apps/web`), Node/TypeScript data pipeline (`packages/pipeline`), and Git-versioned JSON/YAML dataset (`data/`) with shared Zod schemas. Statically deployable (Cloudflare Pages / GitHub Pages / any static host).
 
 ## Users
 

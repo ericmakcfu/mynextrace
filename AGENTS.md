@@ -47,7 +47,7 @@ Store any future repo-local skills under `.agents/skills/<folder>-<topic>/SKILL.
 
 ### Issue tracker
 
-Issues and specs are tracked in GitHub Issues (`ericmakcfu/mynextrace`) via `gh`. See `docs/agents/issue-tracker.md`.
+Issues and specs are tracked as local markdown files under `.scratch/<feature-slug>/` (gitignored). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
