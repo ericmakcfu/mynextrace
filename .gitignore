@@ -1,0 +1,28 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.astro/
+.vite/
+.turbo/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local agent / tool scratch
+.impeccable/config.local.json
+.scratch/
+coverage/
+playwright-report/
+test-results/

@@ -1,0 +1,41 @@
+name: Race Submission / Correction
+description: Submit an upcoming Hong Kong or major global road, trail, or HYROX race, or correct existing facts
+title: "[Race]: "
+labels: ["race-data", "needs-triage"]
+body:
+  - type: input
+    id: race-name
+    attributes:
+      label: Race Name (English / Traditional Chinese if applicable)
+      placeholder: "e.g., Standard Chartered Hong Kong Marathon / 渣打香港馬拉松"
+    validations:
+      required: true
+  - type: dropdown
+    id: discipline
+    attributes:
+      label: Discipline
+      options:
+        - Road Running
+        - Trail Running
+        - HYROX
+    validations:
+      required: true
+  - type: input
+    id: date-location
+    attributes:
+      label: Date & Location
+      placeholder: "e.g., 2027-01-17, Hong Kong"
+    validations:
+      required: true
+  - type: input
+    id: official-url
+    attributes:
+      label: Official Event URL
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Categories, registration window, or correction details
+      description: Provide objective facts only (distances, registration open/close dates, ballot dates, or what needs fixing).
