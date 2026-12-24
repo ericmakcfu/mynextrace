@@ -100,6 +100,34 @@ describe('mergeRaces', () => {
     });
   });
 
+  it('applies partial manual overrides after full curated manual entries sharing an id', () => {
+    const curated = sourceRace({
+      id: 'curated-manual-2027',
+      provenance: {
+        sources: ['manual:hk-local'],
+        lastVerifiedAt: '2026-12-25',
+      },
+    });
+    const override = {
+      id: 'curated-manual-2027',
+      city: { en: 'Hong Kong SAR' },
+    };
+
+    const curatedFirst = mergeRaces([], [curated, override]);
+    expect(curatedFirst).toHaveLength(1);
+    expect(curatedFirst[0]!.city).toEqual({
+      en: 'Hong Kong SAR',
+      'zh-HK': '香港',
+    });
+
+    const overrideFirst = mergeRaces([], [override, curated]);
+    expect(overrideFirst).toHaveLength(1);
+    expect(overrideFirst[0]!.city).toEqual({
+      en: 'Hong Kong SAR',
+      'zh-HK': '香港',
+    });
+  });
+
   it('adds full standalone manual races with hasManualOverride set', () => {
     const manualEntry = sourceRace({
       id: 'manual-race-2027',
@@ -186,6 +214,42 @@ describe('mergeRaces', () => {
     });
   });
 
+  it('unions cross-source series tags while manual series overrides replace them', () => {
+    const first = sourceRace({
+      id: 'series-race-2027',
+      series: ['wmm'],
+      provenance: {
+        sources: ['utmb'],
+        lastVerifiedAt: '2026-12-01',
+        hasManualOverride: false,
+      },
+    });
+    const second = sourceRace({
+      id: 'series-race-2027',
+      series: ['utmb-world-series', 'hk-m-mark'],
+      provenance: {
+        sources: ['hk-m-mark'],
+        lastVerifiedAt: '2026-12-10',
+        hasManualOverride: false,
+      },
+    });
+
+    const sourceMerged = mergeRaces([first, second], []);
+    expect(sourceMerged).toHaveLength(1);
+    expect(sourceMerged[0]!.series).toEqual([
+      'hk-m-mark',
+      'utmb-world-series',
+      'wmm',
+    ]);
+
+    const manualMerged = mergeRaces(
+      [first, second],
+      [{ id: 'series-race-2027', series: ['custom-series'] }],
+    );
+    expect(manualMerged).toHaveLength(1);
+    expect(manualMerged[0]!.series).toEqual(['custom-series']);
+  });
+
   it('matches a manual override to a source race by alias and keeps the manual id', () => {
     const source = sourceRace({
       id: 'utmb-hk-marathon-2027',
@@ -244,6 +308,11 @@ describe('mergeRaces', () => {
       label: 'bad startDate format',
       patch: { startDate: '2027/01/17' },
       pattern: /startDate.*YYYY-MM-DD/i,
+    },
+    {
+      label: 'endDate before startDate',
+      patch: { endDate: '2027-01-16' },
+      pattern: /endDate.*startDate/i,
     },
   ])('fails loudly for $label', ({ patch, pattern }) => {
     expect(() => mergeRaces([sourceRace(patch)], [])).toThrow(pattern);

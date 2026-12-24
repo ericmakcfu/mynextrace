@@ -152,11 +152,19 @@ const raceFields = {
   officialUrl: httpsUrlSchema,
 };
 
-export const raceSchema = z.strictObject({
-  id: raceIdSchema,
-  ...raceFields,
-  provenance: provenanceSchema,
-});
+export const raceSchema = z
+  .strictObject({
+    id: raceIdSchema,
+    ...raceFields,
+    provenance: provenanceSchema,
+  })
+  .refine(
+    (race) => race.endDate === undefined || race.endDate >= race.startDate,
+    {
+      message: 'endDate must be on or after startDate',
+      path: ['endDate'],
+    },
+  );
 export type Race = z.infer<typeof raceSchema>;
 
 export const canonicalRacesSchema = z.array(raceSchema);

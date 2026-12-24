@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   manualOverrideEntrySchema,
+  manualRaceEntrySchema,
   raceSchema,
   sourceRaceRecordSchema,
   type Category,
@@ -226,8 +227,20 @@ function compareSourceRecords(a: ParsedSource, b: ParsedSource): number {
   );
 }
 
-function compareManualRecords(a: ParsedManual, b: ParsedManual): number {
-  return compareStrings(a.id, b.id) || compareStrings(JSON.stringify(a), JSON.stringify(b));
+function orderManualRecords(records: readonly ParsedManual[]): ParsedManual[] {
+  return records
+    .map((record, index) => ({
+      record,
+      index,
+      isFullEntry: manualRaceEntrySchema.safeParse(record).success,
+    }))
+    .sort((a, b) => {
+      if (a.isFullEntry !== b.isFullEntry) {
+        return a.isFullEntry ? -1 : 1;
+      }
+      return a.index - b.index;
+    })
+    .map((entry) => entry.record);
 }
 
 function applyPatch(
@@ -260,7 +273,15 @@ function applyPatch(
     accumulator.endDate = patch.endDate;
   }
   if (patch.series !== undefined) {
-    accumulator.series = [...patch.series];
+    if (fromManual) {
+      accumulator.series = [...patch.series];
+    } else {
+      const mergedSeries = new Set(accumulator.series ?? []);
+      for (const series of patch.series) {
+        mergedSeries.add(series);
+      }
+      accumulator.series = [...mergedSeries].sort(compareStrings);
+    }
   }
   if (patch.categories !== undefined) {
     accumulator.categories = patch.categories;
@@ -320,8 +341,7 @@ function mergeGroup(group: RaceGroup): Race | null {
   for (const source of sortedSources) {
     applyPatch(accumulator, source, false);
   }
-  const sortedManuals = [...group.manuals].sort(compareManualRecords);
-  for (const manual of sortedManuals) {
+  for (const manual of orderManualRecords(group.manuals)) {
     applyPatch(accumulator, manual, true);
   }
 
@@ -365,9 +385,12 @@ function mergeGroup(group: RaceGroup): Race | null {
  * Merges normalized Source Layer records with Manual Layer records.
  *
  * - Records are grouped by `id` or declared `aliases[]`.
- * - Source records are folded deterministically (oldest verification first).
+ * - Source records are folded deterministically (oldest verification first),
+ *   unioning `series` tags across sources.
  * - Manual records are applied last with strict precedence, deep-merging
- *   localized text and registration windows.
+ *   localized text and registration windows; full curated entries are applied
+ *   before partial field-level overrides, preserving input order within each
+ *   tier so later entries win deterministically.
  * - `suppressed: true` removes the resulting race from canonical output.
  * - Every resulting race is validated against the canonical `Race` schema.
  */
