@@ -1,0 +1,15 @@
+# Field-level manual overrides for automated (or curated) races.
+# Each entry targets an existing Race id (or declared alias) and deep-merges
+# localized text and registration windows with strict precedence.
+#
+# Example:
+#   - id: utmb-example-race-2027
+#     aliases:
+#       - example-race-alias-2027
+#     name:
+#       zh-HK: 範例賽事 2027
+#     registration:
+#       status: open
+#       opensAt: '2027-01-15'
+#     suppressed: false
+[]

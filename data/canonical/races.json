@@ -1,0 +1,755 @@
+[
+  {
+    "id": "hyrox-hong-kong-2027",
+    "name": {
+      "en": "AIA HYROX Hong Kong 2027",
+      "zh-HK": "AIA HYROX 香港 2027"
+    },
+    "discipline": "hyrox",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "AsiaWorld-Expo",
+      "zh-HK": "亞洲國際博覽館"
+    },
+    "startDate": "2027-01-07",
+    "endDate": "2027-01-10",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Open Singles",
+          "zh-HK": "HYROX 個人公開組"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles",
+          "zh-HK": "HYROX 個人精英組"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles",
+          "zh-HK": "HYROX 雙人組"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles Pro",
+          "zh-HK": "HYROX 雙人精英組"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Relay",
+          "zh-HK": "HYROX 接力組"
+        }
+      }
+    ],
+    "registration": {
+      "status": "sold_out",
+      "opensAt": "2026-08-27"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-hong-kong/",
+    "provenance": {
+      "sources": [
+        "manual:hk-local"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "hk-marathon-2027",
+    "name": {
+      "en": "Standard Chartered Hong Kong Marathon 2027",
+      "zh-HK": "渣打香港馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Nathan Road, Tsim Sha Tsui to Victoria Park, Causeway Bay",
+      "zh-HK": "尖沙咀彌敦道至銅鑼灣維多利亞公園"
+    },
+    "startDate": "2027-01-17",
+    "series": [
+      "hk-m-mark",
+      "hkaaa",
+      "world-athletics-label"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      },
+      {
+        "name": {
+          "en": "Half Marathon",
+          "zh-HK": "半馬"
+        },
+        "distanceKm": 21.0975
+      },
+      {
+        "name": {
+          "en": "10K",
+          "zh-HK": "十公里"
+        },
+        "distanceKm": 10
+      }
+    ],
+    "registration": {
+      "status": "closed",
+      "ballotOpensAt": "2026-09-11",
+      "ballotClosesAt": "2026-09-20",
+      "url": "https://www.hkmarathon.com/event-important-note"
+    },
+    "officialUrl": "https://www.hkmarathon.com/",
+    "provenance": {
+      "sources": [
+        "manual:hk-local"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "hk100-2027",
+    "name": {
+      "en": "Hong Kong 100 Ultra Marathon 2027",
+      "zh-HK": "香港100越野賽 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Pak Tam Chung, Sai Kung",
+      "zh-HK": "西貢北潭涌"
+    },
+    "startDate": "2027-01-21",
+    "endDate": "2027-01-24",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "Hong Kong 100",
+          "zh-HK": "香港100"
+        },
+        "distanceKm": 100,
+        "elevationGainM": 5142
+      },
+      {
+        "name": {
+          "en": "The Half",
+          "zh-HK": "半程"
+        },
+        "distanceKm": 53,
+        "elevationGainM": 2263
+      },
+      {
+        "name": {
+          "en": "The Third",
+          "zh-HK": "第三"
+        },
+        "distanceKm": 34,
+        "elevationGainM": 1558
+      }
+    ],
+    "registration": {
+      "status": "closed",
+      "ballotOpensAt": "2026-07-30",
+      "ballotClosesAt": "2026-08-04"
+    },
+    "officialUrl": "https://hk100ultra.com/",
+    "provenance": {
+      "sources": [
+        "manual:hk-local"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "osaka-marathon-2027",
+    "name": {
+      "en": "Osaka Marathon 2027",
+      "zh-HK": "大阪馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "JP",
+    "city": {
+      "en": "Osaka",
+      "zh-HK": "大阪"
+    },
+    "startDate": "2027-02-28",
+    "series": [
+      "world-athletics-label"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "closed"
+    },
+    "officialUrl": "https://www.osaka-marathon.com/",
+    "provenance": {
+      "sources": [
+        "manual:world-athletics"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "tokyo-marathon-2027",
+    "name": {
+      "en": "Tokyo Marathon 2027",
+      "zh-HK": "東京馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "JP",
+    "city": {
+      "en": "Tokyo",
+      "zh-HK": "東京"
+    },
+    "startDate": "2027-03-07",
+    "series": [
+      "wmm"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "closed"
+    },
+    "officialUrl": "https://www.marathon.tokyo/en/",
+    "provenance": {
+      "sources": [
+        "manual:wmm"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "rotterdam-marathon-2027",
+    "name": {
+      "en": "NN Rotterdam Marathon 2027",
+      "zh-HK": "鹿特丹馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "NL",
+    "city": {
+      "en": "Rotterdam",
+      "zh-HK": "鹿特丹"
+    },
+    "startDate": "2027-04-11",
+    "series": [
+      "world-athletics-label"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "ballot"
+    },
+    "officialUrl": "https://www.nnmarathonrotterdam.org/",
+    "provenance": {
+      "sources": [
+        "manual:world-athletics"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "boston-marathon-2027",
+    "name": {
+      "en": "Boston Marathon 2027",
+      "zh-HK": "波士頓馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Boston",
+      "zh-HK": "波士頓"
+    },
+    "startDate": "2027-04-19",
+    "series": [
+      "wmm"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "closed"
+    },
+    "officialUrl": "https://www.baa.org/races/boston-marathon/",
+    "provenance": {
+      "sources": [
+        "manual:wmm"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "london-marathon-2027",
+    "name": {
+      "en": "London Marathon 2027",
+      "zh-HK": "倫敦馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "GB",
+    "city": {
+      "en": "London",
+      "zh-HK": "倫敦"
+    },
+    "startDate": "2027-04-25",
+    "series": [
+      "wmm"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "closed"
+    },
+    "officialUrl": "https://www.tcslondonmarathon.com/",
+    "provenance": {
+      "sources": [
+        "manual:wmm"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "sydney-marathon-2027",
+    "name": {
+      "en": "Sydney Marathon 2027",
+      "zh-HK": "悉尼馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "AU",
+    "city": {
+      "en": "Sydney",
+      "zh-HK": "悉尼"
+    },
+    "startDate": "2027-08-29",
+    "series": [
+      "wmm"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "ballot"
+    },
+    "officialUrl": "https://www.sydneymarathon.com/",
+    "provenance": {
+      "sources": [
+        "manual:wmm"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "berlin-marathon-2027",
+    "name": {
+      "en": "Berlin Marathon 2027",
+      "zh-HK": "柏林馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "DE",
+    "city": {
+      "en": "Berlin",
+      "zh-HK": "柏林"
+    },
+    "startDate": "2027-09-26",
+    "series": [
+      "wmm"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "ballot"
+    },
+    "officialUrl": "https://www.bmw-berlin-marathon.com/en/",
+    "provenance": {
+      "sources": [
+        "manual:wmm"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "chicago-marathon-2027",
+    "name": {
+      "en": "Chicago Marathon 2027",
+      "zh-HK": "芝加哥馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Chicago",
+      "zh-HK": "芝加哥"
+    },
+    "startDate": "2027-10-10",
+    "series": [
+      "wmm"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "upcoming"
+    },
+    "officialUrl": "https://www.chicagomarathon.com/",
+    "provenance": {
+      "sources": [
+        "manual:wmm"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "hkaaa-10k-2027",
+    "name": {
+      "en": "HKAAA Hong Kong 10K Championships 2027",
+      "zh-HK": "香港十公里錦標賽 2027"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-10-17",
+    "series": [
+      "hkaaa"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "10K",
+          "zh-HK": "十公里"
+        },
+        "distanceKm": 10
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hkaaa.com/",
+    "provenance": {
+      "sources": [
+        "manual:hk-local"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "new-york-city-marathon-2027",
+    "name": {
+      "en": "New York City Marathon 2027",
+      "zh-HK": "紐約市馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "New York City",
+      "zh-HK": "紐約"
+    },
+    "startDate": "2027-11-07",
+    "series": [
+      "wmm"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "upcoming"
+    },
+    "officialUrl": "https://www.nyrr.org/tcsnycmarathon",
+    "provenance": {
+      "sources": [
+        "manual:wmm"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "translantau-2027",
+    "name": {
+      "en": "TransLantau by UTMB 2027",
+      "zh-HK": "大嶼山越野賽 by UTMB 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Mui Wo, Lantau Island",
+      "zh-HK": "大嶼山梅窩"
+    },
+    "startDate": "2027-11-12",
+    "endDate": "2027-11-14",
+    "series": [
+      "utmb-world-series"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "TransLantau100",
+          "zh-HK": "大嶼山100"
+        },
+        "distanceKm": 104,
+        "elevationGainM": 4500
+      },
+      {
+        "name": {
+          "en": "TransLantau50",
+          "zh-HK": "大嶼山50"
+        },
+        "distanceKm": 45,
+        "elevationGainM": 2500
+      },
+      {
+        "name": {
+          "en": "TransLantau25",
+          "zh-HK": "大嶼山25"
+        },
+        "distanceKm": 27,
+        "elevationGainM": 1100
+      },
+      {
+        "name": {
+          "en": "TransLantau15",
+          "zh-HK": "大嶼山15"
+        },
+        "distanceKm": 15,
+        "elevationGainM": 500
+      }
+    ],
+    "registration": {
+      "status": "upcoming"
+    },
+    "officialUrl": "https://translantau.utmb.world/",
+    "provenance": {
+      "sources": [
+        "manual:hk-local"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "oxfam-trailwalker-hong-kong-2027",
+    "name": {
+      "en": "Oxfam Trailwalker Hong Kong 2027",
+      "zh-HK": "樂施毅行者 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Pak Tam Chung, Sai Kung to Tuen Mun",
+      "zh-HK": "西貢北潭涌至屯門"
+    },
+    "startDate": "2027-11-19",
+    "endDate": "2027-11-21",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "100 km Team",
+          "zh-HK": "100公里四人隊"
+        },
+        "distanceKm": 100
+      }
+    ],
+    "registration": {
+      "status": "upcoming"
+    },
+    "officialUrl": "https://www.oxfamtrailwalker.org.hk/en/",
+    "provenance": {
+      "sources": [
+        "manual:hk-local"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "valencia-marathon-2027",
+    "name": {
+      "en": "Valencia Marathon 2027",
+      "zh-HK": "瓦倫西亞馬拉松 2027"
+    },
+    "discipline": "road",
+    "region": "global",
+    "countryCode": "ES",
+    "city": {
+      "en": "Valencia",
+      "zh-HK": "瓦倫西亞"
+    },
+    "startDate": "2027-12-05",
+    "series": [
+      "world-athletics-label"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Marathon",
+          "zh-HK": "全馬"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "open"
+    },
+    "officialUrl": "https://www.valenciaciudaddelrunning.com/en/",
+    "provenance": {
+      "sources": [
+        "manual:world-athletics"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  },
+  {
+    "id": "hkaaa-half-marathon-2027",
+    "name": {
+      "en": "HKAAA Hong Kong Half Marathon Championships 2027",
+      "zh-HK": "香港半馬拉松錦標賽 2027"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-12-12",
+    "series": [
+      "hkaaa"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Half Marathon",
+          "zh-HK": "半馬"
+        },
+        "distanceKm": 21.0975
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hkaaa.com/",
+    "provenance": {
+      "sources": [
+        "manual:hk-local"
+      ],
+      "lastVerifiedAt": "2026-12-25",
+      "hasManualOverride": true
+    }
+  }
+]

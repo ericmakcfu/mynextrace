@@ -1,0 +1,26 @@
+{
+  "name": "mynextrace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm --filter @mynextrace/pipeline typecheck && pnpm --filter web typecheck",
+    "lint": "eslint .",
+    "test": "pnpm --filter @mynextrace/pipeline test",
+    "pipeline:merge": "pnpm --filter @mynextrace/pipeline merge",
+    "pipeline:check": "pnpm --filter @mynextrace/pipeline check",
+    "build": "pnpm --filter web build",
+    "e2e": "pnpm --filter web e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
