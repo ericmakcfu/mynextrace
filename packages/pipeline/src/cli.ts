@@ -1,4 +1,4 @@
-import { access, mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +8,7 @@ import {
   type Connector,
   type SourceId,
 } from './connectors';
+import { evaluateSnapshotUpdate } from './guard';
 import { PoliteClient } from './http/polite-client';
 import {
   CANONICAL_RELATIVE_PATH,
@@ -44,6 +45,7 @@ interface FetchOptions {
   source: FetchSource;
   outDir: string;
   root: string;
+  allowDrop: boolean;
 }
 
 type CliOptions = HelpOptions | MergeOptions | FetchOptions;
@@ -58,7 +60,7 @@ export interface CliDependencies {
 
 const usageText = [
   'Usage: tsx packages/pipeline/src/cli.ts merge [--check] [--root <dir>]',
-  '       tsx packages/pipeline/src/cli.ts fetch [--source <utmb|hk-m-mark|hyrox|all>] [--out-dir <dir>] [--root <dir>]',
+  '       tsx packages/pipeline/src/cli.ts fetch [--source <utmb|hk-m-mark|hyrox|all>] [--out-dir <dir>] [--root <dir>] [--allow-drop]',
 ].join('\n');
 
 function parseSource(value: string): FetchSource {
@@ -76,6 +78,7 @@ function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
   let root = process.env.MYNEXTRACE_ROOT ?? defaultRoot;
   let source: FetchSource = 'all';
   let outDir: string | undefined;
+  let allowDrop = false;
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index]!;
@@ -86,6 +89,8 @@ function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
       command = arg;
     } else if (arg === '--check') {
       check = true;
+    } else if (arg === '--allow-drop') {
+      allowDrop = true;
     } else if (arg === '--root') {
       const value = args[index + 1];
       if (value === undefined) {
@@ -138,6 +143,9 @@ function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
 
   const resolvedRoot = resolve(root);
   if (command === 'merge') {
+    if (allowDrop) {
+      throw new Error('--allow-drop is only supported for the fetch command');
+    }
     return { help: false, command: 'merge', check, root: resolvedRoot };
   }
 
@@ -153,6 +161,7 @@ function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
       outDir !== undefined
         ? resolve(outDir)
         : resolve(resolvedRoot, SOURCES_RELATIVE_DIR),
+    allowDrop,
   };
 }
 
@@ -203,6 +212,44 @@ async function writeSnapshot(
   }
 }
 
+async function readExistingSnapshot(
+  path: string,
+): Promise<SourceRaceRecord[]> {
+  let content: string;
+  try {
+    content = await readFile(path, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return [];
+    }
+    throw error;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch (error) {
+    throw new Error(
+      `Failed to parse existing snapshot at ${path}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
+
+  let records: unknown;
+  if (Array.isArray(parsed)) {
+    records = parsed;
+  } else if (typeof parsed === 'object' && parsed !== null) {
+    records = (parsed as { races?: unknown }).races;
+  }
+  if (!Array.isArray(records)) {
+    throw new Error(
+      `Invalid existing snapshot at ${path}: expected an array of races or an object with a "races" array`,
+    );
+  }
+
+  return sourceRaceRecordSchema.array().parse(records);
+}
+
 async function runFetch(
   options: FetchOptions,
   dependencies: CliDependencies,
@@ -229,6 +276,40 @@ async function runFetch(
       });
       const validated = sourceRaceRecordSchema.array().parse(records);
       const sorted = [...validated].sort(compareRaceRecords);
+      const previous = await readExistingSnapshot(snapshotPath);
+      const decision = evaluateSnapshotUpdate(sourceId, previous, sorted);
+
+      if (!decision.accepted && !options.allowDrop) {
+        failures += 1;
+        const countDetail = `${decision.previousCount} -> ${decision.nextCount} races`;
+        const detail =
+          decision.reason === 'catastrophic_drop'
+            ? `reason: ${decision.reason}; ${countDetail} (minimum allowed: ${decision.minimumCount})`
+            : `reason: ${decision.reason}; ${countDetail}`;
+        if (previous.length > 0) {
+          warn(
+            `Warning: snapshot guard rejected update for "${sourceId}" (${detail}). ` +
+              `Preserving existing snapshot at ${snapshotPath}. ` +
+              'Pass --allow-drop only if this reduction is intentional.',
+          );
+        } else {
+          warn(
+            `Warning: snapshot guard rejected update for "${sourceId}" (${detail}). ` +
+              `No snapshot written at ${snapshotPath}. ` +
+              'Pass --allow-drop only if this reduction is intentional.',
+          );
+        }
+        continue;
+      }
+
+      if (!decision.accepted) {
+        warn(
+          `Warning: snapshot guard rejected update for "${sourceId}" ` +
+            `(reason: ${decision.reason}; ${decision.previousCount} -> ${decision.nextCount} races), ` +
+            `but --allow-drop was set; overwriting ${snapshotPath}.`,
+        );
+      }
+
       await writeSnapshot(snapshotPath, sorted);
       log(`Fetched ${sorted.length} races from ${sourceId} -> ${snapshotPath}`);
     } catch (error) {

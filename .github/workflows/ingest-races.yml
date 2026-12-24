@@ -1,0 +1,125 @@
+# Scheduled compliant race data ingestion.
+#
+# Fetches audited sources with the snapshot safety guard enabled, rebuilds the
+# canonical dataset, verifies the repository (including the static site build),
+# and opens or updates a review PR when data/ changes. Never pushes to main.
+name: Ingest Races
+
+on:
+  schedule:
+    # Monday and Thursday at 02:30 UTC (10:30 HKT).
+    - cron: '30 2 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Source to ingest'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - utmb
+          - hk-m-mark
+          - hyrox
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ingest-races
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    name: Ingest race data
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch compliant race snapshots
+        env:
+          SOURCE: ${{ inputs.source || 'all' }}
+        run: pnpm --filter @mynextrace/pipeline exec tsx src/cli.ts fetch --source "$SOURCE"
+
+      - name: Rebuild canonical dataset
+        run: pnpm pipeline:merge
+
+      - name: Verify repository and build
+        run: ./scripts/verify.sh --build
+
+      - name: Check for data changes
+        id: data_changes
+        run: |
+          if [ -n "$(git status --porcelain -- data/)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes under data/; skipping PR creation."
+          fi
+
+      - name: Create or update ingestion pull request
+        if: steps.data_changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE: ${{ inputs.source || 'all' }}
+        run: |
+          set -euo pipefail
+
+          BRANCH="chore/ingest-race-data"
+          TITLE="chore(data): update ingested race data"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -- data/
+          git commit -m "chore(data): update ingested race snapshots"
+
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+          REMOTE_BRANCH_REF="refs/heads/$BRANCH"
+          if git -c http.extraheader="$AUTH_HEADER" ls-remote --exit-code --heads origin \
+            "$BRANCH" >/dev/null 2>&1; then
+            git -c http.extraheader="$AUTH_HEADER" fetch --depth=1 origin \
+              "$BRANCH:refs/remotes/origin/$BRANCH"
+            REMOTE_SHA="$(git rev-parse "refs/remotes/origin/$BRANCH")"
+            git -c http.extraheader="$AUTH_HEADER" push \
+              --force-with-lease="$REMOTE_BRANCH_REF:$REMOTE_SHA" \
+              origin "HEAD:$REMOTE_BRANCH_REF"
+          else
+            git -c http.extraheader="$AUTH_HEADER" push origin "HEAD:$REMOTE_BRANCH_REF"
+          fi
+
+          BODY_FILE="$RUNNER_TEMP/ingest-pr-body.md"
+          {
+            printf 'Automated scheduled ingestion for source `%s`.\n\n' "$SOURCE"
+            printf 'Snapshot safety guard was active: empty snapshots and drops greater than 50%% are rejected before writing.\n\n'
+            printf '### Data diff summary\n\n```text\n'
+            git diff --stat HEAD~1 -- data/
+            printf '```\n\n'
+            printf 'Workflow run: %s/%s/actions/runs/%s\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } > "$BODY_FILE"
+
+          PR_NUMBER="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr edit "$PR_NUMBER" --title "$TITLE" --body-file "$BODY_FILE"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$BODY_FILE"
+          fi

@@ -42,6 +42,15 @@ function sourceRace(overrides: Partial<SourceRaceRecord> = {}): SourceRaceRecord
   };
 }
 
+function numberedRaces(count: number): SourceRaceRecord[] {
+  return Array.from({ length: count }, (_, index) =>
+    sourceRace({
+      id: `race-${String(index + 1)}`,
+      name: { en: `UTMB Race ${String(index + 1)}` },
+    }),
+  );
+}
+
 function fakeConnector(
   id: Connector['id'],
   fetchRaces: Connector['fetchRaces'],
@@ -222,6 +231,130 @@ describe('fetch CLI', () => {
       expect(readFileSync(utmbPath, 'utf8')).toBe(existingContent);
       expect(warnings.join('\n')).toMatch(/warning/i);
       expect(warnings.join('\n')).toMatch(/preserv/i);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('fails closed and preserves an existing snapshot when a connector returns 0 races', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'mynextrace-fetch-empty-'));
+    try {
+      const outDir = join(root, 'sources');
+      mkdirSync(outDir, { recursive: true });
+      const utmbPath = join(outDir, 'utmb.json');
+      const existingContent = `${JSON.stringify(numberedRaces(4), null, 2)}\n`;
+      writeFileSync(utmbPath, existingContent, 'utf8');
+      const warnings: string[] = [];
+
+      const code = await runCli(
+        ['fetch', '--source', 'utmb', '--out-dir', outDir],
+        {
+          connectors: {
+            utmb: fakeConnector('utmb', async () => []),
+          },
+          createClient: offlineClientFactory(),
+          log: () => undefined,
+          warn: (message) => warnings.push(message),
+        },
+      );
+
+      expect(code).toBe(1);
+      expect(readFileSync(utmbPath, 'utf8')).toBe(existingContent);
+      expect(warnings.join('\n')).toMatch(/warning/i);
+      expect(warnings.join('\n')).toMatch(/utmb/i);
+      expect(warnings.join('\n')).toMatch(/empty_snapshot/);
+      expect(warnings.join('\n')).toMatch(/preserv/i);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('fails closed and preserves an existing snapshot on a >50% catastrophic drop', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'mynextrace-fetch-drop-'));
+    try {
+      const outDir = join(root, 'sources');
+      mkdirSync(outDir, { recursive: true });
+      const utmbPath = join(outDir, 'utmb.json');
+      const existingContent = `${JSON.stringify(numberedRaces(10), null, 2)}\n`;
+      writeFileSync(utmbPath, existingContent, 'utf8');
+      const warnings: string[] = [];
+
+      const code = await runCli(
+        ['fetch', '--source', 'utmb', '--out-dir', outDir],
+        {
+          connectors: {
+            utmb: fakeConnector('utmb', async () => numberedRaces(4)),
+          },
+          createClient: offlineClientFactory(),
+          log: () => undefined,
+          warn: (message) => warnings.push(message),
+        },
+      );
+
+      expect(code).toBe(1);
+      expect(readFileSync(utmbPath, 'utf8')).toBe(existingContent);
+      expect(warnings.join('\n')).toMatch(/warning/i);
+      expect(warnings.join('\n')).toMatch(/catastrophic_drop/);
+      expect(warnings.join('\n')).toMatch(/preserv/i);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('does not write an empty initial snapshot', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'mynextrace-fetch-initial-empty-'));
+    try {
+      const outDir = join(root, 'sources');
+      const warnings: string[] = [];
+
+      const code = await runCli(
+        ['fetch', '--source', 'hyrox', '--out-dir', outDir],
+        {
+          connectors: {
+            hyrox: fakeConnector('hyrox', async () => []),
+          },
+          createClient: offlineClientFactory(),
+          log: () => undefined,
+          warn: (message) => warnings.push(message),
+        },
+      );
+
+      expect(code).toBe(1);
+      expect(existsSync(join(outDir, 'hyrox.json'))).toBe(false);
+      expect(warnings.join('\n')).toMatch(/warning/i);
+      expect(warnings.join('\n')).toMatch(/empty_initial_snapshot/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('allows overwriting a rejected snapshot only when --allow-drop is passed', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'mynextrace-fetch-allow-drop-'));
+    try {
+      const outDir = join(root, 'sources');
+      mkdirSync(outDir, { recursive: true });
+      const utmbPath = join(outDir, 'utmb.json');
+      const existingContent = `${JSON.stringify(numberedRaces(4), null, 2)}\n`;
+      writeFileSync(utmbPath, existingContent, 'utf8');
+      const warnings: string[] = [];
+
+      const code = await runCli(
+        ['fetch', '--source', 'utmb', '--out-dir', outDir, '--allow-drop'],
+        {
+          connectors: {
+            utmb: fakeConnector('utmb', async () => numberedRaces(1)),
+          },
+          createClient: offlineClientFactory(),
+          log: () => undefined,
+          warn: (message) => warnings.push(message),
+        },
+      );
+
+      expect(code).toBe(0);
+      expect(readFileSync(utmbPath, 'utf8')).not.toBe(existingContent);
+      const parsed: unknown = JSON.parse(readFileSync(utmbPath, 'utf8'));
+      expect(sourceRaceRecordSchema.array().parse(parsed)).toHaveLength(1);
+      expect(warnings.join('\n')).toMatch(/allow-drop/i);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
