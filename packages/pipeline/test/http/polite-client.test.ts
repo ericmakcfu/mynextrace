@@ -1,0 +1,236 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  ComplianceBlockedError,
+  DEFAULT_MIN_DELAY_MS,
+  DEFAULT_USER_AGENT,
+  PoliteClient,
+  PoliteHttpError,
+} from '../../src/http/polite-client';
+
+interface MockResponse {
+  status?: number;
+  body?: string;
+  headers?: Record<string, string>;
+}
+
+type Handler = (url: string, attemptIndex: number) => MockResponse | Error;
+
+function createHarness(handler: Handler, overrides: Partial<ConstructorParameters<typeof PoliteClient>[0]> = {}) {
+  let currentTime = 0;
+  const sleeps: number[] = [];
+  const requests: Array<{ url: string; headers: Record<string, string> }> = [];
+
+  const fetchMock: typeof fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const headers = new Headers(init?.headers);
+    requests.push({ url, headers: Object.fromEntries(headers.entries()) });
+    const result = handler(url, requests.length - 1);
+    if (result instanceof Error) {
+      throw result;
+    }
+    return new Response(result.body ?? '', {
+      status: result.status ?? 200,
+      headers: result.headers,
+    });
+  };
+
+  const client = new PoliteClient({
+    fetch: fetchMock,
+    now: () => currentTime,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+      currentTime += ms;
+    },
+    ...overrides,
+  });
+
+  return {
+    client,
+    requests,
+    sleeps,
+    advance: (ms: number) => {
+      currentTime += ms;
+    },
+  };
+}
+
+describe('PoliteClient', () => {
+  it('sends the transparent User-Agent header on requests', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }));
+
+    const response = await harness.client.get('https://api.utmb.world/search/races');
+
+    expect(DEFAULT_USER_AGENT).toBe(
+      'mynextrace-bot/0.1 (+https://github.com/ericmakcfu/mynextrace)',
+    );
+    expect(response.status).toBe(200);
+    expect(response.body).toBe('ok');
+    expect(response.fromCache).toBe(false);
+    expect(harness.requests).toHaveLength(1);
+    expect(harness.requests[0]!.headers['user-agent']).toBe(DEFAULT_USER_AGENT);
+  });
+
+  it('enforces a minimum 2s per-host delay and 3s for hyrox.com', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }));
+
+    await harness.client.get('https://api.utmb.world/page-1');
+    await harness.client.get('https://api.utmb.world/page-2');
+    await harness.client.get('https://api.utmb.world/page-3');
+    await harness.client.get('https://example.org/other-host');
+    await harness.client.get('https://hyrox.com/find-my-race/');
+    await harness.client.get('https://hyrox.com/find-my-race/?page=2');
+
+    expect(DEFAULT_MIN_DELAY_MS).toBe(2000);
+    expect(harness.sleeps).toEqual([2000, 2000, 3000]);
+  });
+
+  it('honors a configured higher minimum delay', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }), { minDelayMs: 4500 });
+
+    await harness.client.get('https://example.org/a');
+    await harness.client.get('https://example.org/b');
+
+    expect(harness.sleeps).toEqual([4500]);
+  });
+
+  const blockedCases: Array<{
+    label: string;
+    response: MockResponse;
+    expectedStatus: number;
+    expectedReason: string;
+  }> = [
+    {
+      label: 'HTTP 403',
+      response: { status: 403, body: 'Forbidden' },
+      expectedStatus: 403,
+      expectedReason: 'http_403',
+    },
+    {
+      label: 'HTTP 429',
+      response: { status: 429, body: 'Too Many Requests' },
+      expectedStatus: 429,
+      expectedReason: 'http_429',
+    },
+    {
+      label: 'HTTP 200 Cloudflare interstitial',
+      response: {
+        status: 200,
+        body: '<html><head><title>Just a moment...</title></head><body>challenge-platform</body></html>',
+        headers: { 'content-type': 'text/html' },
+      },
+      expectedStatus: 200,
+      expectedReason: 'waf_challenge',
+    },
+    {
+      label: 'HTTP 503 Attention Required',
+      response: {
+        status: 503,
+        body: '<html><title>Attention Required! | Cloudflare</title></html>',
+      },
+      expectedStatus: 503,
+      expectedReason: 'waf_challenge',
+    },
+    {
+      label: 'HTTP 503 cf-mitigated header',
+      response: {
+        status: 503,
+        body: 'blocked',
+        headers: { 'cf-mitigated': 'challenge' },
+      },
+      expectedStatus: 503,
+      expectedReason: 'waf_challenge',
+    },
+    {
+      label: 'HTTP 200 CAPTCHA challenge',
+      response: {
+        status: 200,
+        body: '<form><div class="g-recaptcha" data-sitekey="x"></div></form>',
+      },
+      expectedStatus: 200,
+      expectedReason: 'waf_challenge',
+    },
+  ];
+
+  it.each(blockedCases)(
+    'fails closed with ComplianceBlockedError without retrying on $label',
+    async ({ response, expectedStatus, expectedReason }) => {
+      const harness = createHarness(() => response);
+
+      const error = await harness.client
+        .get('https://api.utmb.world/search/races')
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ComplianceBlockedError);
+      const blocked = error as ComplianceBlockedError;
+      expect(blocked.name).toBe('ComplianceBlockedError');
+      expect(blocked.status).toBe(expectedStatus);
+      expect(blocked.reason).toBe(expectedReason);
+      expect(blocked.url).toBe('https://api.utmb.world/search/races');
+      expect(blocked.hostname).toBe('api.utmb.world');
+      expect(harness.requests).toHaveLength(1);
+      expect(harness.sleeps).toEqual([]);
+    },
+  );
+
+  it('retries transient 5xx and network errors with bounded attempts', async () => {
+    const harness = createHarness((_url, attempt) => {
+      if (attempt === 0) {
+        return new TypeError('network down');
+      }
+      if (attempt === 1) {
+        return { status: 503, body: 'Service Unavailable' };
+      }
+      return { status: 200, body: 'recovered' };
+    });
+
+    const response = await harness.client.get('https://api.utmb.world/search/races');
+
+    expect(response.body).toBe('recovered');
+    expect(harness.requests).toHaveLength(3);
+    expect(harness.sleeps).toEqual([2000, 2000]);
+  });
+
+  it('throws PoliteHttpError after exhausting bounded retries on 5xx', async () => {
+    const harness = createHarness(() => ({ status: 500, body: 'oops' }));
+
+    const error = await harness.client
+      .get('https://api.utmb.world/search/races')
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(PoliteHttpError);
+    expect((error as PoliteHttpError).status).toBe(500);
+    expect(harness.requests).toHaveLength(3);
+    expect(harness.sleeps).toEqual([2000, 2000]);
+  });
+
+  it('caches successful responses with a TTL when caching is enabled', async () => {
+    const cacheDirectory = mkdtempSync(join(tmpdir(), 'mynextrace-cache-'));
+    try {
+      const harness = createHarness(() => ({ body: 'cached-body' }), {
+        cache: { directory: cacheDirectory, ttlMs: 1000 },
+      });
+
+      const first = await harness.client.get('https://api.utmb.world/search/races');
+      expect(first.fromCache).toBe(false);
+      expect(harness.requests).toHaveLength(1);
+
+      const second = await harness.client.get('https://api.utmb.world/search/races');
+      expect(second.fromCache).toBe(true);
+      expect(second.body).toBe('cached-body');
+      expect(harness.requests).toHaveLength(1);
+      expect(harness.sleeps).toEqual([]);
+
+      harness.advance(1001);
+      const third = await harness.client.get('https://api.utmb.world/search/races');
+      expect(third.fromCache).toBe(false);
+      expect(harness.requests).toHaveLength(2);
+    } finally {
+      rmSync(cacheDirectory, { recursive: true, force: true });
+    }
+  });
+});

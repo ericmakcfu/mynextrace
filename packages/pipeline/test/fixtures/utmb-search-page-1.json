@@ -1,0 +1,112 @@
+{
+  "nbHits": 6,
+  "limit": 3,
+  "offset": 0,
+  "races": [
+    {
+      "id": 90001,
+      "startDate": "13th March 2027",
+      "startLocation": "Mui Wo, Lantau, Hong Kong",
+      "raceStatus": { "open": true, "status": "registration_open" },
+      "name": "TransLantau by UTMB - 100K",
+      "logo": null,
+      "eventLogo": { "publicId": "/translantau/logo_white.png" },
+      "media": {
+        "publicId": "translantau/header",
+        "ratio": 1.5,
+        "format": "jpg",
+        "type": "image",
+        "width": 1920,
+        "height": 1280
+      },
+      "slug": "https://translantau.utmb.world/races/100K",
+      "raceLink": null,
+      "details": {
+        "summaryUp": null,
+        "summaryDown": null,
+        "statsUp": [
+          { "name": "distance", "value": 100, "postfix": "km" },
+          { "name": "elevationGain", "value": 5000, "postfix": "m" },
+          { "name": "runningStones", "value": 3, "postfix": null },
+          { "name": "categoryWorldSeries", "value": "100k", "postfix": null }
+        ],
+        "statsDown": [
+          { "name": "startPlace", "value": "Mui Wo, Lantau, Hong Kong", "postfix": null }
+        ]
+      },
+      "raceTheme": "#7ddf65",
+      "raceThemeIsDark": true,
+      "playgrounds": ["hikingTrail", "mountain"]
+    },
+    {
+      "id": 62692,
+      "startDate": "9th January 2027",
+      "startLocation": "Lam Vien Square, Vietnam",
+      "raceStatus": { "open": false, "status": "registration_closed" },
+      "name": "Vietnam Highlands Trail by UTMB - 100K LANGBIANG",
+      "logo": null,
+      "eventLogo": { "publicId": "/vietnamhighlands/2_0009502c46.png" },
+      "media": {
+        "publicId": "vietnamhighlands/10_6eb4306319",
+        "ratio": 1.77778,
+        "format": "jpg",
+        "type": "image",
+        "width": 1920,
+        "height": 1080
+      },
+      "slug": "https://vietnamhighlands.utmb.world/races/100Klangbiang",
+      "raceLink": null,
+      "details": {
+        "summaryUp": null,
+        "summaryDown": null,
+        "statsUp": [
+          { "name": "distance", "value": 101, "postfix": "km" },
+          { "name": "elevationGain", "value": 5700, "postfix": "m" },
+          { "name": "runningStones", "value": 3, "postfix": null },
+          { "name": "categoryWorldSeries", "value": "100k", "postfix": null }
+        ],
+        "statsDown": [
+          { "name": "startPlace", "value": "Lam Vien Square, Vietnam", "postfix": null }
+        ]
+      },
+      "raceTheme": "#7ddf65",
+      "raceThemeIsDark": true,
+      "playgrounds": ["hikingTrail"]
+    },
+    {
+      "id": 12555,
+      "startDate": "23rd January 2027",
+      "startLocation": "Land's End, United Kingdom",
+      "raceStatus": { "open": false, "status": "registration_sold_out" },
+      "name": "Arc Of Attrition by UTMB - Arc 100K",
+      "logo": null,
+      "eventLogo": { "publicId": "/arcofattrition/logo.png" },
+      "media": {
+        "publicId": "arcofattrition/header",
+        "ratio": 1.5,
+        "format": "jpg",
+        "type": "image",
+        "width": 1920,
+        "height": 1280
+      },
+      "slug": "https://arcofattrition.utmb.world/races/Arc100K",
+      "raceLink": null,
+      "details": {
+        "summaryUp": null,
+        "summaryDown": null,
+        "statsUp": [
+          { "name": "distance", "value": 83.8, "postfix": "km" },
+          { "name": "elevationGain", "value": 2738, "postfix": "m" },
+          { "name": "runningStones", "value": 3, "postfix": null },
+          { "name": "categoryWorldSeries", "value": "100k", "postfix": null }
+        ],
+        "statsDown": [
+          { "name": "startPlace", "value": "Land's End, United Kingdom", "postfix": null }
+        ]
+      },
+      "raceTheme": "#7ddf65",
+      "raceThemeIsDark": true,
+      "playgrounds": ["coastalPath", "beach", "singleTrack"]
+    }
+  ]
+}
