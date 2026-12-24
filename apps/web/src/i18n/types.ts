@@ -16,6 +16,7 @@ export interface Dictionary {
   };
   header: {
     home: string;
+    skipToMain: string;
     navLabel: string;
     sources: string;
     submitRace: string;

@@ -65,6 +65,34 @@ a {
   color: var(--accent);
 }
 
+a,
+button,
+input,
+select,
+.pill {
+  touch-action: manipulation;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 150ms ease-out;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -684,6 +712,9 @@ h1 {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .tag {

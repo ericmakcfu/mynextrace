@@ -23,12 +23,14 @@ const t = getDictionary(locale);
     <link rel="alternate" hreflang="zh-HK" href={localePath('zh-HK', '/')} />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">{t.header.skipToMain}</a>
     <header class="site-header">
       <div class="shell header-inner">
         <a
           class="brand"
           href={localePath(locale, '/')}
           aria-label={t.header.home}
+          translate="no"
         >
           mynextrace
         </a>
@@ -95,7 +97,7 @@ const t = getDictionary(locale);
       </div>
     </header>
 
-    <main class="shell page-main">
+    <main id="main-content" class="shell page-main">
       <slot />
     </main>
 

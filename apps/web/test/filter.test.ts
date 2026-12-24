@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { Race } from '@mynextrace/pipeline';
 
+import { localizeText } from '../src/i18n/index.ts';
 import {
   DEFAULT_FILTER_STATE,
   filterRaces,
@@ -296,6 +297,18 @@ test('hasActiveFilters detects any non-default value', () => {
   assert.equal(hasActiveFilters(state({ status: 'open' })), true);
   assert.equal(hasActiveFilters(state({ q: 'tokyo' })), true);
   assert.equal(hasActiveFilters(state({ past: true })), true);
+});
+
+test('localizeText falls back to English when zh-HK is absent', () => {
+  assert.equal(localizeText({ en: 'Test Race' }, 'zh-HK'), 'Test Race');
+  assert.equal(
+    localizeText({ en: 'Test Race', 'zh-HK': '測試賽事' }, 'zh-HK'),
+    '測試賽事',
+  );
+  assert.equal(
+    localizeText({ en: 'Test Race', 'zh-HK': '測試賽事' }, 'en'),
+    'Test Race',
+  );
 });
 
 test('getAvailableMonths returns sorted unique YYYY-MM values', () => {

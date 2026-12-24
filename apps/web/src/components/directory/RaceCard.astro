@@ -101,13 +101,13 @@ const seriesItems = race.series.map((seriesId) => ({
       }
       {
         seriesItems.length > 0 && (
-          <span class="series-tags" aria-label={t.race.series}>
+          <ul class="series-tags" aria-label={t.race.series}>
             {seriesItems.map((series) => (
-              <span class="tag" title={series.full}>
+              <li class="tag" title={series.full}>
                 {series.label}
-              </span>
+              </li>
             ))}
-          </span>
+          </ul>
         )
       }
     </div>

@@ -1,8 +1,8 @@
 import type { LocalizedText } from '@mynextrace/pipeline';
 
-import { en } from './en';
-import type { Dictionary, SeriesInfo } from './types';
-import { zhHK } from './zh-HK';
+import { en } from './en.ts';
+import type { Dictionary, SeriesInfo } from './types.ts';
+import { zhHK } from './zh-HK.ts';
 
 export type Locale = 'en' | 'zh-HK';
 

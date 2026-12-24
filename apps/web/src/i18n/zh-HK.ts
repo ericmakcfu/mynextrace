@@ -1,4 +1,4 @@
-import type { Dictionary } from './types';
+import type { Dictionary } from './types.ts';
 
 export const zhHK: Dictionary = {
   meta: {
@@ -7,6 +7,7 @@ export const zhHK: Dictionary = {
   },
   header: {
     home: 'mynextrace 首頁',
+    skipToMain: '跳至主要內容',
     navLabel: '主要導覽',
     sources: '資料來源',
     submitRace: '提交賽事',
@@ -64,7 +65,7 @@ export const zhHK: Dictionary = {
   },
   race: {
     registration: '報名',
-    categories: '項目',
+    categories: '組別',
     series: '系列',
     details: '賽事詳情',
     officialSite: '官方網站',

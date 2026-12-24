@@ -1,4 +1,4 @@
-import type { Dictionary } from './types';
+import type { Dictionary } from './types.ts';
 
 export const en: Dictionary = {
   meta: {
@@ -8,6 +8,7 @@ export const en: Dictionary = {
   },
   header: {
     home: 'mynextrace home',
+    skipToMain: 'Skip to main content',
     navLabel: 'Primary',
     sources: 'Sources',
     submitRace: 'Submit a Race',

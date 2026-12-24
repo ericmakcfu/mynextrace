@@ -4,7 +4,7 @@ import type {
   RegistrationWindow,
 } from '@mynextrace/pipeline';
 
-import { localizeText, type Dictionary, type Locale } from './index';
+import { localizeText, type Dictionary, type Locale } from './index.ts';
 
 const EN_MONTHS_SHORT = [
   'Jan',
