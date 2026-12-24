@@ -1,0 +1,149 @@
+---
+import { getDictionary, type Locale } from '../../i18n';
+import { formatMonthLabel } from '../../i18n/format';
+
+interface Props {
+  locale: Locale;
+  months: string[];
+}
+
+const { locale, months } = Astro.props;
+const t = getDictionary(locale);
+
+const disciplines = ['all', 'road', 'trail', 'hyrox'] as const;
+const regions = ['all', 'hk', 'global'] as const;
+const statuses = [
+  'open',
+  'upcoming',
+  'ballot',
+  'sold_out',
+  'closed',
+  'unknown',
+] as const;
+
+function disciplineLabel(value: (typeof disciplines)[number]): string {
+  return value === 'all' ? t.filters.all : t.disciplines[value];
+}
+
+function regionLabel(value: (typeof regions)[number]): string {
+  return value === 'all' ? t.filters.all : t.regions[value];
+}
+---
+
+<form
+  class="filter-panel"
+  data-testid="filter-bar"
+  aria-label={t.filters.formLabel}
+  novalidate
+>
+  <div class="filter-row filter-row--primary">
+    <div class="field field--search">
+      <label class="field-label" for="race-search">{t.filters.search}</label>
+      <div class="search-wrap">
+        <svg
+          class="search-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="7" cy="7" r="4.5" />
+          <path d="m10.5 10.5 3 3" />
+        </svg>
+        <input
+          id="race-search"
+          class="text-input"
+          type="search"
+          name="q"
+          placeholder={t.filters.searchPlaceholder}
+          autocomplete="off"
+          spellcheck="false"
+          data-testid="search-input"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="race-month">{t.filters.month}</label>
+      <select id="race-month" class="select-input" name="month" data-testid="month-select">
+        <option value="">{t.filters.allMonths}</option>
+        {
+          months.map((month) => (
+            <option value={month}>{formatMonthLabel(month, locale)}</option>
+          ))
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="race-status">{t.filters.status}</label>
+      <select id="race-status" class="select-input" name="status" data-testid="status-select">
+        <option value="all">{t.filters.all}</option>
+        {
+          statuses.map((status) => (
+            <option value={status}>{t.statuses[status]}</option>
+          ))
+        }
+      </select>
+    </div>
+
+    <div class="field field--past">
+      <label class="checkbox-label" for="race-past">
+        <input
+          id="race-past"
+          type="checkbox"
+          name="past"
+          value="1"
+          data-testid="past-toggle"
+        />
+        <span>{t.filters.past}</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="filter-row filter-row--facets">
+    <fieldset class="facet-group">
+      <legend class="field-label">{t.filters.discipline}</legend>
+      <div class="pill-group">
+        {
+          disciplines.map((discipline) => (
+            <label class="pill" data-testid={`discipline-${discipline}`}>
+              <input
+                type="radio"
+                name="discipline"
+                value={discipline}
+                checked={discipline === 'all'}
+              />
+              <span class="pill-face">{disciplineLabel(discipline)}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="facet-group">
+      <legend class="field-label">{t.filters.region}</legend>
+      <div class="pill-group">
+        {
+          regions.map((region) => (
+            <label class="pill" data-testid={`region-${region}`}>
+              <input
+                type="radio"
+                name="region"
+                value={region}
+                checked={region === 'all'}
+              />
+              <span class="pill-face">{regionLabel(region)}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+  </div>
+</form>

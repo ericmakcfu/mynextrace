@@ -1,0 +1,93 @@
+import type { Dictionary } from './types';
+
+export const zhHK: Dictionary = {
+  meta: {
+    title: 'mynextrace — 賽事目錄',
+    description: '香港及世界各地即將舉行的路跑、越野跑與 HYROX 賽事。',
+  },
+  header: {
+    home: 'mynextrace 首頁',
+    navLabel: '主要導覽',
+    sources: '資料來源',
+    submitRace: '提交賽事',
+    languageLabel: '語言',
+    switchToEnglish: 'English',
+    switchToChinese: '繁體中文',
+    languageEnglishShort: 'EN',
+    languageChineseShort: '繁中',
+  },
+  page: {
+    title: '賽事目錄',
+    lede: '香港及國際路跑、越野跑與 HYROX 賽事一覽。',
+  },
+  filters: {
+    formLabel: '篩選賽事',
+    discipline: '項目',
+    region: '地區',
+    month: '月份',
+    status: '報名狀態',
+    search: '搜尋',
+    searchPlaceholder: '賽事名稱、城市、場地或系列',
+    all: '全部',
+    allMonths: '所有月份',
+    past: '顯示已完結賽事',
+    clear: '清除篩選',
+    activeLabel: '目前篩選',
+  },
+  disciplines: {
+    road: '路跑',
+    trail: '越野跑',
+    hyrox: 'HYROX',
+  },
+  regions: {
+    hk: '香港',
+    global: '國際大賽',
+  },
+  statuses: {
+    open: '開放中',
+    upcoming: '即將開放',
+    ballot: '抽籤中',
+    sold_out: '名額已滿',
+    closed: '已截止',
+    unknown: '未知',
+  },
+  series: {
+    wmm: { label: 'WMM', full: '世界馬拉松大滿貫' },
+    'utmb-world-series': { label: 'UTMB', full: 'UTMB 世界系列賽' },
+    'world-athletics-label': {
+      label: '世界田徑',
+      full: '世界田徑標籤路跑賽',
+    },
+    hyrox: { label: 'HYROX', full: 'HYROX' },
+    'hk-m-mark': { label: 'M 品牌', full: 'M 品牌賽事' },
+    hkaaa: { label: 'HKAAA', full: '香港業餘田徑總會' },
+  },
+  race: {
+    registration: '報名',
+    categories: '項目',
+    series: '系列',
+    details: '賽事詳情',
+    officialSite: '官方網站',
+    opens: '開放報名',
+    closes: '截止報名',
+    ballot: '抽籤',
+    ballotOpens: '抽籤開放',
+    ballotCloses: '抽籤截止',
+  },
+  results: {
+    count: '顯示 {shown} / {total} 場賽事',
+    listLabel: '賽事時間表',
+  },
+  empty: {
+    title: '沒有符合篩選條件的賽事',
+    body: '請嘗試更改月份、地區或搜尋字詞，或清除篩選以查看全部 {total} 場賽事。',
+    clearAll: '清除所有篩選',
+  },
+  footer: {
+    tagline: '開放原始碼、以 Git 管理的賽事日曆。',
+    navLabel: '頁尾導覽',
+    github: 'GitHub',
+    sources: '資料來源',
+    submitRace: '提交賽事',
+  },
+};

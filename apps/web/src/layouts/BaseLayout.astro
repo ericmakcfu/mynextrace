@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+
+import { getDictionary, localePath, type Locale } from '../i18n';
+import { GITHUB_REPO_URL, SUBMIT_RACE_URL } from '../lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <link rel="alternate" hreflang="en" href={localePath('en', '/')} />
+    <link rel="alternate" hreflang="zh-HK" href={localePath('zh-HK', '/')} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a
+          class="brand"
+          href={localePath(locale, '/')}
+          aria-label={t.header.home}
+        >
+          mynextrace
+        </a>
+
+        <nav class="site-nav" aria-label={t.header.navLabel}>
+          <a class="nav-link" href={localePath(locale, '/sources/')}>
+            {t.header.sources}
+          </a>
+          <a
+            class="nav-link"
+            href={SUBMIT_RACE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t.header.submitRace}
+            <svg
+              class="icon"
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M7 2.5h2.5V5" />
+              <path d="M9.5 2.5 5 7" />
+              <path d="M5 2.5H3a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .5.5h6a.5.5 0 0 0 .5-.5V7" />
+            </svg>
+          </a>
+        </nav>
+
+        <div
+          class="lang-switch"
+          role="group"
+          aria-label={t.header.languageLabel}
+        >
+          <a
+            class:list={['lang-option', { 'is-active': locale === 'en' }]}
+            href={localePath('en', '/')}
+            data-lang-switch="en"
+            lang="en"
+            hreflang="en"
+            aria-label={t.header.switchToEnglish}
+            aria-current={locale === 'en' ? 'true' : undefined}
+          >
+            {t.header.languageEnglishShort}
+          </a>
+          <a
+            class:list={['lang-option', { 'is-active': locale === 'zh-HK' }]}
+            href={localePath('zh-HK', '/')}
+            data-lang-switch="zh-HK"
+            lang="zh-HK"
+            hreflang="zh-HK"
+            aria-label={t.header.switchToChinese}
+            aria-current={locale === 'zh-HK' ? 'true' : undefined}
+          >
+            {t.header.languageChineseShort}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell page-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p class="footer-tagline">{t.footer.tagline}</p>
+        <nav class="footer-nav" aria-label={t.footer.navLabel}>
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">
+            {t.footer.github}
+          </a>
+          <a href={localePath(locale, '/sources/')}>{t.footer.sources}</a>
+          <a href={SUBMIT_RACE_URL} target="_blank" rel="noopener noreferrer">
+            {t.footer.submitRace}
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
