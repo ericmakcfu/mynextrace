@@ -1,0 +1,255 @@
+# Flagship Hong Kong local road, trail, and HYROX races (2027 editions).
+# Source tier: manual-curated (see docs/sources.md).
+
+- id: hk-marathon-2027
+  name:
+    en: Standard Chartered Hong Kong Marathon 2027
+    zh-HK: 渣打香港馬拉松 2027
+  discipline: road
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  venue:
+    en: Nathan Road, Tsim Sha Tsui to Victoria Park, Causeway Bay
+    zh-HK: 尖沙咀彌敦道至銅鑼灣維多利亞公園
+  startDate: '2027-01-17'
+  series:
+    - hk-m-mark
+    - hkaaa
+    - world-athletics-label
+  categories:
+    - name:
+        en: Marathon
+        zh-HK: 全馬
+      distanceKm: 42.195
+    - name:
+        en: Half Marathon
+        zh-HK: 半馬
+      distanceKm: 21.0975
+    - name:
+        en: 10K
+        zh-HK: 十公里
+      distanceKm: 10
+  registration:
+    status: closed
+    ballotOpensAt: '2026-09-11'
+    ballotClosesAt: '2026-09-20'
+    url: https://www.hkmarathon.com/event-important-note
+  officialUrl: https://www.hkmarathon.com/
+  provenance:
+    sources:
+      - manual:hk-local
+    lastVerifiedAt: '2026-12-25'
+
+- id: hk100-2027
+  name:
+    en: Hong Kong 100 Ultra Marathon 2027
+    zh-HK: 香港100越野賽 2027
+  discipline: trail
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  venue:
+    en: Pak Tam Chung, Sai Kung
+    zh-HK: 西貢北潭涌
+  startDate: '2027-01-21'
+  endDate: '2027-01-24'
+  series: []
+  categories:
+    - name:
+        en: Hong Kong 100
+        zh-HK: 香港100
+      distanceKm: 100
+      elevationGainM: 5142
+    - name:
+        en: The Half
+        zh-HK: 半程
+      distanceKm: 53
+      elevationGainM: 2263
+    - name:
+        en: The Third
+        zh-HK: 第三
+      distanceKm: 34
+      elevationGainM: 1558
+  registration:
+    status: closed
+    ballotOpensAt: '2026-07-30'
+    ballotClosesAt: '2026-08-04'
+  officialUrl: https://hk100ultra.com/
+  provenance:
+    sources:
+      - manual:hk-local
+    lastVerifiedAt: '2026-12-25'
+
+- id: translantau-2027
+  name:
+    en: TransLantau by UTMB 2027
+    zh-HK: 大嶼山越野賽 by UTMB 2027
+  discipline: trail
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  venue:
+    en: Mui Wo, Lantau Island
+    zh-HK: 大嶼山梅窩
+  startDate: '2027-11-12'
+  endDate: '2027-11-14'
+  series:
+    - utmb-world-series
+  categories:
+    - name:
+        en: TransLantau100
+        zh-HK: 大嶼山100
+      distanceKm: 104
+      elevationGainM: 4500
+    - name:
+        en: TransLantau50
+        zh-HK: 大嶼山50
+      distanceKm: 45
+      elevationGainM: 2500
+    - name:
+        en: TransLantau25
+        zh-HK: 大嶼山25
+      distanceKm: 27
+      elevationGainM: 1100
+    - name:
+        en: TransLantau15
+        zh-HK: 大嶼山15
+      distanceKm: 15
+      elevationGainM: 500
+  registration:
+    status: upcoming
+  officialUrl: https://translantau.utmb.world/
+  provenance:
+    sources:
+      - manual:hk-local
+    lastVerifiedAt: '2026-12-25'
+
+- id: oxfam-trailwalker-hong-kong-2027
+  name:
+    en: Oxfam Trailwalker Hong Kong 2027
+    zh-HK: 樂施毅行者 2027
+  discipline: trail
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  venue:
+    en: Pak Tam Chung, Sai Kung to Tuen Mun
+    zh-HK: 西貢北潭涌至屯門
+  startDate: '2027-11-19'
+  endDate: '2027-11-21'
+  series: []
+  categories:
+    - name:
+        en: 100 km Team
+        zh-HK: 100公里四人隊
+      distanceKm: 100
+  registration:
+    status: upcoming
+  officialUrl: https://www.oxfamtrailwalker.org.hk/en/
+  provenance:
+    sources:
+      - manual:hk-local
+    lastVerifiedAt: '2026-12-25'
+
+- id: hyrox-hong-kong-2027
+  name:
+    en: AIA HYROX Hong Kong 2027
+    zh-HK: AIA HYROX 香港 2027
+  discipline: hyrox
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  venue:
+    en: AsiaWorld-Expo
+    zh-HK: 亞洲國際博覽館
+  startDate: '2027-01-07'
+  endDate: '2027-01-10'
+  series:
+    - hyrox
+  categories:
+    - name:
+        en: HYROX Open Singles
+        zh-HK: HYROX 個人公開組
+    - name:
+        en: HYROX Pro Singles
+        zh-HK: HYROX 個人精英組
+    - name:
+        en: HYROX Doubles
+        zh-HK: HYROX 雙人組
+    - name:
+        en: HYROX Doubles Pro
+        zh-HK: HYROX 雙人精英組
+    - name:
+        en: HYROX Relay
+        zh-HK: HYROX 接力組
+  registration:
+    status: sold_out
+    opensAt: '2026-08-27'
+  officialUrl: https://hyrox.com/event/hyrox-hong-kong/
+  provenance:
+    sources:
+      - manual:hk-local
+    lastVerifiedAt: '2026-12-25'
+
+- id: hkaaa-half-marathon-2027
+  name:
+    en: HKAAA Hong Kong Half Marathon Championships 2027
+    zh-HK: 香港半馬拉松錦標賽 2027
+  discipline: road
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  startDate: '2027-12-12'
+  series:
+    - hkaaa
+  categories:
+    - name:
+        en: Half Marathon
+        zh-HK: 半馬
+      distanceKm: 21.0975
+  registration:
+    status: unknown
+  officialUrl: https://hkaaa.com/
+  provenance:
+    sources:
+      - manual:hk-local
+    lastVerifiedAt: '2026-12-25'
+
+- id: hkaaa-10k-2027
+  name:
+    en: HKAAA Hong Kong 10K Championships 2027
+    zh-HK: 香港十公里錦標賽 2027
+  discipline: road
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  startDate: '2027-10-17'
+  series:
+    - hkaaa
+  categories:
+    - name:
+        en: 10K
+        zh-HK: 十公里
+      distanceKm: 10
+  registration:
+    status: unknown
+  officialUrl: https://hkaaa.com/
+  provenance:
+    sources:
+      - manual:hk-local
+    lastVerifiedAt: '2026-12-25'

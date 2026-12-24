@@ -1,0 +1,399 @@
+import { spawnSync } from 'node:child_process';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { mergeRaces } from '../src/index';
+
+function sourceRace(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: 'hk-marathon-2027',
+    name: {
+      en: 'Hong Kong Marathon 2027',
+      'zh-HK': '香港馬拉松 2027',
+    },
+    discipline: 'road',
+    region: 'hk',
+    countryCode: 'HK',
+    city: {
+      en: 'Hong Kong',
+      'zh-HK': '香港',
+    },
+    venue: {
+      en: 'Victoria Park',
+      'zh-HK': '維多利亞公園',
+    },
+    startDate: '2027-01-17',
+    series: ['hk-m-mark'],
+    categories: [
+      {
+        name: { en: 'Marathon', 'zh-HK': '全馬' },
+        distanceKm: 42.195,
+      },
+    ],
+    registration: {
+      status: 'upcoming',
+      opensAt: '2026-09-11',
+      closesAt: '2026-09-20',
+    },
+    officialUrl: 'https://www.hkmarathon.com/',
+    provenance: {
+      sources: ['source-a'],
+      lastVerifiedAt: '2026-12-01',
+      hasManualOverride: false,
+    },
+    ...overrides,
+  };
+}
+
+describe('mergeRaces', () => {
+  it('applies manual field-level overrides with strict precedence over source data', () => {
+    const source = sourceRace();
+    const override = {
+      id: 'hk-marathon-2027',
+      name: { 'zh-HK': '渣打香港馬拉松 2027' },
+      city: { en: 'Hong Kong SAR' },
+      venue: { en: 'Victoria Park, Causeway Bay' },
+      registration: {
+        status: 'open',
+        opensAt: '2026-12-15',
+      },
+      provenance: {
+        lastVerifiedAt: '2026-12-25',
+      },
+    };
+
+    const races = mergeRaces([source], [override]);
+
+    expect(races).toHaveLength(1);
+    const race = races[0]!;
+    expect(race.name).toEqual({
+      en: 'Hong Kong Marathon 2027',
+      'zh-HK': '渣打香港馬拉松 2027',
+    });
+    expect(race.city).toEqual({
+      en: 'Hong Kong SAR',
+      'zh-HK': '香港',
+    });
+    expect(race.venue).toEqual({
+      en: 'Victoria Park, Causeway Bay',
+      'zh-HK': '維多利亞公園',
+    });
+    expect(race.registration).toEqual({
+      status: 'open',
+      opensAt: '2026-12-15',
+      closesAt: '2026-09-20',
+    });
+    expect(race.provenance).toEqual({
+      sources: ['source-a'],
+      lastVerifiedAt: '2026-12-25',
+      hasManualOverride: true,
+    });
+  });
+
+  it('applies partial manual overrides after full curated manual entries sharing an id', () => {
+    const curated = sourceRace({
+      id: 'curated-manual-2027',
+      provenance: {
+        sources: ['manual:hk-local'],
+        lastVerifiedAt: '2026-12-25',
+      },
+    });
+    const override = {
+      id: 'curated-manual-2027',
+      city: { en: 'Hong Kong SAR' },
+    };
+
+    const curatedFirst = mergeRaces([], [curated, override]);
+    expect(curatedFirst).toHaveLength(1);
+    expect(curatedFirst[0]!.city).toEqual({
+      en: 'Hong Kong SAR',
+      'zh-HK': '香港',
+    });
+
+    const overrideFirst = mergeRaces([], [override, curated]);
+    expect(overrideFirst).toHaveLength(1);
+    expect(overrideFirst[0]!.city).toEqual({
+      en: 'Hong Kong SAR',
+      'zh-HK': '香港',
+    });
+  });
+
+  it('adds full standalone manual races with hasManualOverride set', () => {
+    const manualEntry = sourceRace({
+      id: 'manual-race-2027',
+      name: { en: 'Manual Race 2027', 'zh-HK': '手動賽事 2027' },
+      provenance: {
+        sources: ['manual:test'],
+        lastVerifiedAt: '2026-12-25',
+      },
+    });
+
+    const races = mergeRaces([], [manualEntry]);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.id).toBe('manual-race-2027');
+    expect(races[0]!.provenance).toEqual({
+      sources: ['manual:test'],
+      lastVerifiedAt: '2026-12-25',
+      hasManualOverride: true,
+    });
+  });
+
+  it('excludes races suppressed in the manual layer', () => {
+    const kept = sourceRace({
+      id: 'hk100-2027',
+      startDate: '2027-01-21',
+      officialUrl: 'https://hk100ultra.com/',
+      provenance: {
+        sources: ['source-b'],
+        lastVerifiedAt: '2026-12-01',
+        hasManualOverride: false,
+      },
+    });
+    const suppressed = sourceRace({ id: 'ghost-race-2027' });
+
+    const races = mergeRaces(
+      [kept, suppressed],
+      [{ id: 'ghost-race-2027', suppressed: true }],
+    );
+
+    expect(races.map((race) => race.id)).toEqual(['hk100-2027']);
+  });
+
+  it('deduplicates cross-source matches by id and aliases while merging provenance cleanly', () => {
+    const first = sourceRace({
+      id: 'utmb-hong-kong-100-2027',
+      aliases: ['hk100-2027'],
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['utmb', 'shared'],
+        lastVerifiedAt: '2026-12-01',
+        hasManualOverride: false,
+      },
+    });
+    const second = sourceRace({
+      id: 'hk100-2027',
+      startDate: '2027-01-21',
+      officialUrl: 'https://hk100ultra.com/',
+      provenance: {
+        sources: ['hk-m-mark', 'shared'],
+        lastVerifiedAt: '2026-12-10',
+        hasManualOverride: false,
+      },
+    });
+    const thirdSameId = sourceRace({
+      id: 'hk100-2027',
+      startDate: '2027-01-21',
+      officialUrl: 'https://hk100ultra.com/',
+      name: { en: 'Hong Kong 100 Ultra 2027', 'zh-HK': '香港100 2027' },
+      provenance: {
+        sources: ['utmb'],
+        lastVerifiedAt: '2026-12-05',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([first, second, thirdSameId], []);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.id).toBe('hk100-2027');
+    expect(races[0]!.provenance).toEqual({
+      sources: ['hk-m-mark', 'shared', 'utmb'],
+      lastVerifiedAt: '2026-12-10',
+      hasManualOverride: false,
+    });
+  });
+
+  it('unions cross-source series tags while manual series overrides replace them', () => {
+    const first = sourceRace({
+      id: 'series-race-2027',
+      series: ['wmm'],
+      provenance: {
+        sources: ['utmb'],
+        lastVerifiedAt: '2026-12-01',
+        hasManualOverride: false,
+      },
+    });
+    const second = sourceRace({
+      id: 'series-race-2027',
+      series: ['utmb-world-series', 'hk-m-mark'],
+      provenance: {
+        sources: ['hk-m-mark'],
+        lastVerifiedAt: '2026-12-10',
+        hasManualOverride: false,
+      },
+    });
+
+    const sourceMerged = mergeRaces([first, second], []);
+    expect(sourceMerged).toHaveLength(1);
+    expect(sourceMerged[0]!.series).toEqual([
+      'hk-m-mark',
+      'utmb-world-series',
+      'wmm',
+    ]);
+
+    const manualMerged = mergeRaces(
+      [first, second],
+      [{ id: 'series-race-2027', series: ['custom-series'] }],
+    );
+    expect(manualMerged).toHaveLength(1);
+    expect(manualMerged[0]!.series).toEqual(['custom-series']);
+  });
+
+  it('matches a manual override to a source race by alias and keeps the manual id', () => {
+    const source = sourceRace({
+      id: 'utmb-hk-marathon-2027',
+      provenance: {
+        sources: ['utmb'],
+        lastVerifiedAt: '2026-12-01',
+        hasManualOverride: false,
+      },
+    });
+    const override = {
+      id: 'hk-marathon-2027',
+      aliases: ['utmb-hk-marathon-2027'],
+      name: { en: 'Standard Chartered Hong Kong Marathon 2027' },
+    };
+
+    const races = mergeRaces([source], [override]);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.id).toBe('hk-marathon-2027');
+    expect(races[0]!.name.en).toBe('Standard Chartered Hong Kong Marathon 2027');
+    expect(races[0]!.provenance.hasManualOverride).toBe(true);
+    expect(races[0]!.provenance.sources).toEqual(['utmb']);
+  });
+
+  it('sorts deterministically by startDate ascending then id ascending regardless of input order', () => {
+    const mayB = sourceRace({ id: 'b-race-2027', startDate: '2027-05-01' });
+    const mayA = sourceRace({ id: 'a-race-2027', startDate: '2027-05-01' });
+    const january = sourceRace({ id: 'z-race-2027', startDate: '2027-01-17' });
+
+    const expected = ['z-race-2027', 'a-race-2027', 'b-race-2027'];
+    expect(mergeRaces([mayB, mayA, january], []).map((race) => race.id)).toEqual(
+      expected,
+    );
+    expect(mergeRaces([january, mayA, mayB], []).map((race) => race.id)).toEqual(
+      expected,
+    );
+  });
+
+  it.each([
+    {
+      label: 'bad officialUrl',
+      patch: { officialUrl: 'http://example.com/race' },
+      pattern: /officialUrl.*https/i,
+    },
+    {
+      label: 'invalid discipline',
+      patch: { discipline: 'cycling' },
+      pattern: /discipline/i,
+    },
+    {
+      label: 'missing name.en',
+      patch: { name: { 'zh-HK': '香港馬拉松 2027' } },
+      pattern: /name\.en/i,
+    },
+    {
+      label: 'bad startDate format',
+      patch: { startDate: '2027/01/17' },
+      pattern: /startDate.*YYYY-MM-DD/i,
+    },
+    {
+      label: 'endDate before startDate',
+      patch: { endDate: '2027-01-16' },
+      pattern: /endDate.*startDate/i,
+    },
+  ])('fails loudly for $label', ({ patch, pattern }) => {
+    expect(() => mergeRaces([sourceRace(patch)], [])).toThrow(pattern);
+  });
+
+  it('fails loudly when an unmatched manual entry is missing required race fields', () => {
+    expect(() =>
+      mergeRaces([], [{ id: 'incomplete-2027', name: { en: 'Incomplete Race' } }]),
+    ).toThrow(/Invalid merged race "incomplete-2027"/);
+  });
+});
+
+const pipelineRoot = fileURLToPath(new URL('..', import.meta.url));
+const tsxBin = join(pipelineRoot, 'node_modules', '.bin', 'tsx');
+const cliPath = join(pipelineRoot, 'src', 'cli.ts');
+
+function runCli(args: string[]) {
+  return spawnSync(tsxBin, [cliPath, ...args], {
+    cwd: pipelineRoot,
+    encoding: 'utf8',
+  });
+}
+
+describe('merge CLI', () => {
+  it('writes canonical output and merge --check exits 0 when fresh and non-zero when stale or missing', () => {
+    const root = mkdtempSync(join(tmpdir(), 'mynextrace-cli-'));
+    try {
+      mkdirSync(join(root, 'data', 'sources'), { recursive: true });
+      mkdirSync(join(root, 'data', 'manual'), { recursive: true });
+      writeFileSync(
+        join(root, 'data', 'sources', 'demo.json'),
+        JSON.stringify(
+          {
+            races: [
+              sourceRace({
+                provenance: {
+                  sources: ['demo'],
+                  lastVerifiedAt: '2026-12-01',
+                  hasManualOverride: false,
+                },
+              }),
+            ],
+          },
+          null,
+          2,
+        ),
+      );
+      writeFileSync(
+        join(root, 'data', 'manual', 'overrides.yaml'),
+        '- id: hk-marathon-2027\n  name:\n    en: Overridden Marathon 2027\n',
+      );
+
+      const mergeResult = runCli(['merge', '--root', root]);
+      expect(mergeResult.status, mergeResult.stderr).toBe(0);
+      const canonicalPath = join(root, 'data', 'canonical', 'races.json');
+      const canonical = JSON.parse(readFileSync(canonicalPath, 'utf8')) as Array<{
+        name: { en: string };
+        provenance: { hasManualOverride: boolean };
+      }>;
+      expect(canonical).toHaveLength(1);
+      expect(canonical[0]!.name.en).toBe('Overridden Marathon 2027');
+      expect(canonical[0]!.provenance.hasManualOverride).toBe(true);
+
+      const fresh = runCli(['merge', '--check', '--root', root]);
+      expect(fresh.status, fresh.stderr).toBe(0);
+
+      const original = readFileSync(canonicalPath, 'utf8');
+      writeFileSync(
+        canonicalPath,
+        original.replace('Overridden Marathon 2027', 'Stale Marathon 2027'),
+      );
+      const stale = runCli(['merge', '--check', '--root', root]);
+      expect(stale.status).not.toBe(0);
+      expect(stale.stderr).toMatch(/out of date/i);
+
+      rmSync(canonicalPath);
+      const missing = runCli(['merge', '--check', '--root', root]);
+      expect(missing.status).not.toBe(0);
+      expect(missing.stderr).toMatch(/missing/i);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

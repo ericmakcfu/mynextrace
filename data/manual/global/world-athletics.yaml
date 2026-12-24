@@ -1,0 +1,80 @@
+# World Athletics Label Road Races — Platinum/Gold Label highlights (2027).
+# Source tier: manual-curated (see docs/sources.md).
+
+- id: valencia-marathon-2027
+  name:
+    en: Valencia Marathon 2027
+    zh-HK: 瓦倫西亞馬拉松 2027
+  discipline: road
+  region: global
+  countryCode: ES
+  city:
+    en: Valencia
+    zh-HK: 瓦倫西亞
+  startDate: '2027-12-05'
+  series:
+    - world-athletics-label
+  categories:
+    - name:
+        en: Marathon
+        zh-HK: 全馬
+      distanceKm: 42.195
+  registration:
+    status: open
+  officialUrl: https://www.valenciaciudaddelrunning.com/en/
+  provenance:
+    sources:
+      - manual:world-athletics
+    lastVerifiedAt: '2026-12-25'
+
+- id: osaka-marathon-2027
+  name:
+    en: Osaka Marathon 2027
+    zh-HK: 大阪馬拉松 2027
+  discipline: road
+  region: global
+  countryCode: JP
+  city:
+    en: Osaka
+    zh-HK: 大阪
+  startDate: '2027-02-28'
+  series:
+    - world-athletics-label
+  categories:
+    - name:
+        en: Marathon
+        zh-HK: 全馬
+      distanceKm: 42.195
+  registration:
+    status: closed
+  officialUrl: https://www.osaka-marathon.com/
+  provenance:
+    sources:
+      - manual:world-athletics
+    lastVerifiedAt: '2026-12-25'
+
+- id: rotterdam-marathon-2027
+  name:
+    en: NN Rotterdam Marathon 2027
+    zh-HK: 鹿特丹馬拉松 2027
+  discipline: road
+  region: global
+  countryCode: NL
+  city:
+    en: Rotterdam
+    zh-HK: 鹿特丹
+  startDate: '2027-04-11'
+  series:
+    - world-athletics-label
+  categories:
+    - name:
+        en: Marathon
+        zh-HK: 全馬
+      distanceKm: 42.195
+  registration:
+    status: ballot
+  officialUrl: https://www.nnmarathonrotterdam.org/
+  provenance:
+    sources:
+      - manual:world-athletics
+    lastVerifiedAt: '2026-12-25'
