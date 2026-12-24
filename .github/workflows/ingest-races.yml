@@ -54,6 +54,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Fetch compliant race snapshots
+        id: fetch
+        continue-on-error: true
         env:
           SOURCE: ${{ inputs.source || 'all' }}
         run: pnpm --filter @mynextrace/pipeline exec tsx src/cli.ts fetch --source "$SOURCE"
@@ -80,6 +82,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SOURCE: ${{ inputs.source || 'all' }}
+          FETCH_OUTCOME: ${{ steps.fetch.outcome }}
         run: |
           set -euo pipefail
 
@@ -106,15 +109,18 @@ jobs:
             git -c http.extraheader="$AUTH_HEADER" push origin "HEAD:$REMOTE_BRANCH_REF"
           fi
 
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           BODY_FILE="$RUNNER_TEMP/ingest-pr-body.md"
           {
             printf 'Automated scheduled ingestion for source `%s`.\n\n' "$SOURCE"
+            if [ "$FETCH_OUTCOME" = "failure" ]; then
+              printf '> **Warning:** One or more sources failed or were rejected by the snapshot safety guard during fetch. Prior snapshots were preserved; check the [workflow run](%s) logs for details.\n\n' "$RUN_URL"
+            fi
             printf 'Snapshot safety guard was active: empty snapshots and drops greater than 50%% are rejected before writing.\n\n'
             printf '### Data diff summary\n\n```text\n'
             git diff --stat HEAD~1 -- data/
             printf '```\n\n'
-            printf 'Workflow run: %s/%s/actions/runs/%s\n' \
-              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            printf 'Workflow run: %s\n' "$RUN_URL"
           } > "$BODY_FILE"
 
           PR_NUMBER="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
@@ -123,3 +129,9 @@ jobs:
           else
             gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$BODY_FILE"
           fi
+
+      - name: Fail workflow when fetch had failures
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::One or more sources failed or were rejected by the snapshot safety guard during fetch. Prior snapshots were preserved; review the fetch step logs."
+          exit 1

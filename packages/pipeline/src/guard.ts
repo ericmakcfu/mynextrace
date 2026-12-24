@@ -91,7 +91,9 @@ export function evaluateSnapshotUpdate<T extends SnapshotRecord>(
     previousRecords,
     nextRecords,
   );
-  const minimumCount = Math.ceil(previousCount * (1 - maxDropRatio));
+  const minimumCount = Math.ceil(
+    Number((previousCount * (1 - maxDropRatio)).toPrecision(12)),
+  );
 
   const rejection = (
     reason: SnapshotRejectionReason,

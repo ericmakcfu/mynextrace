@@ -167,4 +167,21 @@ describe('evaluateSnapshotUpdate', () => {
       nextCount: 7,
     });
   });
+
+  it('accepts an exact 70% drop without IEEE-754 over-rounding', () => {
+    const result = evaluateSnapshotUpdate(
+      'utmb',
+      numberedRecords(10),
+      numberedRecords(3),
+      { maxDropRatio: 0.7 },
+    );
+
+    expect(result).toMatchObject({
+      accepted: true,
+      previousCount: 10,
+      nextCount: 3,
+      addedCount: 0,
+      removedCount: 7,
+    });
+  });
 });
