@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "pnpm --filter @mynextrace/pipeline typecheck && pnpm --filter web typecheck",
     "lint": "eslint .",
-    "test": "pnpm --filter @mynextrace/pipeline test",
+    "test": "pnpm --filter @mynextrace/pipeline test && pnpm --filter web test",
     "pipeline:merge": "pnpm --filter @mynextrace/pipeline merge",
     "pipeline:check": "pnpm --filter @mynextrace/pipeline check",
     "build": "pnpm --filter web build",

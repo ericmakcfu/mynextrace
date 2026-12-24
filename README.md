@@ -22,21 +22,25 @@ Runners and hybrid athletes often juggle fragmented calendars, outdated blog rou
 
 ## Built With
 
-- Monorepo structure (`apps/web`, `packages/pipeline`, `data`) — exact runtime toolchain finalized in architectural specs
-- GitHub Actions for scheduled compliant ingestion and PR verification
-- Static web hosting (zero always-on backend required)
+- `pnpm` TypeScript monorepo (`apps/web` + `packages/pipeline` + `data/`)
+- **Astro** static site (`output: 'static'`) with bilingual `en` / `zh-HK` routes and Playwright E2E
+- **Node.js 22 + Zod + Vitest** compliant data pipeline with polite HTTP client and snapshot safety guard
+- **GitHub Actions** for PR verification (`ci.yml`), scheduled compliant ingestion (`ingest-races.yml`), and Release Please
 
 ## Quickstart
 
 ```bash
-# 1. Clone the repository
+# 1. Clone and install dependencies
 git clone https://github.com/ericmakcfu/mynextrace.git && cd mynextrace
+pnpm install --frozen-lockfile
 
-# 2. Run repository verification
+# 2. Run canonical verification (typecheck, lint, unit tests, canonical data check)
 ./scripts/verify.sh
-```
 
-> Full local dev and build commands will be wired here once the Batch 1 stack scaffolding lands.
+# 3. Build static site or start local dev server
+pnpm build
+pnpm --filter web dev
+```
 
 ## Contributing & License
 
