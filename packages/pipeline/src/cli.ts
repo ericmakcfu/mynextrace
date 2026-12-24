@@ -1,8 +1,17 @@
-import { resolve } from 'node:path';
+import { access, mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  CONNECTORS,
+  SOURCE_IDS,
+  type Connector,
+  type SourceId,
+} from './connectors';
+import { PoliteClient } from './http/polite-client';
+import {
   CANONICAL_RELATIVE_PATH,
+  SOURCES_RELATIVE_DIR,
   loadManualRecords,
   loadSourceRecords,
   readCanonicalRaces,
@@ -10,7 +19,11 @@ import {
   writeCanonicalRaces,
 } from './io';
 import { mergeRaces } from './merge';
-import { canonicalRacesSchema } from './schema';
+import {
+  canonicalRacesSchema,
+  sourceRaceRecordSchema,
+  type SourceRaceRecord,
+} from './schema';
 
 interface HelpOptions {
   help: true;
@@ -18,23 +31,55 @@ interface HelpOptions {
 
 interface MergeOptions {
   help: false;
+  command: 'merge';
   check: boolean;
   root: string;
 }
 
-type CliOptions = HelpOptions | MergeOptions;
+type FetchSource = SourceId | 'all';
 
-const usageText =
-  'Usage: tsx packages/pipeline/src/cli.ts merge [--check] [--root <dir>]';
+interface FetchOptions {
+  help: false;
+  command: 'fetch';
+  source: FetchSource;
+  outDir: string;
+  root: string;
+}
+
+type CliOptions = HelpOptions | MergeOptions | FetchOptions;
+
+export interface CliDependencies {
+  connectors?: Partial<Record<SourceId, Connector>>;
+  createClient?: () => PoliteClient;
+  now?: () => Date;
+  log?: (message: string) => void;
+  warn?: (message: string) => void;
+}
+
+const usageText = [
+  'Usage: tsx packages/pipeline/src/cli.ts merge [--check] [--root <dir>]',
+  '       tsx packages/pipeline/src/cli.ts fetch [--source <utmb|hk-m-mark|hyrox|all>] [--out-dir <dir>] [--root <dir>]',
+].join('\n');
+
+function parseSource(value: string): FetchSource {
+  if (value === 'all' || value === 'utmb' || value === 'hk-m-mark' || value === 'hyrox') {
+    return value;
+  }
+  throw new Error(
+    `Unsupported source "${value}". Expected utmb, hk-m-mark, hyrox, or all.`,
+  );
+}
 
 function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
-  let command: string | undefined;
+  let command: 'merge' | 'fetch' | undefined;
   let check = false;
   let root = process.env.MYNEXTRACE_ROOT ?? defaultRoot;
+  let source: FetchSource = 'all';
+  let outDir: string | undefined;
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index]!;
-    if (arg === 'merge') {
+    if (arg === 'merge' || arg === 'fetch') {
       if (command !== undefined) {
         throw new Error(`Unexpected command "${arg}". ${usageText}`);
       }
@@ -54,6 +99,32 @@ function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
         throw new Error('--root requires a directory path');
       }
       root = value;
+    } else if (arg === '--source') {
+      const value = args[index + 1];
+      if (value === undefined) {
+        throw new Error('--source requires utmb, hk-m-mark, hyrox, or all');
+      }
+      index += 1;
+      source = parseSource(value);
+    } else if (arg.startsWith('--source=')) {
+      const value = arg.slice('--source='.length);
+      if (value.length === 0) {
+        throw new Error('--source requires utmb, hk-m-mark, hyrox, or all');
+      }
+      source = parseSource(value);
+    } else if (arg === '--out-dir') {
+      const value = args[index + 1];
+      if (value === undefined) {
+        throw new Error('--out-dir requires a directory path');
+      }
+      index += 1;
+      outDir = value;
+    } else if (arg.startsWith('--out-dir=')) {
+      const value = arg.slice('--out-dir='.length);
+      if (value.length === 0) {
+        throw new Error('--out-dir requires a directory path');
+      }
+      outDir = value;
     } else if (arg === '-h' || arg === '--help') {
       return { help: true };
     } else {
@@ -65,7 +136,24 @@ function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
     throw new Error(`Missing command. ${usageText}`);
   }
 
-  return { help: false, check, root: resolve(root) };
+  const resolvedRoot = resolve(root);
+  if (command === 'merge') {
+    return { help: false, command: 'merge', check, root: resolvedRoot };
+  }
+
+  if (check) {
+    throw new Error('--check is only supported for the merge command');
+  }
+  return {
+    help: false,
+    command: 'fetch',
+    source,
+    root: resolvedRoot,
+    outDir:
+      outDir !== undefined
+        ? resolve(outDir)
+        : resolve(resolvedRoot, SOURCES_RELATIVE_DIR),
+  };
 }
 
 function formatZodIssues(error: {
@@ -79,13 +167,105 @@ function formatZodIssues(error: {
     .join('; ');
 }
 
-export async function runCli(args: readonly string[]): Promise<number> {
+function compareRaceRecords(a: SourceRaceRecord, b: SourceRaceRecord): number {
+  if (a.startDate !== b.startDate) {
+    return a.startDate < b.startDate ? -1 : 1;
+  }
+  if (a.id !== b.id) {
+    return a.id < b.id ? -1 : 1;
+  }
+  return 0;
+}
+
+async function fileExists(path: string): Promise<boolean> {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function writeSnapshot(
+  path: string,
+  records: readonly SourceRaceRecord[],
+): Promise<void> {
+  const directory = dirname(path);
+  await mkdir(directory, { recursive: true });
+  const content = `${JSON.stringify(records, null, 2)}\n`;
+  const temporaryPath = `${path}.${process.pid}.tmp`;
+  try {
+    await writeFile(temporaryPath, content, 'utf8');
+    await rename(temporaryPath, path);
+  } catch (error) {
+    await rm(temporaryPath, { force: true }).catch(() => undefined);
+    throw error;
+  }
+}
+
+async function runFetch(
+  options: FetchOptions,
+  dependencies: CliDependencies,
+  log: (message: string) => void,
+  warn: (message: string) => void,
+): Promise<number> {
+  const selectedSources: readonly SourceId[] =
+    options.source === 'all' ? SOURCE_IDS : [options.source];
+  const clientFactory =
+    dependencies.createClient ?? (() => new PoliteClient());
+  const client = clientFactory();
+  let failures = 0;
+
+  for (const sourceId of selectedSources) {
+    const connector = dependencies.connectors?.[sourceId] ?? CONNECTORS[sourceId];
+    const snapshotPath = join(options.outDir, `${sourceId}.json`);
+    try {
+      if (connector === undefined) {
+        throw new Error(`Connector "${sourceId}" is not registered`);
+      }
+      const records = await connector.fetchRaces({
+        client,
+        ...(dependencies.now !== undefined ? { now: dependencies.now } : {}),
+      });
+      const validated = sourceRaceRecordSchema.array().parse(records);
+      const sorted = [...validated].sort(compareRaceRecords);
+      await writeSnapshot(snapshotPath, sorted);
+      log(`Fetched ${sorted.length} races from ${sourceId} -> ${snapshotPath}`);
+    } catch (error) {
+      failures += 1;
+      const detail = error instanceof Error ? error.message : String(error);
+      const exists = await fileExists(snapshotPath);
+      if (exists) {
+        warn(
+          `Warning: connector "${sourceId}" failed: ${detail}. Preserving existing snapshot at ${snapshotPath}.`,
+        );
+      } else {
+        warn(
+          `Warning: connector "${sourceId}" failed: ${detail}. No snapshot written (no existing snapshot at ${snapshotPath}).`,
+        );
+      }
+    }
+  }
+
+  return failures === 0 ? 0 : 1;
+}
+
+export async function runCli(
+  args: readonly string[],
+  dependencies: CliDependencies = {},
+): Promise<number> {
   const defaultRoot = fileURLToPath(new URL('../../../', import.meta.url));
   const options = parseArgs(args, defaultRoot);
+  const log = dependencies.log ?? ((message: string) => console.log(message));
+  const warn = dependencies.warn ?? ((message: string) => console.error(message));
 
   if (options.help) {
-    console.log(usageText);
+    log(usageText);
     return 0;
+  }
+
+  if (options.command === 'fetch') {
+    return runFetch(options, dependencies, log, warn);
   }
 
   const sourceRecords = await loadSourceRecords(options.root);
@@ -94,13 +274,13 @@ export async function runCli(args: readonly string[]): Promise<number> {
 
   if (!options.check) {
     await writeCanonicalRaces(options.root, races);
-    console.log(`Merged ${races.length} races into ${CANONICAL_RELATIVE_PATH}.`);
+    log(`Merged ${races.length} races into ${CANONICAL_RELATIVE_PATH}.`);
     return 0;
   }
 
   const actual = await readCanonicalRaces(options.root);
   if (actual === null) {
-    console.error(
+    warn(
       `Canonical dataset is missing at ${CANONICAL_RELATIVE_PATH}. Run \`pnpm pipeline:merge\` to generate it.`,
     );
     return 1;
@@ -110,7 +290,7 @@ export async function runCli(args: readonly string[]): Promise<number> {
   try {
     parsed = JSON.parse(actual);
   } catch (error) {
-    console.error(
+    warn(
       `Canonical dataset at ${CANONICAL_RELATIVE_PATH} is invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
     );
     return 1;
@@ -118,7 +298,7 @@ export async function runCli(args: readonly string[]): Promise<number> {
 
   const validation = canonicalRacesSchema.safeParse(parsed);
   if (!validation.success) {
-    console.error(
+    warn(
       `Canonical dataset at ${CANONICAL_RELATIVE_PATH} failed schema validation: ${formatZodIssues(validation.error)}`,
     );
     return 1;
@@ -126,13 +306,13 @@ export async function runCli(args: readonly string[]): Promise<number> {
 
   const expected = serializeCanonicalRaces(races);
   if (actual !== expected) {
-    console.error(
+    warn(
       `Canonical dataset at ${CANONICAL_RELATIVE_PATH} is out of date. Run \`pnpm pipeline:merge\` to regenerate it.`,
     );
     return 1;
   }
 
-  console.log(`Canonical dataset is up to date (${races.length} races).`);
+  log(`Canonical dataset is up to date (${races.length} races).`);
   return 0;
 }
 

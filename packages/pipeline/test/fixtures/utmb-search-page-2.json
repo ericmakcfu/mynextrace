@@ -1,0 +1,105 @@
+{
+  "nbHits": 6,
+  "limit": 3,
+  "offset": 3,
+  "races": [
+    {
+      "id": 33574,
+      "startDate": "23rd April 2027",
+      "startLocation": "China Wall Trailhead, United States of America",
+      "raceStatus": { "open": true, "status": "registration_open" },
+      "name": "The Canyons Endurance Runs by UTMB®  - 100M",
+      "logo": null,
+      "eventLogo": { "publicId": "/canyons/logo.png" },
+      "media": {
+        "publicId": "canyons/2026/header",
+        "ratio": 1.5,
+        "format": "jpg",
+        "type": "image",
+        "width": 1920,
+        "height": 1280
+      },
+      "slug": "https://canyons.utmb.world/races/100M",
+      "raceLink": null,
+      "details": {
+        "summaryUp": null,
+        "summaryDown": null,
+        "statsUp": [
+          { "name": "distance", "value": 161, "postfix": "km" },
+          { "name": "elevationGain", "value": 5550, "postfix": "m" },
+          { "name": "runningStones", "value": 8, "postfix": null },
+          { "name": "categoryWorldSeries", "value": "100m", "postfix": null }
+        ],
+        "statsDown": [
+          {
+            "name": "startPlace",
+            "value": "China Wall Trailhead, United States of America",
+            "postfix": null
+          }
+        ]
+      },
+      "raceTheme": "#f42525",
+      "raceThemeIsDark": true,
+      "playgrounds": ["hikingTrail", "mountain", "singleTrack", "woods"]
+    },
+    {
+      "id": 69128,
+      "startDate": "28th May 2027",
+      "startLocation": "George, South Africa",
+      "raceStatus": { "open": false, "status": "available_soon" },
+      "name": "Mountain Ultra Trail by UTMB® - MUT Baleka",
+      "logo": null,
+      "eventLogo": { "publicId": "/mut/logo.png" },
+      "media": {
+        "publicId": "mut/2026/header",
+        "ratio": 1.5,
+        "format": "jpg",
+        "type": "image",
+        "width": 1920,
+        "height": 1280
+      },
+      "slug": "https://mut.utmb.world/races/mutbaleka",
+      "raceLink": null,
+      "details": {
+        "summaryUp": null,
+        "summaryDown": null,
+        "statsUp": [
+          { "name": "distance", "value": 17, "postfix": "km" },
+          { "name": "elevationGain", "value": 683, "postfix": "m" },
+          { "name": "runningStones", "value": 1, "postfix": null },
+          { "name": "categoryWorldSeries", "value": "20k", "postfix": null }
+        ],
+        "statsDown": [{ "name": "startPlace", "value": "George, South Africa", "postfix": null }]
+      },
+      "raceTheme": "#000d44",
+      "raceThemeIsDark": true,
+      "playgrounds": ["hikingTrail", "dayTime", "hill", "mountain", "road"]
+    },
+    {
+      "id": 59510,
+      "startDate": "15th May 2027",
+      "startLocation": "Obernai, France",
+      "raceStatus": null,
+      "name": "Trail Alsace by UTMB - TRAIL DES ECUYERS Cadets",
+      "logo": null,
+      "eventLogo": { "publicId": "/alsacegrandest/logo.png" },
+      "media": {
+        "publicId": "alsacegrandest/2026/header.jpg"
+      },
+      "slug": "https://alsace.utmb.world/",
+      "raceLink": null,
+      "details": {
+        "summaryUp": null,
+        "summaryDown": null,
+        "statsUp": [
+          { "name": "distance", "value": "10.50", "postfix": "km" },
+          { "name": "elevationGain", "value": 400, "postfix": "m" }
+        ],
+        "statsDown": [{ "name": "startPlace", "value": "Obernai, France", "postfix": null }]
+      },
+      "raceTheme": "#000d44",
+      "raceThemeIsDark": true,
+      "playgrounds": []
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { fetchHyroxRaces, HYROX_DEFAULT_CATEGORIES } from '../../src/connectors/hyrox';
+import { SourceParseError } from '../../src/connectors/errors';
+import {
+  ComplianceBlockedError,
+  PoliteClient,
+} from '../../src/http/polite-client';
+import { sourceRaceRecordSchema, type SourceRaceRecord } from '../../src/schema';
+
+const fixture = readFileSync(
+  fileURLToPath(new URL('../fixtures/hyrox-find-my-race.html', import.meta.url)),
+  'utf8',
+);
+
+const fixedNow = () => new Date('2026-12-25T08:00:00.000Z');
+
+function createHyroxClient(
+  handler: (url: URL, attemptIndex: number) => { status: number; body: string; headers?: Record<string, string> } | Error,
+) {
+  let currentTime = 0;
+  const sleeps: number[] = [];
+  const requests: string[] = [];
+
+  const client = new PoliteClient({
+    now: () => currentTime,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+      currentTime += ms;
+    },
+    fetch: async (input) => {
+      const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      const url = new URL(rawUrl);
+      requests.push(url.toString());
+      const result = handler(url, requests.length - 1);
+      if (result instanceof Error) {
+        throw result;
+      }
+      return new Response(result.body, {
+        status: result.status,
+        headers: result.headers,
+      });
+    },
+  });
+
+  return { client, requests, sleeps };
+}
+
+function findByEnglishName(records: readonly SourceRaceRecord[], name: string): SourceRaceRecord {
+  const record = records.find((candidate) => candidate.name.en === name);
+  if (record === undefined) {
+    throw new Error(`Missing record named "${name}"`);
+  }
+  return record;
+}
+
+describe('fetchHyroxRaces', () => {
+  it('parses recorded HYROX HTML into schema-valid HK and global race records', async () => {
+    const { client, requests } = createHyroxClient(() => ({
+      status: 200,
+      body: fixture,
+      headers: { 'content-type': 'text/html; charset=UTF-8' },
+    }));
+
+    const records = await fetchHyroxRaces({ client, now: fixedNow });
+
+    expect(requests).toEqual(['https://hyrox.com/find-my-race/']);
+    expect(records).toHaveLength(3);
+
+    for (const record of records) {
+      expect(sourceRaceRecordSchema.parse(record)).toEqual(record);
+      expect(record.discipline).toBe('hyrox');
+      expect(record.series).toEqual(['hyrox']);
+      expect(record.categories).toEqual(HYROX_DEFAULT_CATEGORIES);
+      expect(record.registration).toEqual({ status: 'unknown' });
+      expect(record.provenance).toEqual({
+        sources: ['hyrox'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      });
+    }
+
+    const hongKong = findByEnglishName(records, 'AIA HYROX Hong Kong');
+    expect(hongKong).toMatchObject({
+      id: 'aia-hyrox-hong-kong-2027',
+      discipline: 'hyrox',
+      region: 'hk',
+      countryCode: 'HK',
+      city: { en: 'Hong Kong' },
+      startDate: '2027-01-07',
+      endDate: '2027-01-10',
+      series: ['hyrox'],
+      officialUrl: 'https://hyrox.com/event/hyrox-hong-kong/',
+    });
+
+    const noida = findByEnglishName(records, 'Muscleblaze Hyrox Noida');
+    expect(noida).toMatchObject({
+      id: 'muscleblaze-hyrox-noida-2027',
+      region: 'global',
+      countryCode: 'IN',
+      city: { en: 'Noida' },
+      startDate: '2027-01-16',
+      endDate: '2027-01-17',
+      officialUrl: 'https://hyrox.com/event/hyrox-noida/',
+    });
+
+    const lyon = findByEnglishName(records, 'HYROX Youngstars Lyon');
+    expect(lyon).toMatchObject({
+      region: 'global',
+      countryCode: 'FR',
+      city: { en: 'Lyon' },
+      startDate: '2027-05-16',
+      officialUrl: 'https://hyrox.com/event/hyrox-youngstars-lyon-2/',
+    });
+    expect(lyon.endDate).toBeUndefined();
+  });
+
+  it('enforces at least a 3s per-host delay between sequential HYROX requests', async () => {
+    const { client, sleeps } = createHyroxClient(() => ({
+      status: 200,
+      body: fixture,
+    }));
+
+    await fetchHyroxRaces({ client, now: fixedNow });
+    await fetchHyroxRaces({ client, now: fixedNow });
+
+    expect(sleeps).toEqual([3000]);
+  });
+
+  it.each([
+    {
+      label: 'HTTP 403',
+      response: { status: 403, body: 'Forbidden' },
+      expectedStatus: 403,
+      expectedReason: 'http_403',
+    },
+    {
+      label: 'HTTP 200 Cloudflare challenge',
+      response: {
+        status: 200,
+        body: '<html><head><title>Just a moment...</title></head><body>challenge-platform</body></html>',
+      },
+      expectedStatus: 200,
+      expectedReason: 'waf_challenge',
+    },
+    {
+      label: 'HTTP 429',
+      response: { status: 429, body: 'Too Many Requests' },
+      expectedStatus: 429,
+      expectedReason: 'http_429',
+    },
+  ])(
+    'fails closed with ComplianceBlockedError on $label without retrying',
+    async ({ response, expectedStatus, expectedReason }) => {
+      const { client, requests, sleeps } = createHyroxClient(() => response);
+
+      const error = await fetchHyroxRaces({ client, now: fixedNow }).catch(
+        (caught: unknown) => caught,
+      );
+
+      expect(error).toBeInstanceOf(ComplianceBlockedError);
+      expect((error as ComplianceBlockedError).status).toBe(expectedStatus);
+      expect((error as ComplianceBlockedError).reason).toBe(expectedReason);
+      expect(requests).toHaveLength(1);
+      expect(sleeps).toEqual([]);
+    },
+  );
+
+  it('throws typed SourceParseError on empty unexpected markup', async () => {
+    const { client } = createHyroxClient(() => ({
+      status: 200,
+      body: '<html><body><main><h1>No upcoming races</h1></main></body></html>',
+    }));
+
+    const error = await fetchHyroxRaces({ client, now: fixedNow }).catch(
+      (caught: unknown) => caught,
+    );
+
+    expect(error).toBeInstanceOf(SourceParseError);
+    expect((error as SourceParseError).sourceId).toBe('hyrox');
+  });
+
+  it('throws typed SourceParseError when event markup loses required fields', async () => {
+    const { client } = createHyroxClient(() => ({
+      status: 200,
+      body: `<!DOCTYPE html><html><body><div class="w-grid-list">
+        <article class="w-grid-item event type-event" data-id="1">
+          <div class="w-grid-item-h">
+            <h2 class="w-post-elm post_title"><a href="https://hyrox.com/event/hyrox-nowhere/">HYROX Nowhere</a></h2>
+          </div>
+        </article>
+      </div></body></html>`,
+    }));
+
+    const error = await fetchHyroxRaces({ client, now: fixedNow }).catch(
+      (caught: unknown) => caught,
+    );
+
+    expect(error).toBeInstanceOf(SourceParseError);
+    expect((error as SourceParseError).sourceId).toBe('hyrox');
+  });
+});
