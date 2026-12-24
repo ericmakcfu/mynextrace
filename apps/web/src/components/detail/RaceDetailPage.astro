@@ -1,0 +1,114 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import {
+  getDictionary,
+  getSeriesInfo,
+  localePath,
+  localizeText,
+  type Locale,
+} from '../../i18n';
+import { formatDateRange, formatDateShort } from '../../i18n/format';
+import { buildRaceIcs } from '../../lib/ics';
+import Icon from '../shared/Icon.astro';
+import CategoryTable from './CategoryTable.astro';
+import ProvenancePanel from './ProvenancePanel.astro';
+import RegistrationPanel from './RegistrationPanel.astro';
+
+interface Props {
+  race: Race;
+  locale: Locale;
+}
+
+const { race, locale } = Astro.props;
+const t = getDictionary(locale);
+const name = localizeText(race.name, locale);
+const alternateName = locale === 'en' ? race.name['zh-HK'] : race.name.en;
+const alternateLang = locale === 'en' ? 'zh-HK' : 'en';
+const city = localizeText(race.city, locale);
+const venue =
+  race.venue !== undefined ? localizeText(race.venue, locale) : undefined;
+const raceDate =
+  race.endDate !== undefined && race.endDate !== race.startDate
+    ? formatDateRange(race.startDate, race.endDate, locale)
+    : formatDateShort(race.startDate, locale);
+const directoryHref = localePath(locale, '/');
+const seriesItems = race.series.map((seriesId) => ({
+  id: seriesId,
+  ...getSeriesInfo(t, seriesId),
+}));
+const icsHref = `data:text/calendar;charset=utf-8,${encodeURIComponent(
+  buildRaceIcs(race, locale),
+)}`;
+---
+
+<article class="race-detail" data-testid="race-detail" data-race-id={race.id}>
+  <nav class="breadcrumb" aria-label={t.detail.breadcrumbLabel}>
+    <a
+      class="breadcrumb__link"
+      href={directoryHref}
+      data-testid="back-to-directory"
+      aria-label={t.detail.backToDirectory}
+    >
+      <Icon name="arrow-left" size={14} />
+      <span>{t.page.title}</span>
+    </a>
+    <span class="breadcrumb__sep" aria-hidden="true">/</span>
+    <span class="breadcrumb__current" aria-current="page">{name}</span>
+  </nav>
+
+  <header class="detail-header">
+    <div class="detail-badges">
+      <span
+        class={`badge badge--discipline badge--discipline-${race.discipline}`}
+      >
+        {t.disciplines[race.discipline]}
+      </span>
+      {
+        seriesItems.length > 0 && (
+          <ul class="series-tags" aria-label={t.race.series}>
+            {seriesItems.map((series) => (
+              <li class="tag" title={series.full}>
+                {series.label}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    <h1>{name}</h1>
+
+    {
+      alternateName !== undefined && alternateName !== name && (
+        <p class="detail-alt-name" lang={alternateLang}>
+          {alternateName}
+        </p>
+      )
+    }
+
+    <dl class="detail-facts">
+      <div class="detail-fact">
+        <dt>{t.detail.dateLabel}</dt>
+        <dd class="tabular">
+          <time datetime={race.startDate}>{raceDate}</time>
+        </dd>
+      </div>
+      <div class="detail-fact">
+        <dt>{t.detail.locationLabel}</dt>
+        <dd>
+          {venue !== undefined
+            ? `${venue}, ${city}, ${race.countryCode}`
+            : `${city}, ${race.countryCode}`}
+        </dd>
+      </div>
+    </dl>
+  </header>
+
+  <RegistrationPanel race={race} locale={locale} icsHref={icsHref} />
+
+  <div class="detail-columns">
+    <CategoryTable race={race} locale={locale} />
+    <ProvenancePanel race={race} locale={locale} />
+  </div>
+</article>

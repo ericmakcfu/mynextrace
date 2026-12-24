@@ -1,0 +1,167 @@
+---
+import { getDictionary, type Locale } from '../../i18n';
+import { formatDateShort } from '../../i18n/format';
+import {
+  CONTRIBUTING_URL,
+  DOCS_SOURCES_URL,
+  SUBMIT_RACE_URL,
+} from '../../lib/links';
+import {
+  AUDITED_SOURCES_LAST_VERIFIED,
+  SOURCE_TIERS,
+} from '../../lib/sources';
+import Icon from '../shared/Icon.astro';
+import AuditedSourcesTable from './AuditedSourcesTable.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const verifiedDate = formatDateShort(AUDITED_SOURCES_LAST_VERIFIED, locale);
+const lastVerifiedText = t.sources.tableLastVerified.replace(
+  '{date}',
+  verifiedDate,
+);
+---
+
+<div class="sources-page" data-testid="sources-page">
+  <header class="page-heading">
+    <h1>{t.sources.pageTitle}</h1>
+    <p class="lede">{t.sources.lede}</p>
+  </header>
+
+  <section
+    class="content-section"
+    aria-labelledby="architecture-heading"
+    data-testid="architecture"
+  >
+    <h2 id="architecture-heading" class="section-title">
+      {t.sources.architectureTitle}
+    </h2>
+    <p class="section-lede">{t.sources.architectureLede}</p>
+    <ol class="architecture-flow">
+      <li class="architecture-step">
+        <div class="architecture-step__head">
+          <h3 class="architecture-step__title">
+            {t.sources.architecture.automatedTitle}
+          </h3>
+        </div>
+        <p class="architecture-step__body">
+          {t.sources.architecture.automatedBody}
+        </p>
+      </li>
+      <li class="architecture-step">
+        <div class="architecture-step__head">
+          <h3 class="architecture-step__title">
+            {t.sources.architecture.manualTitle}
+          </h3>
+          <span class="badge badge--priority">
+            {t.sources.architecture.manualBadge}
+          </span>
+        </div>
+        <p class="architecture-step__body">
+          {t.sources.architecture.manualBody}
+        </p>
+      </li>
+      <li class="architecture-step">
+        <div class="architecture-step__head">
+          <h3 class="architecture-step__title">
+            {t.sources.architecture.canonicalTitle}
+          </h3>
+        </div>
+        <p class="architecture-step__body">
+          {t.sources.architecture.canonicalBody}
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <section
+    class="content-section"
+    aria-labelledby="policy-heading"
+    data-testid="compliance-policy"
+  >
+    <h2 id="policy-heading" class="section-title">
+      {t.sources.policyTitle}
+    </h2>
+    <ol class="policy-list">
+      {
+        t.sources.policy.map((item) => (
+          <li class="policy-item">
+            <h3 class="policy-item__title">{item.title}</h3>
+            <p class="policy-item__body">{item.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="content-section" aria-labelledby="tiers-heading">
+    <h2 id="tiers-heading" class="section-title">{t.sources.tiersTitle}</h2>
+    <dl class="tier-legend">
+      {
+        SOURCE_TIERS.map((tier) => (
+          <div class="tier-legend__item">
+            <dt>
+              <span class={`badge badge--tier badge--tier-${tier}`}>
+                {tier}
+              </span>
+            </dt>
+            <dd>{t.sources.tiers[tier]}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="content-section" aria-labelledby="sources-table-heading">
+    <div class="section-head">
+      <h2 id="sources-table-heading" class="section-title">
+        {t.sources.tableTitle}
+      </h2>
+      <p class="section-note tabular">{lastVerifiedText}</p>
+    </div>
+    <AuditedSourcesTable locale={locale} />
+  </section>
+
+  <section class="content-section" aria-labelledby="contribute-heading">
+    <h2 id="contribute-heading" class="section-title">
+      {t.sources.contributeTitle}
+    </h2>
+    <p class="section-lede">{t.sources.contributeBody}</p>
+    <div class="contribute-links">
+      <a
+        class="button button--primary"
+        href={SUBMIT_RACE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="submit-race-link"
+      >
+        {t.sources.submitRace}
+        <Icon name="external" />
+      </a>
+      <a
+        class="button button--secondary"
+        href={DOCS_SOURCES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="sources-doc-link"
+      >
+        {t.sources.sourcesDoc}
+        <Icon name="external" />
+      </a>
+      <a
+        class="button button--secondary"
+        href={CONTRIBUTING_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="contributing-link"
+      >
+        {t.sources.contributingDoc}
+        <Icon name="external" />
+      </a>
+    </div>
+  </section>
+</div>
