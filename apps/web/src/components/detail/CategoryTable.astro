@@ -1,0 +1,72 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import { getDictionary, localizeText, type Locale } from '../../i18n';
+
+interface Props {
+  race: Race;
+  locale: Locale;
+}
+
+const { race, locale } = Astro.props;
+const t = getDictionary(locale);
+const hasDistance = race.categories.some(
+  (category) => category.distanceKm !== undefined,
+);
+const hasElevation = race.categories.some(
+  (category) => category.elevationGainM !== undefined,
+);
+---
+
+<section class="detail-panel detail-categories" aria-labelledby="categories-heading">
+  <h2 id="categories-heading">{t.detail.categoriesTitle}</h2>
+
+  {
+    race.categories.length === 0 ? (
+      <p class="detail-empty">{t.detail.noCategories}</p>
+    ) : (
+      <div class="table-wrap">
+        <table class="categories-table" data-testid="categories-table">
+          <thead>
+            <tr>
+              <th scope="col">{t.detail.categoryColumn}</th>
+              {hasDistance && (
+                <th scope="col" class="is-numeric">
+                  {t.detail.distanceColumn}
+                </th>
+              )}
+              {hasElevation && (
+                <th scope="col" class="is-numeric">
+                  {t.detail.elevationColumn}
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {race.categories.map((category) => (
+              <tr>
+                <td class="category-name">
+                  {localizeText(category.name, locale)}
+                </td>
+                {hasDistance && (
+                  <td class="is-numeric category-value">
+                    {category.distanceKm !== undefined
+                      ? `${String(category.distanceKm)} km`
+                      : '—'}
+                  </td>
+                )}
+                {hasElevation && (
+                  <td class="is-numeric category-value">
+                    {category.elevationGainM !== undefined
+                      ? `+${category.elevationGainM} m`
+                      : '—'}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</section>

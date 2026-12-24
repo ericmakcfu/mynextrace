@@ -1,0 +1,64 @@
+---
+import { getDictionary, localizeText, type Locale } from '../../i18n';
+import { AUDITED_SOURCES } from '../../lib/sources';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<div class="sources-table-wrap">
+  <table class="sources-table" data-testid="sources-table">
+    <caption class="visually-hidden">{t.sources.tableCaption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{t.sources.columns.source}</th>
+        <th scope="col">{t.sources.columns.scope}</th>
+        <th scope="col">{t.sources.columns.tier}</th>
+        <th scope="col">{t.sources.columns.findings}</th>
+        <th scope="col">{t.sources.columns.rules}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        AUDITED_SOURCES.map((source) => (
+          <tr data-source-id={source.id}>
+            <th
+              scope="row"
+              class="sources-table__source"
+              data-label={t.sources.columns.source}
+            >
+              <span class="sources-table__name">{source.name}</span>
+              <span class="sources-table__host">{source.host}</span>
+            </th>
+            <td data-label={t.sources.columns.scope}>
+              {localizeText(source.scope, locale)}
+            </td>
+            <td data-label={t.sources.columns.tier}>
+              <span
+                class={`badge badge--tier badge--tier-${source.tier}`}
+                data-tier={source.tier}
+              >
+                {source.tier}
+              </span>
+              {source.tierNote !== undefined && (
+                <span class="tier-note">
+                  {localizeText(source.tierNote, locale)}
+                </span>
+              )}
+            </td>
+            <td data-label={t.sources.columns.findings}>
+              {localizeText(source.findings, locale)}
+            </td>
+            <td data-label={t.sources.columns.rules}>
+              {localizeText(source.rules, locale)}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

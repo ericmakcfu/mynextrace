@@ -1,0 +1,15 @@
+---
+import SourcesPage from '../../components/sources/SourcesPage.astro';
+import { getDictionary } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const t = getDictionary('zh-HK');
+---
+
+<BaseLayout
+  locale="zh-HK"
+  title={`${t.sources.pageTitle} — mynextrace`}
+  description={t.sources.lede}
+>
+  <SourcesPage locale="zh-HK" />
+</BaseLayout>

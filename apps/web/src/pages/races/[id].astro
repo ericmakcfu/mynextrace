@@ -1,0 +1,35 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import RaceDetailPage from '../../components/detail/RaceDetailPage.astro';
+import { getDictionary, localizeText } from '../../i18n';
+import { formatDateRange, formatDateShort } from '../../i18n/format';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadRaces } from '../../lib/races';
+
+export function getStaticPaths() {
+  return loadRaces().map((race) => ({
+    params: { id: race.id },
+    props: { race },
+  }));
+}
+
+interface Props {
+  race: Race;
+}
+
+const { race } = Astro.props;
+const t = getDictionary('en');
+const name = localizeText(race.name, 'en');
+const city = localizeText(race.city, 'en');
+const dateText =
+  race.endDate !== undefined && race.endDate !== race.startDate
+    ? formatDateRange(race.startDate, race.endDate, 'en')
+    : formatDateShort(race.startDate, 'en');
+const title = `${name} — mynextrace`;
+const description = `${name} — ${t.disciplines[race.discipline]} in ${city} on ${dateText}. Categories, registration window, official links, and .ics calendar export.`;
+---
+
+<BaseLayout locale="en" title={title} description={description}>
+  <RaceDetailPage race={race} locale="en" />
+</BaseLayout>

@@ -1,0 +1,130 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import { getDictionary, type Locale } from '../../i18n';
+import { formatDateShort } from '../../i18n/format';
+import Icon from '../shared/Icon.astro';
+
+interface Props {
+  race: Race;
+  locale: Locale;
+  icsHref: string;
+}
+
+const { race, locale, icsHref } = Astro.props;
+const t = getDictionary(locale);
+const registration = race.registration;
+const registrationUrl = registration.url ?? race.officialUrl;
+const hasDistinctRegistrationUrl =
+  registration.url !== undefined && registration.url !== race.officialUrl;
+const hasBallot =
+  registration.ballotOpensAt !== undefined ||
+  registration.ballotClosesAt !== undefined;
+
+const phases = [
+  {
+    key: 'general',
+    title: t.detail.generalRegistration,
+    rows: [
+      { label: t.race.opens, value: registration.opensAt },
+      { label: t.race.closes, value: registration.closesAt },
+    ],
+  },
+  ...(hasBallot
+    ? [
+        {
+          key: 'ballot',
+          title: t.race.ballot,
+          rows: [
+            { label: t.race.ballotOpens, value: registration.ballotOpensAt },
+            { label: t.race.ballotCloses, value: registration.ballotClosesAt },
+          ],
+        },
+      ]
+    : []),
+];
+---
+
+<section
+  class="detail-panel detail-registration"
+  aria-labelledby="registration-heading"
+  data-testid="registration-panel"
+>
+  <div class="detail-panel__head">
+    <h2 id="registration-heading">{t.detail.registrationTitle}</h2>
+    <span
+      class={`badge badge--status badge--status-${registration.status}`}
+      data-testid="registration-status"
+    >
+      {t.statuses[registration.status]}
+    </span>
+  </div>
+
+  <div class="registration-body">
+    <div class="timeline" role="group" aria-label={t.detail.timelineLabel}>
+      {
+        phases.map((phase) => (
+          <div class="timeline-phase">
+            <h3 class="timeline-phase__title">{phase.title}</h3>
+            <dl class="timeline-rows">
+              {phase.rows.map((row) => (
+                <div class="timeline-row">
+                  <dt>{row.label}</dt>
+                  <dd class={row.value === undefined ? 'is-unannounced' : 'tabular'}>
+                    {row.value !== undefined ? (
+                      <time datetime={row.value}>
+                        {formatDateShort(row.value, locale)}
+                      </time>
+                    ) : (
+                      t.detail.notAnnounced
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="registration-actions">
+      <div class="detail-actions">
+        <a
+          class="button button--primary"
+          href={registrationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="registration-cta"
+        >
+          {t.detail.officialRegistration}
+          <Icon name="external" />
+        </a>
+        {
+          hasDistinctRegistrationUrl && (
+            <a
+              class="button button--secondary"
+              href={race.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="official-site-link"
+            >
+              {t.detail.officialWebsite}
+              <Icon name="external" />
+            </a>
+          )
+        }
+        <a
+          class="button button--secondary"
+          href={icsHref}
+          download={`${race.id}.ics`}
+          type="text/calendar"
+          data-testid="ics-download"
+        >
+          <Icon name="calendar" size={14} />
+          {t.detail.addToCalendar}
+        </a>
+      </div>
+      <p class="action-hint">{t.detail.calendarHint}</p>
+    </div>
+  </div>
+</section>

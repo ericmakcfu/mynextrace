@@ -1,0 +1,35 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import RaceDetailPage from '../../../components/detail/RaceDetailPage.astro';
+import { getDictionary, localizeText } from '../../../i18n';
+import { formatDateRange, formatDateShort } from '../../../i18n/format';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { loadRaces } from '../../../lib/races';
+
+export function getStaticPaths() {
+  return loadRaces().map((race) => ({
+    params: { id: race.id },
+    props: { race },
+  }));
+}
+
+interface Props {
+  race: Race;
+}
+
+const { race } = Astro.props;
+const t = getDictionary('zh-HK');
+const name = localizeText(race.name, 'zh-HK');
+const city = localizeText(race.city, 'zh-HK');
+const dateText =
+  race.endDate !== undefined && race.endDate !== race.startDate
+    ? formatDateRange(race.startDate, race.endDate, 'zh-HK')
+    : formatDateShort(race.startDate, 'zh-HK');
+const title = `${name} — mynextrace`;
+const description = `${name} — ${t.disciplines[race.discipline]} · ${city} · ${dateText}。組別、報名時間、官方連結及 .ics 日曆匯出。`;
+---
+
+<BaseLayout locale="zh-HK" title={title} description={description}>
+  <RaceDetailPage race={race} locale="zh-HK" />
+</BaseLayout>

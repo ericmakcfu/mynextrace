@@ -1,0 +1,72 @@
+---
+import type { Race } from '@mynextrace/pipeline';
+
+import { getDictionary, localePath, type Locale } from '../../i18n';
+import { formatDateShort } from '../../i18n/format';
+import { buildCorrectionIssueUrl } from '../../lib/links';
+import Icon from '../shared/Icon.astro';
+
+interface Props {
+  race: Race;
+  locale: Locale;
+}
+
+const { race, locale } = Astro.props;
+const t = getDictionary(locale);
+const correctionUrl = buildCorrectionIssueUrl(race);
+const sourcesHref = localePath(locale, '/sources/');
+const verifiedDate = formatDateShort(race.provenance.lastVerifiedAt, locale);
+---
+
+<section
+  class="detail-panel detail-provenance"
+  aria-labelledby="provenance-heading"
+  data-testid="provenance-panel"
+>
+  <h2 id="provenance-heading">{t.detail.provenanceTitle}</h2>
+
+  <dl class="provenance-list">
+    <div class="provenance-row">
+      <dt>{t.detail.sourcesLabel}</dt>
+      <dd>
+        <ul class="series-tags source-list">
+          {
+            race.provenance.sources.map((source) => (
+              <li class="tag">{source}</li>
+            ))
+          }
+        </ul>
+      </dd>
+    </div>
+    <div class="provenance-row">
+      <dt>{t.detail.lastVerifiedLabel}</dt>
+      <dd class="tabular">
+        <time datetime={race.provenance.lastVerifiedAt}>{verifiedDate}</time>
+      </dd>
+    </div>
+    <div class="provenance-row">
+      <dt>{t.detail.manualOverrideLabel}</dt>
+      <dd>
+        {race.provenance.hasManualOverride
+          ? t.detail.manualOverrideActive
+          : t.detail.manualOverrideInactive}
+      </dd>
+    </div>
+  </dl>
+
+  <p class="provenance-note">{t.detail.provenanceNote}</p>
+
+  <div class="provenance-actions">
+    <a
+      class="button button--secondary"
+      href={correctionUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid="correction-link"
+    >
+      {t.detail.reportCorrection}
+      <Icon name="external" />
+    </a>
+    <a class="detail-link" href={sourcesHref}>{t.detail.complianceLink}</a>
+  </div>
+</section>
