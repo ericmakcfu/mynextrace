@@ -1,0 +1,9 @@
+# Code owners for compliance-critical and CI/release boundaries in mynextrace.
+# Changes to these paths automatically request review from the repository maintainer.
+
+/.github/workflows/ @ericmakcfu
+/docs/sources.md @ericmakcfu
+/packages/pipeline/src/http/ @ericmakcfu
+/release-please-config.json @ericmakcfu
+/.release-please-manifest.json @ericmakcfu
+/scripts/verify.sh @ericmakcfu
