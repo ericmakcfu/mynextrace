@@ -14,7 +14,7 @@ interface Props {
 const { race, locale } = Astro.props;
 const t = getDictionary(locale);
 const correctionUrl = buildCorrectionIssueUrl(race);
-const sourcesHref = localePath(locale, '/sources/');
+const sourcesHref = localePath(locale, '/sources/', import.meta.env.BASE_URL);
 const verifiedDate = formatDateShort(race.provenance.lastVerifiedAt, locale);
 ---
 

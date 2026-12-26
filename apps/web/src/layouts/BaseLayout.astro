@@ -1,8 +1,18 @@
 ---
 import '../styles/global.css';
 
-import { getDictionary, localePath, type Locale } from '../i18n';
-import { GITHUB_REPO_URL, SUBMIT_RACE_URL } from '../lib/links';
+import rootPackage from '../../../../package.json';
+import {
+  getDictionary,
+  localePath,
+  stripBasePath,
+  type Locale,
+} from '../i18n';
+import {
+  GITHUB_REPO_URL,
+  RELEASES_URL,
+  SUBMIT_RACE_URL,
+} from '../lib/links';
 
 interface Props {
   locale: Locale;
@@ -12,19 +22,26 @@ interface Props {
 
 const { locale, title, description } = Astro.props;
 const t = getDictionary(locale);
+const configuredBase = import.meta.env.BASE_URL;
+const releaseTag = `v${rootPackage.version}`;
 
 const rawPathname = Astro.url.pathname;
 const normalizedPathname = rawPathname.endsWith('/')
   ? rawPathname
   : `${rawPathname}/`;
-const basePath =
-  normalizedPathname === '/zh-hk/'
+const baseStrippedPathname = stripBasePath(normalizedPathname, configuredBase);
+const routePath =
+  baseStrippedPathname === '/zh-hk/'
     ? '/'
-    : normalizedPathname.startsWith('/zh-hk/')
-      ? normalizedPathname.slice('/zh-hk'.length)
-      : normalizedPathname;
-const englishHref = localePath('en', basePath);
-const chineseHref = localePath('zh-HK', basePath);
+    : baseStrippedPathname.startsWith('/zh-hk/')
+      ? baseStrippedPathname.slice('/zh-hk'.length)
+      : baseStrippedPathname;
+const englishHref = localePath('en', routePath, configuredBase);
+const chineseHref = localePath('zh-HK', routePath, configuredBase);
+const toAbsoluteUrl = (href: string): string =>
+  Astro.site === undefined ? href : new URL(href, Astro.site).toString();
+const englishAlternate = toAbsoluteUrl(englishHref);
+const chineseAlternate = toAbsoluteUrl(chineseHref);
 const pageTitle = title ?? t.meta.title;
 const pageDescription = description ?? t.meta.description;
 ---
@@ -43,8 +60,8 @@ const pageDescription = description ?? t.meta.description;
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="alternate" hreflang="en" href={englishHref} />
-    <link rel="alternate" hreflang="zh-HK" href={chineseHref} />
+    <link rel="alternate" hreflang="en" href={englishAlternate} />
+    <link rel="alternate" hreflang="zh-HK" href={chineseAlternate} />
   </head>
   <body>
     <a class="skip-link" href="#main-content">{t.header.skipToMain}</a>
@@ -52,7 +69,7 @@ const pageDescription = description ?? t.meta.description;
       <div class="shell header-inner">
         <a
           class="brand"
-          href={localePath(locale, '/')}
+          href={localePath(locale, '/', configuredBase)}
           aria-label={t.header.home}
           translate="no"
         >
@@ -60,7 +77,10 @@ const pageDescription = description ?? t.meta.description;
         </a>
 
         <nav class="site-nav" aria-label={t.header.navLabel}>
-          <a class="nav-link" href={localePath(locale, '/sources/')}>
+          <a
+            class="nav-link"
+            href={localePath(locale, '/sources/', configuredBase)}
+          >
             {t.header.sources}
           </a>
           <a
@@ -132,9 +152,21 @@ const pageDescription = description ?? t.meta.description;
           <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">
             {t.footer.github}
           </a>
-          <a href={localePath(locale, '/sources/')}>{t.footer.sources}</a>
+          <a href={localePath(locale, '/sources/', configuredBase)}>
+            {t.footer.sources}
+          </a>
           <a href={SUBMIT_RACE_URL} target="_blank" rel="noopener noreferrer">
             {t.footer.submitRace}
+          </a>
+          <a
+            class="footer-version"
+            href={RELEASES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            translate="no"
+            data-testid="footer-version"
+          >
+            {releaseTag}
           </a>
         </nav>
       </div>

@@ -32,7 +32,7 @@ const raceDate =
   race.endDate !== undefined && race.endDate !== race.startDate
     ? formatDateRange(race.startDate, race.endDate, locale)
     : formatDateShort(race.startDate, locale);
-const directoryHref = localePath(locale, '/');
+const directoryHref = localePath(locale, '/', import.meta.env.BASE_URL);
 const seriesItems = race.series.map((seriesId) => ({
   id: seriesId,
   ...getSeriesInfo(t, seriesId),

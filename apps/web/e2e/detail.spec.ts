@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { appPath } from './base-path.ts';
+
 interface CanonicalRace {
   id: string;
   name: { en: string; 'zh-HK'?: string };
@@ -69,14 +71,16 @@ test('directory "Race details" opens race detail with facts, registration, prove
   const errors = trackPageErrors(page);
   const race = requireRace('hk-marathon-2027');
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/'), { waitUntil: 'networkidle' });
   const card = page.locator(`[data-race-id="${race.id}"]`);
   await expect(card).toBeVisible();
 
   const detailsLink = card.getByTestId('details-link');
   await expect(detailsLink).toHaveText('Race details');
   await detailsLink.click();
-  await page.waitForURL((url) => url.pathname === `/races/${race.id}/`);
+  await page.waitForURL(
+    (url) => url.pathname === appPath(`/races/${race.id}/`),
+  );
 
   await expect(page.getByTestId('race-detail')).toHaveAttribute(
     'data-race-id',
@@ -93,7 +97,7 @@ test('directory "Race details" opens race detail with facts, registration, prove
   await expect(page.getByTestId('race-detail')).toContainText('Closed');
   await expect(page.getByTestId('back-to-directory')).toHaveAttribute(
     'href',
-    '/',
+    appPath('/'),
   );
 
   const categoriesTable = page.getByTestId('categories-table');
@@ -172,7 +176,9 @@ test('trail detail shows elevation gain and zh-HK switcher toggles the localized
   const errors = trackPageErrors(page);
   const race = requireRace('translantau-2027');
 
-  await page.goto(`/races/${race.id}/`, { waitUntil: 'networkidle' });
+  await page.goto(appPath(`/races/${race.id}/`), {
+    waitUntil: 'networkidle',
+  });
   const categoriesTable = page.getByTestId('categories-table');
   await expect(
     categoriesTable.locator('thead th[scope="col"]'),
@@ -182,7 +188,9 @@ test('trail detail shows elevation gain and zh-HK switcher toggles the localized
   await expect(categoriesTable).toContainText('+4500 m');
 
   await page.locator('[data-lang-switch="zh-HK"]').click();
-  await page.waitForURL((url) => url.pathname === `/zh-hk/races/${race.id}/`);
+  await page.waitForURL(
+    (url) => url.pathname === appPath(`/zh-hk/races/${race.id}/`),
+  );
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-HK');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     race.name['zh-HK'] ?? race.name.en,
@@ -194,14 +202,16 @@ test('trail detail shows elevation gain and zh-HK switcher toggles the localized
   await expect(detail).toContainText('資料來源');
   await expect(page.getByTestId('back-to-directory')).toHaveAttribute(
     'href',
-    '/zh-hk/',
+    appPath('/zh-hk/'),
   );
   await expect(page.getByTestId('correction-link')).toContainText(
     '在 GitHub 回報更正',
   );
 
   await page.locator('[data-lang-switch="en"]').click();
-  await page.waitForURL((url) => url.pathname === `/races/${race.id}/`);
+  await page.waitForURL(
+    (url) => url.pathname === appPath(`/races/${race.id}/`),
+  );
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     race.name.en,
@@ -217,7 +227,9 @@ test('ICS export downloads a valid RFC 5545 calendar with race and ballot remind
   const errors = trackPageErrors(page);
   const race = requireRace('hk-marathon-2027');
 
-  await page.goto(`/races/${race.id}/`, { waitUntil: 'networkidle' });
+  await page.goto(appPath(`/races/${race.id}/`), {
+    waitUntil: 'networkidle',
+  });
 
   const downloadLink = page.getByTestId('ics-download');
   await expect(downloadLink).toHaveAttribute('download', `${race.id}.ics`);
@@ -251,7 +263,7 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
 }) => {
   const errors = trackPageErrors(page);
 
-  await page.goto('/sources/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/sources/'), { waitUntil: 'networkidle' });
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Sources & Contribute',
@@ -323,7 +335,7 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
   await expect(contributingLink).toHaveAttribute('rel', /noreferrer/);
 
   await page.locator('[data-lang-switch="zh-HK"]').click();
-  await page.waitForURL((url) => url.pathname === '/zh-hk/sources/');
+  await page.waitForURL((url) => url.pathname === appPath('/zh-hk/sources/'));
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-HK');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     '資料來源與貢獻',
@@ -336,7 +348,7 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
   );
 
   await page.locator('[data-lang-switch="en"]').click();
-  await page.waitForURL((url) => url.pathname === '/sources/');
+  await page.waitForURL((url) => url.pathname === appPath('/sources/'));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Sources & Contribute',
   );
@@ -364,7 +376,7 @@ test('detail and sources pages have zero horizontal overflow at mobile and deskt
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     for (const path of paths) {
-      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.goto(appPath(path), { waitUntil: 'networkidle' });
       const overflow = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
@@ -379,7 +391,9 @@ test('detail and sources pages have zero horizontal overflow at mobile and deskt
 
 test('detail actions meet mobile touch target size', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/races/hk-marathon-2027/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/races/hk-marathon-2027/'), {
+    waitUntil: 'networkidle',
+  });
 
   const testIds = [
     'back-to-directory',

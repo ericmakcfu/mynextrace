@@ -13,8 +13,20 @@ function resolvePort(): number {
   return 4400 + (digest.readUInt16BE(0) % 1000);
 }
 
+function normalizeBasePath(value: string): string {
+  if (value === '' || value === '/') {
+    return '';
+  }
+  const prefixed = value.startsWith('/') ? value : `/${value}`;
+  return prefixed.replace(/\/+$/, '');
+}
+
 const port = resolvePort();
 const baseURL = `http://127.0.0.1:${port}`;
+const basePath = normalizeBasePath(
+  process.env.PUBLIC_BASE_PATH ?? '/mynextrace',
+);
+const appURL = `${baseURL}${basePath}/`;
 const isCi = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -36,7 +48,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm exec astro preview --host 127.0.0.1 --port ${port} --ignore-lock`,
-    url: baseURL,
+    url: appURL,
     reuseExistingServer: false,
     timeout: 120_000,
   },

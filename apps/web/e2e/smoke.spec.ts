@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test } from '@playwright/test';
 
+import { appPath, basePath } from './base-path.ts';
+
 interface CanonicalRace {
   id: string;
   name: { en: string; 'zh-HK'?: string };
@@ -15,6 +17,13 @@ const canonicalRaces = JSON.parse(
     'utf8',
   ),
 ) as CanonicalRace[];
+
+const rootPackage = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL('../../../package.json', import.meta.url)),
+    'utf8',
+  ),
+) as { version: string };
 
 test('home page serves the canonical race list with no console errors', async ({
   page,
@@ -30,8 +39,9 @@ test('home page serves the canonical race list with no console errors', async ({
     pageErrors.push(error.message);
   });
 
-  const response = await page.goto('/', { waitUntil: 'networkidle' });
+  const response = await page.goto(appPath('/'), { waitUntil: 'networkidle' });
   expect(response?.status()).toBe(200);
+  expect(new URL(page.url()).pathname).toBe(`${basePath}/`);
 
   await expect(page.getByTestId('race-count')).toContainText(
     String(canonicalRaces.length),
@@ -50,6 +60,14 @@ test('home page serves the canonical race list with no console errors', async ({
   if (firstRace.name['zh-HK'] !== undefined) {
     await expect(firstItem).toContainText(firstRace.name['zh-HK']);
   }
+
+  const footerVersion = page.getByTestId('footer-version');
+  await expect(footerVersion).toHaveText(`v${rootPackage.version}`);
+  await expect(footerVersion).toHaveAttribute('translate', 'no');
+  await expect(footerVersion).toHaveAttribute(
+    'href',
+    'https://github.com/ericmakcfu/mynextrace/releases',
+  );
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);

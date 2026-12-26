@@ -5,6 +5,7 @@ import {
   formatRemoveFilterLabel,
   formatResultCount,
   getDictionary,
+  localePath,
   type Locale,
 } from '../i18n';
 import { formatMonthLabel } from '../i18n/format';
@@ -239,6 +240,7 @@ function initDirectory(): void {
   }
 
   function syncUrl(): void {
+    const currentBasePath = import.meta.env.BASE_URL;
     const queryString = toFilterParams(state).toString();
     const suffix = queryString === '' ? '' : `?${queryString}`;
     window.history.replaceState(
@@ -249,12 +251,12 @@ function initDirectory(): void {
     for (const link of document.querySelectorAll<HTMLAnchorElement>(
       '[data-lang-switch="en"]',
     )) {
-      link.href = `/${suffix}`;
+      link.href = `${localePath('en', '/', currentBasePath)}${suffix}`;
     }
     for (const link of document.querySelectorAll<HTMLAnchorElement>(
       '[data-lang-switch="zh-HK"]',
     )) {
-      link.href = `/zh-hk/${suffix}`;
+      link.href = `${localePath('zh-HK', '/', currentBasePath)}${suffix}`;
     }
   }
 
