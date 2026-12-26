@@ -1,0 +1,120 @@
+name: Deploy GitHub Pages
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref (tag, branch, or SHA) of the web app code to deploy'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/canonical/races.json'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git tag to deploy (leave empty for latest v* tag, or main before the first release)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build GitHub Pages artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve target code ref
+        id: resolve
+        env:
+          REQUESTED_REF: ${{ inputs.ref || '' }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$REQUESTED_REF" ]; then
+            if [[ ! "$REQUESTED_REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
+              echo "::error::Invalid ref requested: '$REQUESTED_REF'"
+              exit 1
+            fi
+            TARGET_REF="$REQUESTED_REF"
+            echo "Using requested code ref: $TARGET_REF"
+          else
+            TARGET_REF="$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)"
+            if [ -n "$TARGET_REF" ]; then
+              echo "Using latest SemVer release tag: $TARGET_REF"
+            else
+              TARGET_REF="main"
+              echo "::notice::No v* release tag found yet; falling back to main."
+            fi
+          fi
+
+          if ! git rev-parse --verify --quiet "${TARGET_REF}^{commit}" >/dev/null; then
+            echo "::error::Ref '$TARGET_REF' does not exist in this repository."
+            exit 1
+          fi
+
+          echo "target_ref=$TARGET_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout resolved release code
+        env:
+          TARGET_REF: ${{ steps.resolve.outputs.target_ref }}
+        run: git checkout --detach "$TARGET_REF"
+
+      - name: Overlay latest canonical race data from main
+        run: git checkout origin/main -- data/canonical/races.json
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web app
+        env:
+          PUBLIC_BASE_PATH: /mynextrace
+        run: pnpm --filter web build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: apps/web/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

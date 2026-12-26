@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { appPath } from './base-path.ts';
+
 interface CanonicalRace {
   id: string;
   name: { en: string; 'zh-HK'?: string };
@@ -77,7 +79,7 @@ test('/ renders upcoming races from canonical data with no errors', async ({
 }) => {
   const errors = trackPageErrors(page);
 
-  const response = await page.goto('/', { waitUntil: 'networkidle' });
+  const response = await page.goto(appPath('/'), { waitUntil: 'networkidle' });
   expect(response?.status()).toBe(200);
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -101,7 +103,7 @@ test('/ renders upcoming races from canonical data with no errors', async ({
   await expect(officialLink).toHaveAttribute('rel', /noreferrer/);
   await expect(firstItem.getByTestId('details-link')).toHaveAttribute(
     'href',
-    `/races/${firstRace.id}/`,
+    appPath(`/races/${firstRace.id}/`),
   );
 
   expect(errors.consoleErrors).toEqual([]);
@@ -113,7 +115,9 @@ test('/zh-hk/ renders localized upcoming races with no errors', async ({
 }) => {
   const errors = trackPageErrors(page);
 
-  const response = await page.goto('/zh-hk/', { waitUntil: 'networkidle' });
+  const response = await page.goto(appPath('/zh-hk/'), {
+    waitUntil: 'networkidle',
+  });
   expect(response?.status()).toBe(200);
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-HK');
@@ -130,7 +134,7 @@ test('/zh-hk/ renders localized upcoming races with no errors', async ({
   );
   await expect(firstItem.getByTestId('details-link')).toHaveAttribute(
     'href',
-    `/zh-hk/races/${firstRace.id}/`,
+    appPath(`/zh-hk/races/${firstRace.id}/`),
   );
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('賽事目錄');
 
@@ -141,7 +145,7 @@ test('/zh-hk/ renders localized upcoming races with no errors', async ({
 test('multi-facet filtering updates results, URL state, chips, and survives reload', async ({
   page,
 }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/'), { waitUntil: 'networkidle' });
 
   await selectDiscipline(page, 'trail');
   await selectRegion(page, 'hk');
@@ -221,7 +225,7 @@ test('multi-facet filtering updates results, URL state, chips, and survives relo
 test('bilingual search matches across languages in either UI locale', async ({
   page,
 }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/'), { waitUntil: 'networkidle' });
   await page.getByTestId('search-input').fill('香港');
   await expect(
     page.locator('[data-race-id="hk-marathon-2027"]'),
@@ -231,7 +235,7 @@ test('bilingual search matches across languages in either UI locale', async ({
   await page.getByTestId('search-input').fill('渣打');
   expect(await visibleRaceIds(page)).toEqual(['hk-marathon-2027']);
 
-  await page.goto('/zh-hk/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/zh-hk/'), { waitUntil: 'networkidle' });
   await page.getByTestId('search-input').fill('Tokyo');
   expect(await visibleRaceIds(page)).toEqual(['tokyo-marathon-2027']);
   await expect(
@@ -243,7 +247,9 @@ test('bilingual search matches across languages in either UI locale', async ({
 test('language switcher preserves active query params and switches UI chrome', async ({
   page,
 }) => {
-  await page.goto('/?discipline=trail&region=hk', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/?discipline=trail&region=hk'), {
+    waitUntil: 'networkidle',
+  });
 
   const expectedIds = upcomingRaces
     .filter((race) => race.discipline === 'trail' && race.region === 'hk')
@@ -251,11 +257,11 @@ test('language switcher preserves active query params and switches UI chrome', a
   await expect.poll(() => visibleRaceIds(page)).toEqual(expectedIds);
 
   await page.locator('[data-lang-switch="zh-HK"]').click();
-  await page.waitForURL(/\/zh-hk\/\?/);
+  await page.waitForURL((current) => current.pathname === appPath('/zh-hk/'));
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-HK');
 
   let url = new URL(page.url());
-  expect(url.pathname).toBe('/zh-hk/');
+  expect(url.pathname).toBe(appPath('/zh-hk/'));
   expect(url.searchParams.get('discipline')).toBe('trail');
   expect(url.searchParams.get('region')).toBe('hk');
   expect(await visibleRaceIds(page)).toEqual(expectedIds);
@@ -266,11 +272,11 @@ test('language switcher preserves active query params and switches UI chrome', a
   await expect(page.getByTestId('discipline-trail')).toContainText('越野跑');
 
   await page.locator('[data-lang-switch="en"]').click();
-  await page.waitForURL((current) => current.pathname === '/');
+  await page.waitForURL((current) => current.pathname === appPath('/'));
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   url = new URL(page.url());
-  expect(url.pathname).toBe('/');
+  expect(url.pathname).toBe(appPath('/'));
   expect(url.searchParams.get('discipline')).toBe('trail');
   expect(url.searchParams.get('region')).toBe('hk');
   expect(await visibleRaceIds(page)).toEqual(expectedIds);
@@ -285,7 +291,7 @@ test('language switcher preserves active query params and switches UI chrome', a
 test('empty state appears for no matches and resets cleanly', async ({
   page,
 }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/'), { waitUntil: 'networkidle' });
 
   await expect(page.getByTestId('empty-state')).toBeHidden();
   await page.getByTestId('search-input').fill('no-such-race-xyz');
@@ -317,7 +323,7 @@ test('no horizontal overflow at mobile and desktop viewports in both locales', a
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     for (const path of ['/', '/zh-hk/', '/?discipline=trail&region=hk', '/?q=none-match']) {
-      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.goto(appPath(path), { waitUntil: 'networkidle' });
       const overflow = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
@@ -332,7 +338,7 @@ test('no horizontal overflow at mobile and desktop viewports in both locales', a
 
 test('interactive controls meet mobile touch target size', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appPath('/'), { waitUntil: 'networkidle' });
 
   const testIds = [
     'search-input',

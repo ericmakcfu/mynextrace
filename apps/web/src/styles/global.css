@@ -1092,6 +1092,12 @@ h1 {
   text-underline-offset: 3px;
 }
 
+.footer-nav .footer-version {
+  font-family: 'Barlow Condensed', 'Arial Narrow', 'DIN Condensed', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Shared utilities */
 
 .visually-hidden {

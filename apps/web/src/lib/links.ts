@@ -2,6 +2,8 @@ import type { Discipline, Race } from '@mynextrace/pipeline';
 
 export const GITHUB_REPO_URL = 'https://github.com/ericmakcfu/mynextrace';
 
+export const RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
+
 export const SUBMIT_RACE_URL = `${GITHUB_REPO_URL}/issues/new?template=race_submission.yml`;
 
 export const DOCS_SOURCES_URL = `${GITHUB_REPO_URL}/blob/main/docs/sources.md`;

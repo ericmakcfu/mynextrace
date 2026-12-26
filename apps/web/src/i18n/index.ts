@@ -28,15 +28,47 @@ export function localizeText(text: LocalizedText, locale: Locale): string {
   return text.en;
 }
 
-export function localePath(locale: Locale, path = '/'): string {
+export function normalizeBasePath(basePath = '/'): string {
+  if (basePath === '' || basePath === '/') {
+    return '/';
+  }
+  const prefixed = basePath.startsWith('/') ? basePath : `/${basePath}`;
+  return prefixed.replace(/\/+$/, '') || '/';
+}
+
+export function stripBasePath(pathname: string, basePath = '/'): string {
+  const base = normalizeBasePath(basePath);
+  if (base === '/') {
+    return pathname;
+  }
+  if (pathname === base) {
+    return '/';
+  }
+  if (pathname.startsWith(`${base}/`)) {
+    return pathname.slice(base.length);
+  }
+  return pathname;
+}
+
+export function localePath(
+  locale: Locale,
+  path = '/',
+  basePath = '/',
+): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
+  let localized: string;
   if (locale === 'en') {
-    return normalized;
+    localized = normalized;
+  } else if (normalized === '/') {
+    localized = '/zh-hk/';
+  } else {
+    localized = `/zh-hk${normalized}`;
   }
-  if (normalized === '/') {
-    return '/zh-hk/';
+  const base = normalizeBasePath(basePath);
+  if (base === '/') {
+    return localized;
   }
-  return `/zh-hk${normalized}`;
+  return `${base}${localized}`;
 }
 
 export function otherLocale(locale: Locale): Locale {

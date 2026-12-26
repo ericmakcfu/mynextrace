@@ -3,6 +3,8 @@
 # Fetches audited sources with the snapshot safety guard enabled, rebuilds the
 # canonical dataset, verifies the repository (including the static site build),
 # and opens or updates a review PR when data/ changes. Never pushes to main.
+# When all sources succeed, requests squash auto-merge on the PR (if repository
+# auto-merge is enabled); partial failures leave the PR open for human review.
 name: Ingest Races
 
 on:
@@ -127,7 +129,22 @@ jobs:
           if [ -n "$PR_NUMBER" ]; then
             gh pr edit "$PR_NUMBER" --title "$TITLE" --body-file "$BODY_FILE"
           else
-            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$BODY_FILE"
+            PR_URL="$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$BODY_FILE")"
+            PR_NUMBER="${PR_URL##*/}"
+            if ! printf '%s' "$PR_NUMBER" | grep -Eq '^[0-9]+$'; then
+              echo "::error::Could not determine pull request number from: $PR_URL"
+              exit 1
+            fi
+          fi
+
+          if [ "$FETCH_OUTCOME" = "success" ]; then
+            if gh pr merge "$PR_NUMBER" --auto --squash; then
+              echo "Requested auto-merge (squash) for PR #$PR_NUMBER."
+            else
+              echo "::notice::Could not enable auto-merge for PR #$PR_NUMBER. Enable 'Allow auto-merge' in repository settings or merge the PR manually."
+            fi
+          else
+            echo "Fetch reported failures; leaving PR #$PR_NUMBER open for human review without enabling auto-merge."
           fi
 
       - name: Fail workflow when fetch had failures
