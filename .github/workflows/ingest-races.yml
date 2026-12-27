@@ -28,6 +28,8 @@ on:
           - bibly-hk
           - hkmarathonpro
           - action-asia
+          - rts-raceresults
+          - avohk
 
 permissions:
   contents: write

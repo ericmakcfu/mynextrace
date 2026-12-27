@@ -390,6 +390,164 @@ describe('mergeRaces', () => {
     ]);
   });
 
+  it('fuzzy-merges 8th MSIG HK50 West with HK50 WEST – Hong Kong and keeps organizer status, registration URL, and official URL', () => {
+    const actionAsia = sourceRace({
+      id: 'hk50-west-hong-kong',
+      name: { en: 'HK50 WEST – Hong Kong' },
+      discipline: 'trail',
+      startDate: '2027-02-20',
+      series: ['action-asia'],
+      categories: [{ name: { en: '50K' }, distanceKm: 50 }],
+      registration: {
+        status: 'open',
+        url: 'https://www.active.com/en/hong-kong/hk50-west-2027',
+      },
+      officialUrl: 'https://actionasiaevents.com/2027-hk50-west/',
+      provenance: {
+        sources: ['action-asia'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const duv = sourceRace({
+      id: 'duv-hk-8th-msig-hk50-west-2027',
+      name: { en: '8th MSIG HK50 West' },
+      discipline: 'trail',
+      startDate: '2027-02-20',
+      series: ['duv'],
+      categories: [],
+      registration: { status: 'unknown' },
+      officialUrl: 'https://statistik.d-u-v.org/eventdetail.php?event=134999',
+      provenance: {
+        sources: ['duv-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([actionAsia, duv], []);
+
+    expect(races).toHaveLength(1);
+    const race = races[0]!;
+    expect(race.provenance.sources).toEqual(['action-asia', 'duv-hk']);
+    expect(race.provenance.lastVerifiedAt).toBe('2026-12-25');
+    expect(race.registration.status).toBe('open');
+    expect(race.registration.url).toBe(
+      'https://www.active.com/en/hong-kong/hk50-west-2027',
+    );
+    expect(race.officialUrl).toBe(
+      'https://actionasiaevents.com/2027-hk50-west/',
+    );
+  });
+
+  it('fuzzy-merges ALTRA King of the Hills with King of the Hills Lantau and preserves RTS open status, closesAt, and official URL', () => {
+    const rts = sourceRace({
+      id: 'altra-king-of-the-hills-2027',
+      name: { en: 'ALTRA King of the Hills' },
+      discipline: 'trail',
+      startDate: '2027-03-14',
+      series: [],
+      categories: [{ name: { en: '50K' }, distanceKm: 50 }],
+      registration: {
+        status: 'open',
+        closesAt: '2027-01-31',
+        url: 'https://www.raceresults.com.hk/event/777/registration',
+      },
+      officialUrl: 'https://www.kingofthehills.hk/',
+      provenance: {
+        sources: ['rts-raceresults'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const bibly = sourceRace({
+      id: 'king-of-the-hills-lantau-2027',
+      name: { en: 'King of the Hills Lantau' },
+      discipline: 'trail',
+      startDate: '2027-03-14',
+      series: [],
+      categories: [],
+      registration: { status: 'unknown' },
+      officialUrl: 'https://bibly.run/events/king-of-the-hills-lantau-2027',
+      provenance: {
+        sources: ['bibly-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const forward = mergeRaces([rts, bibly], []);
+    const reversed = mergeRaces([bibly, rts], []);
+
+    expect(forward).toHaveLength(1);
+    expect(reversed).toEqual(forward);
+    const race = forward[0]!;
+    expect(race.provenance.sources).toEqual(['bibly-hk', 'rts-raceresults']);
+    expect(race.registration.status).toBe('open');
+    expect(race.registration.closesAt).toBe('2027-01-31');
+    expect(race.registration.url).toBe(
+      'https://www.raceresults.com.hk/event/777/registration',
+    );
+    expect(race.officialUrl).toBe('https://www.kingofthehills.hk/');
+  });
+
+  it('does not fuzzy-merge same-day Hong Kong 10K races with different title sponsors', () => {
+    const salomon = sourceRace({
+      id: 'salomon-hong-kong-10k-2027',
+      name: { en: 'Salomon Hong Kong 10K 2027' },
+      discipline: 'road',
+      startDate: '2027-05-16',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const asics = sourceRace({
+      id: 'asics-hong-kong-10k-2027',
+      name: { en: 'ASICS Hong Kong 10K 2027' },
+      discipline: 'road',
+      startDate: '2027-05-16',
+      provenance: {
+        sources: ['source-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([salomon, asics], []);
+
+    expect(races.map((race) => race.id)).toEqual([
+      'asics-hong-kong-10k-2027',
+      'salomon-hong-kong-10k-2027',
+    ]);
+  });
+
+  it('lets a manual override officialUrl unconditionally replace a non-aggregator automated URL', () => {
+    const source = sourceRace({
+      id: 'hk50-west-2027',
+      name: { en: 'HK50 West 2027' },
+      discipline: 'trail',
+      startDate: '2027-02-20',
+      officialUrl: 'https://actionasiaevents.com/2027-hk50-west/',
+      provenance: {
+        sources: ['action-asia'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const override = {
+      id: 'hk50-west-2027',
+      officialUrl: 'https://www.hk50west.example/',
+    };
+
+    const races = mergeRaces([source], [override]);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.officialUrl).toBe('https://www.hk50west.example/');
+    expect(races[0]!.provenance.hasManualOverride).toBe(true);
+  });
+
   it('fuzzy-matches shortened English titles via token containment', () => {
     const fullName = sourceRace({
       id: 'standard-chartered-hong-kong-marathon-2027',

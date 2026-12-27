@@ -9,7 +9,9 @@ export type SourceId =
   | 'duv-hk'
   | 'bibly-hk'
   | 'hkmarathonpro'
-  | 'action-asia';
+  | 'action-asia'
+  | 'rts-raceresults'
+  | 'avohk';
 
 export interface ConnectorContext {
   client: PoliteClient;

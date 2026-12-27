@@ -69,10 +69,36 @@ const TITLE_FILLERS: ReadonlySet<string> = new Set([
   'ultra',
   'marathon',
 ]);
+const TITLE_SPONSORS: ReadonlySet<string> = new Set([
+  'msig',
+  'salomon',
+  'vibram',
+  'cbre',
+  'aia',
+  'asics',
+  'puma',
+  'gammon',
+  'altra',
+  'protrek',
+  'standard',
+  'chartered',
+  'byd',
+  'creapure',
+  'muscleblaze',
+  'maybelline',
+  'gillette',
+  'zhongan',
+]);
 const GENERIC_LOCATION_TOKENS: ReadonlySet<string> = new Set([
   'hong',
   'kong',
   'hk',
+]);
+const BARE_DISTANCE_TOKEN = /^\d+(?:\.\d+)?(?:k|km|mi)$/;
+const AGGREGATOR_HOSTS: ReadonlySet<string> = new Set([
+  'statistik.d-u-v.org',
+  'bibly.run',
+  'www.bibly.run',
 ]);
 const HK_PLACE_PHRASES: ReadonlyArray<readonly string[]> = [
   ['tsuen', 'wan'],
@@ -152,7 +178,20 @@ function normalizeTitle(raw: string): NormalizedTitle {
   const withoutFillers = rawTokens.filter(
     (token) => !TITLE_STOPWORDS.has(token) && !TITLE_FILLERS.has(token),
   );
-  const tokens = withoutFillers.length > 0 ? withoutFillers : allTokens;
+  const withoutSponsorsAndFillers = withoutFillers.filter(
+    (token) => !TITLE_SPONSORS.has(token),
+  );
+  const sponsorStrippedHasDistinguishingToken =
+    withoutSponsorsAndFillers.some(
+      (token) =>
+        !GENERIC_LOCATION_TOKENS.has(token) &&
+        !BARE_DISTANCE_TOKEN.test(token),
+    );
+  const tokens = sponsorStrippedHasDistinguishingToken
+    ? withoutSponsorsAndFillers
+    : withoutFillers.length > 0
+      ? withoutFillers
+      : allTokens;
   const places = new Set<string>();
   for (const phrase of HK_PLACE_PHRASES) {
     if (tokensIncludePhrase(tokens, phrase)) {
@@ -169,8 +208,14 @@ function normalizeTitle(raw: string): NormalizedTitle {
   };
 }
 
+function isDistinguishingToken(token: string): boolean {
+  return (
+    !GENERIC_LOCATION_TOKENS.has(token) && !BARE_DISTANCE_TOKEN.test(token)
+  );
+}
+
 function hasDistinguishingCore(tokens: readonly string[]): boolean {
-  return tokens.some((token) => !GENERIC_LOCATION_TOKENS.has(token));
+  return tokens.some(isDistinguishingToken);
 }
 
 function measureTokenOverlap(
@@ -221,6 +266,12 @@ function titlesFuzzyMatch(a: NormalizedTitle, b: NormalizedTitle): boolean {
   const bothHaveDistinguishingCore =
     hasDistinguishingCore(a.tokens) && hasDistinguishingCore(b.tokens);
   if (bothHaveDistinguishingCore) {
+    const sharesDistinguishingToken = a.tokens.some(
+      (token) => isDistinguishingToken(token) && b.tokenSet.has(token),
+    );
+    if (!sharesDistinguishingToken) {
+      return false;
+    }
     const { overlap, includesNonGeneric } = measureTokenOverlap(
       a.tokenSet,
       b.tokenSet,
@@ -587,6 +638,15 @@ function pickLatestTimestamp(current: string | undefined, candidate: string): st
   return candidate > current ? candidate : current;
 }
 
+function isAggregatorUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return AGGREGATOR_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 function compareSourceRecords(a: ParsedSource, b: ParsedSource): number {
   return (
     timestampToMs(a.provenance.lastVerifiedAt) -
@@ -677,7 +737,14 @@ function applyPatch(
     );
   }
   if (patch.officialUrl !== undefined) {
-    accumulator.officialUrl = patch.officialUrl;
+    const keepExistingNonAggregator =
+      !fromManual &&
+      accumulator.officialUrl !== undefined &&
+      !isAggregatorUrl(accumulator.officialUrl) &&
+      isAggregatorUrl(patch.officialUrl);
+    if (!keepExistingNonAggregator) {
+      accumulator.officialUrl = patch.officialUrl;
+    }
   }
 
   if (patch.provenance !== undefined) {

@@ -307,16 +307,16 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
 
   const table = page.getByTestId('sources-table');
   await expect(table).toBeVisible();
-  await expect(table.locator('tbody tr')).toHaveCount(16);
+  await expect(table.locator('tbody tr')).toHaveCount(19);
   await expect(table.locator('thead th[scope="col"]')).toHaveCount(5);
   for (const tier of ['automated', 'manual-curated', 'link-only', 'excluded']) {
     await expect(
       table.locator(`[data-tier="${tier}"]`).first(),
     ).toBeVisible();
   }
-  expect(await table.locator('[data-tier="automated"]').count()).toBe(8);
+  expect(await table.locator('[data-tier="automated"]').count()).toBe(10);
   expect(await table.locator('[data-tier="manual-curated"]').count()).toBe(1);
-  expect(await table.locator('[data-tier="link-only"]').count()).toBe(4);
+  expect(await table.locator('[data-tier="link-only"]').count()).toBe(5);
   expect(await table.locator('[data-tier="excluded"]').count()).toBe(3);
   for (const sourceName of [
     'UTMB World Series',
@@ -327,17 +327,26 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
     'DUV (Hong Kong Calendar)',
     'HK Marathon Promotion Society (HKMP)',
     'Action Asia Events',
+    'RTS / RaceResults HK',
+    'AVOHK',
     'World Marathon Majors',
     'World Athletics Label Road Races',
+    'Run2Gather',
     'Fitz',
     'Sportsoho',
     'Startline.hk',
-    'RaceTimingSolutions (RTS)',
+    'RaceTimingSolutions Results',
     'ITRA',
     'EventHK',
   ]) {
     await expect(table).toContainText(sourceName);
   }
+  await expect(table.locator('[data-source-id="run2gather"]')).toContainText(
+    'audited, deferred',
+  );
+  await expect(table.locator('[data-source-id="racetimingsolutions-rts"]')).toContainText(
+    'audited separately above',
+  );
   await expect(
     page.getByText(/Audit ledger last verified 27 Dec 2026/),
   ).toBeVisible();
@@ -378,8 +387,22 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
   await expect(page.getByTestId('compliance-policy')).toContainText(
     '只收錄客觀事實',
   );
-  await expect(page.getByTestId('sources-table').locator('tbody tr')).toHaveCount(
-    16,
+  const zhTable = page.getByTestId('sources-table');
+  await expect(zhTable.locator('tbody tr')).toHaveCount(19);
+  expect(await zhTable.locator('[data-tier="automated"]').count()).toBe(10);
+  expect(await zhTable.locator('[data-tier="manual-curated"]').count()).toBe(1);
+  expect(await zhTable.locator('[data-tier="link-only"]').count()).toBe(5);
+  expect(await zhTable.locator('[data-tier="excluded"]').count()).toBe(3);
+  for (const sourceName of [
+    'RTS / RaceResults HK',
+    'AVOHK',
+    'Run2Gather',
+    'RaceTimingSolutions Results',
+  ]) {
+    await expect(zhTable).toContainText(sourceName);
+  }
+  await expect(zhTable.locator('[data-source-id="run2gather"]')).toContainText(
+    '已審核、暫緩',
   );
 
   await page.locator('[data-lang-switch="en"]').click();
