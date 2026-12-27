@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { formatDateShort } from '../src/i18n/format.ts';
 import { appPath } from './base-path.ts';
 
 interface CanonicalRace {
@@ -114,8 +115,14 @@ test('directory "Race details" opens race detail with facts, registration, prove
   await expect(registrationPanel).toBeVisible();
   await expect(registrationPanel).toContainText('Not announced');
   await expect(registrationPanel).toContainText('Ballot');
-  await expect(registrationPanel).toContainText('11 Sep 2026');
-  await expect(registrationPanel).toContainText('20 Sep 2026');
+  expect(race.registration.ballotOpensAt).toBeDefined();
+  expect(race.registration.ballotClosesAt).toBeDefined();
+  await expect(registrationPanel).toContainText(
+    formatDateShort(race.registration.ballotOpensAt!, 'en'),
+  );
+  await expect(registrationPanel).toContainText(
+    formatDateShort(race.registration.ballotClosesAt!, 'en'),
+  );
   await expect(page.getByTestId('registration-cta')).toHaveAttribute(
     'href',
     race.registration.url ?? race.officialUrl,
@@ -144,7 +151,9 @@ test('directory "Race details" opens race detail with facts, registration, prove
   for (const source of race.provenance.sources) {
     await expect(provenancePanel).toContainText(source);
   }
-  await expect(provenancePanel).toContainText('25 Dec 2026');
+  await expect(provenancePanel).toContainText(
+    formatDateShort(race.provenance.lastVerifiedAt, 'en'),
+  );
   await expect(provenancePanel).toContainText('Active');
 
   const correctionLink = page.getByTestId('correction-link');
@@ -245,12 +254,27 @@ test('ICS export downloads a valid RFC 5545 calendar with race and ballot remind
   expect(path).not.toBeNull();
   const content = await readFile(path!, 'utf8');
 
+  const startDate = race.startDate.replace(/-/g, '');
+  const lastDayParts = (race.endDate ?? race.startDate)
+    .split('-')
+    .map((part) => Number(part));
+  const dtend = new Date(
+    Date.UTC(
+      lastDayParts[0] ?? 1970,
+      (lastDayParts[1] ?? 1) - 1,
+      (lastDayParts[2] ?? 1) + 1,
+    ),
+  )
+    .toISOString()
+    .slice(0, 10)
+    .replace(/-/g, '');
+
   expect(content).toContain('BEGIN:VCALENDAR');
   expect(content).toContain('BEGIN:VEVENT');
   expect(content).toContain(`UID:${race.id}-race@mynextrace.org`);
   expect(content).toContain(`SUMMARY:${race.name.en}`);
-  expect(content).toContain('DTSTART;VALUE=DATE:20270117');
-  expect(content).toContain('DTEND;VALUE=DATE:20270118');
+  expect(content).toContain(`DTSTART;VALUE=DATE:${startDate}`);
+  expect(content).toContain(`DTEND;VALUE=DATE:${dtend}`);
   expect(content).toContain(`UID:${race.id}-ballot-open@mynextrace.org`);
   expect(content).toContain('END:VCALENDAR');
 
