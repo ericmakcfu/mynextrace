@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.1.0](https://github.com/ericmakcfu/mynextrace/compare/v1.0.0...v1.1.0) (2026-12-27)
+
+
+### Features
+
+* **pipeline:** add Bibly Hong Kong connector ([bbb305d](https://github.com/ericmakcfu/mynextrace/commit/bbb305d917c77f0398dbaad20efabd2fdabe251a))
+* **pipeline:** add HK Marathon Pro and Action Asia connectors ([2103a66](https://github.com/ericmakcfu/mynextrace/commit/2103a66c071984a7f706b718a13cca7da447d06c))
+* **pipeline:** add HKAAA and DUV Hong Kong connectors ([9e6aff1](https://github.com/ericmakcfu/mynextrace/commit/9e6aff1353538dc620b7fad810a72b15229c55d1))
+* **pipeline:** wire 8 connectors, fuzzy dedup, DUV delay floor, and sources UI parity ([999b789](https://github.com/ericmakcfu/mynextrace/commit/999b7899c189b0b952a5fb1343901950d10db7bd))
+
+
+### Bug Fixes
+
+* **pipeline:** harden fuzzy dedup date, title, and manual isolation ([aaa26d8](https://github.com/ericmakcfu/mynextrace/commit/aaa26d8918598c544197cd2a321a9af3a0487cbb))
+* **pipeline:** harden HKMP link filtering and Action Asia date parsing ([9eedf1c](https://github.com/ericmakcfu/mynextrace/commit/9eedf1c87700744aebc4f2ad1c0121166118b3f9))
+
+
+### Documentation
+
+* audit Wave 1 Hong Kong primary race sources in docs/sources.md ([e1259fd](https://github.com/ericmakcfu/mynextrace/commit/e1259fd8f2d44f3be2b96439eb0e5f0b8f9ec300))
+
 ## 1.0.0 (2026-12-26)
 
 
