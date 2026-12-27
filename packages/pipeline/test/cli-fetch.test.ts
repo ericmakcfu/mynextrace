@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { runCli } from '../src/cli';
+import { formatErrorDetail, runCli } from '../src/cli';
 import type { Connector, SourceId } from '../src/connectors/types';
 import { ComplianceBlockedError, PoliteClient } from '../src/http/polite-client';
 import {
@@ -296,6 +296,86 @@ describe('fetch CLI', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it('logs error.cause details such as undici connect timeouts in warnings', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'mynextrace-fetch-cause-'));
+    try {
+      const outDir = join(root, 'sources');
+      const warnings: string[] = [];
+      let closed = false;
+      const connectTimeout = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchFailed = Object.assign(new TypeError('fetch failed'), {
+        cause: connectTimeout,
+      });
+
+      const code = await runCli(
+        ['fetch', '--source', 'action-asia', '--out-dir', outDir],
+        {
+          createClient: () => {
+            const client = new PoliteClient({
+              fetch: async () => {
+                throw fetchFailed;
+              },
+              maxRetries: 0,
+              sleep: async () => undefined,
+            });
+            client.close = async () => {
+              closed = true;
+            };
+            return client;
+          },
+          log: () => undefined,
+          warn: (message) => warnings.push(message),
+        },
+      );
+
+      expect(code).toBe(1);
+      expect(closed).toBe(true);
+      const output = warnings.join('\n');
+      expect(output).toMatch(/fetch failed/);
+      expect(output).toContain('UND_ERR_CONNECT_TIMEOUT');
+      expect(output).toContain('Connect Timeout Error');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('formats chained error causes without duplicate messages and within depth bounds', () => {
+    const connectTimeout = Object.assign(
+      new Error('Connect Timeout Error'),
+      { code: 'UND_ERR_CONNECT_TIMEOUT' },
+    );
+    const fetchFailed = Object.assign(new TypeError('fetch failed'), {
+      cause: connectTimeout,
+    });
+    expect(formatErrorDetail(fetchFailed)).toBe(
+      'fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error)',
+    );
+
+    const duplicate = Object.assign(new Error('fetch failed'), {
+      cause: new Error('fetch failed'),
+    });
+    expect(formatErrorDetail(duplicate)).toBe('fetch failed');
+
+    const depthFour = new Error('level 1', {
+      cause: new Error('level 2', {
+        cause: new Error('level 3', {
+          cause: new Error('level 4', {
+            cause: new Error('level 5'),
+          }),
+        }),
+      }),
+    });
+    const formatted = formatErrorDetail(depthFour);
+    expect(formatted).toContain('level 1');
+    expect(formatted).toContain('level 2');
+    expect(formatted).toContain('level 3');
+    expect(formatted).toContain('level 4');
+    expect(formatted).not.toContain('level 5');
+    expect(formatErrorDetail('plain failure')).toBe('plain failure');
   });
 
   it('fails closed and preserves an existing snapshot when a connector returns 0 races', async () => {

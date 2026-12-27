@@ -6,7 +6,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ComplianceBlockedError,
+  DEFAULT_BODY_TIMEOUT_MS,
+  DEFAULT_CONNECT_TIMEOUT_MS,
+  DEFAULT_HEADERS_TIMEOUT_MS,
+  DEFAULT_MAX_RETRIES,
   DEFAULT_MIN_DELAY_MS,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  DEFAULT_RETRY_BASE_DELAY_MS,
   DEFAULT_USER_AGENT,
   DUV_MIN_DELAY_MS,
   PoliteClient,
@@ -257,7 +263,16 @@ describe('PoliteClient', () => {
     },
   );
 
-  it('retries transient 5xx and network errors with bounded attempts', async () => {
+  it('exposes hardened timeout defaults and retry limits', () => {
+    expect(DEFAULT_CONNECT_TIMEOUT_MS).toBe(30_000);
+    expect(DEFAULT_HEADERS_TIMEOUT_MS).toBe(30_000);
+    expect(DEFAULT_BODY_TIMEOUT_MS).toBe(60_000);
+    expect(DEFAULT_REQUEST_TIMEOUT_MS).toBe(60_000);
+    expect(DEFAULT_RETRY_BASE_DELAY_MS).toBe(2_000);
+    expect(DEFAULT_MAX_RETRIES).toBe(3);
+  });
+
+  it('retries transient 5xx and network errors with exponential backoff', async () => {
     const harness = createHarness((_url, attempt) => {
       if (attempt === 0) {
         return new TypeError('network down');
@@ -272,10 +287,25 @@ describe('PoliteClient', () => {
 
     expect(response.body).toBe('recovered');
     expect(harness.requests).toHaveLength(3);
-    expect(harness.sleeps).toEqual([2000, 2000]);
+    expect(harness.sleeps).toEqual([2000, 4000]);
   });
 
-  it('throws PoliteHttpError after exhausting bounded retries on 5xx', async () => {
+  it('backs off 2000, 4000, 8000 ms on repeated transient network errors with maxRetries 3', async () => {
+    const harness = createHarness(() => new TypeError('network down'), {
+      maxRetries: 3,
+    });
+
+    const error = await harness.client
+      .get('https://api.utmb.world/search/races')
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(TypeError);
+    expect((error as TypeError).message).toBe('network down');
+    expect(harness.requests).toHaveLength(4);
+    expect(harness.sleeps).toEqual([2000, 4000, 8000]);
+  });
+
+  it('throws PoliteHttpError after exhausting bounded retries on 5xx with exponential backoff', async () => {
     const harness = createHarness(() => ({ status: 500, body: 'oops' }));
 
     const error = await harness.client
@@ -284,8 +314,93 @@ describe('PoliteClient', () => {
 
     expect(error).toBeInstanceOf(PoliteHttpError);
     expect((error as PoliteHttpError).status).toBe(500);
+    expect(harness.requests).toHaveLength(4);
+    expect(harness.sleeps).toEqual([2000, 4000, 8000]);
+  });
+
+  it('honors a configured retryBaseDelayMs for exponential backoff', async () => {
+    const harness = createHarness(() => ({ status: 502, body: 'gateway' }), {
+      maxRetries: 2,
+      retryBaseDelayMs: 250,
+    });
+
+    await harness.client
+      .get('https://api.utmb.world/search/races')
+      .catch((caught: unknown) => caught);
+
     expect(harness.requests).toHaveLength(3);
-    expect(harness.sleeps).toEqual([2000, 2000]);
+    // Backoff sleeps first, then waitForHost tops up the 2s per-host floor.
+    expect(harness.sleeps).toEqual([250, 1750, 500, 1500]);
+  });
+
+  it('aborts a hanging fetch via AbortSignal when timeoutMs elapses', async () => {
+    let observedSignal: AbortSignal | undefined;
+    let attempts = 0;
+    const hangingFetch: typeof fetch = (_input, init) => {
+      attempts += 1;
+      observedSignal = init?.signal ?? undefined;
+      return new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal ?? undefined;
+        if (signal === undefined) {
+          reject(new Error('Expected PoliteClient to pass an AbortSignal'));
+          return;
+        }
+        if (signal.aborted) {
+          reject(signal.reason);
+          return;
+        }
+        signal.addEventListener('abort', () => reject(signal.reason), {
+          once: true,
+        });
+      });
+    };
+    const harness = createHarness(() => ({ body: 'never' }), {
+      fetch: hangingFetch,
+      timeoutMs: 25,
+      maxRetries: 0,
+    });
+
+    const error = await harness.client
+      .get('https://api.utmb.world/search/races')
+      .catch((caught: unknown) => caught);
+
+    expect(observedSignal).toBeInstanceOf(AbortSignal);
+    expect(observedSignal?.aborted).toBe(true);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).name).toBe('TimeoutError');
+    expect(attempts).toBe(1);
+  });
+
+  it('supports a per-request timeoutMs override that aborts a hanging fetch', async () => {
+    const hangingFetch: typeof fetch = (_input, init) => {
+      return new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal ?? undefined;
+        if (signal === undefined) {
+          reject(new Error('Expected PoliteClient to pass an AbortSignal'));
+          return;
+        }
+        if (signal.aborted) {
+          reject(signal.reason);
+          return;
+        }
+        signal.addEventListener('abort', () => reject(signal.reason), {
+          once: true,
+        });
+      });
+    };
+    const client = new PoliteClient({
+      fetch: hangingFetch,
+      timeoutMs: 60_000,
+      maxRetries: 0,
+      sleep: async () => undefined,
+    });
+
+    const error = await client
+      .get('https://api.utmb.world/search/races', { timeoutMs: 25 })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).name).toBe('TimeoutError');
   });
 
   it('caches successful responses with a TTL when caching is enabled', async () => {
