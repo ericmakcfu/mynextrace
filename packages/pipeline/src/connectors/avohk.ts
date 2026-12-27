@@ -60,6 +60,7 @@ interface DateToken {
 interface AnchorLink {
   href: string;
   label: string;
+  context: string;
 }
 
 const MONTH_LOOKUP: Readonly<Record<string, number>> = {
@@ -162,16 +163,21 @@ const STATUS_SUFFIX_PATTERNS: ReadonlyArray<RegExp> = [
 const SOLD_OUT_CUE =
   /\b(?:sold\s*out|entries\s+(?:are\s+)?(?:now\s+)?full|entry\s+(?:is\s+)?(?:now\s+)?full|quota\s+(?:is\s+)?(?:now\s+)?full|fully\s+subscribed)\b/i;
 const CLOSED_CUE =
-  /\b(?:entry\s+(?:is\s+)?(?:now\s+)?closed|entries\s+(?:are\s+)?(?:now\s+)?(?:have\s+)?closed|registration\s+(?:is\s+)?(?:now\s+)?closed)\b/i;
+  /\b(?:entry\s+(?:(?:is|has)\s+)?(?:now\s+)?closed|entries\s+(?:(?:are|have)\s+)?(?:now\s+)?closed|registration\s+(?:(?:is|has)\s+)?(?:now\s+)?closed)\b/i;
 const OPEN_CUE =
   /\b(?:online\s+entr(?:y|ies)\s+(?:is\s+|are\s+)?(?:now\s+)?(?:live|open)|online\s+registration\s+(?:is\s+)?(?:now\s+)?(?:live|open)|entry\s+(?:is\s+)?(?:now\s+)?open|entries\s+(?:are\s+)?(?:now\s+)?open|registration\s+(?:is\s+)?(?:now\s+)?open|sign\s*up\s+now|register\s+now)\b(?!\s+soon)/i;
 const UPCOMING_CUE =
   /\b(?:opening\s+soon|coming\s+soon|entries\s+open\s+soon|registration\s+opens?\s+soon|entry\s+opens?\s+soon)\b/i;
 
 const REGISTRATION_LABEL_PATTERN =
-  /\b(?:online\s+registration|registration|register|entry|entries|sign\s*up|click\s+here)\b/i;
+  /\b(?:online\s+registration|registration|register|entry|entries|sign\s*up)\b/i;
+const GENERIC_LINK_LABEL_PATTERN = /^(?:click\s+here|here)$/i;
 const EXCLUDED_LINK_LABEL_PATTERN =
   /\b(?:results?|photos?|pictures?|gallery|entry\s+list|list|map|information|details|read|more)\b/i;
+const REGISTRATION_CONTEXT_PATTERN =
+  /\b(?:online\s+registration|online\s+entry|registration|register|sign\s*up|enter\s+now|entries|entry)\b/i;
+const NON_REGISTRATION_CONTEXT_PATTERN =
+  /\b(?:map|route|course|results?|entry\s+list|information|photos?|pictures?|schedule|rules)\b/i;
 
 function shiftIsoDate(isoDate: string, days: number): string {
   const [year, month, day] = isoDate.split('-').map(Number) as [
@@ -198,7 +204,7 @@ function decodeAdditionalEntities(value: string): string {
 }
 
 function cleanText(value: string): string {
-  return decodeHtmlEntities(decodeAdditionalEntities(stripHtmlTags(value)))
+  return decodeAdditionalEntities(stripHtmlTags(value))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -223,11 +229,26 @@ function hasClass(openTag: string, className: string): boolean {
   return classes.includes(className);
 }
 
-function extractBalancedElement(
+function hasId(openTag: string, id: string): boolean {
+  const match =
+    /\bid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(openTag);
+  if (match === null) {
+    return false;
+  }
+  return (match[1] ?? match[2] ?? match[3] ?? '') === id;
+}
+
+interface BalancedElementRange {
+  start: number;
+  end: number;
+  inner: string;
+}
+
+function findBalancedElement(
   html: string,
   tagName: string,
   predicate: (openTag: string) => boolean,
-): string | undefined {
+): BalancedElementRange | undefined {
   const openPattern = new RegExp(`<${tagName}\\b[^>]*>`, 'gi');
   let opening: RegExpExecArray | null;
   while ((opening = openPattern.exec(html)) !== null) {
@@ -241,22 +262,50 @@ function extractBalancedElement(
     );
     tokenPattern.lastIndex = contentStart;
     let depth = 1;
-    let innerEnd = html.length;
     let token: RegExpExecArray | null;
     while ((token = tokenPattern.exec(html)) !== null) {
       if (token[0].startsWith('</')) {
         depth -= 1;
         if (depth === 0) {
-          innerEnd = token.index;
-          break;
+          return {
+            start: opening.index,
+            end: token.index + token[0].length,
+            inner: html.slice(contentStart, token.index),
+          };
         }
       } else {
         depth += 1;
       }
     }
-    return html.slice(contentStart, innerEnd);
+    return {
+      start: opening.index,
+      end: html.length,
+      inner: html.slice(contentStart),
+    };
   }
   return undefined;
+}
+
+function extractBalancedElement(
+  html: string,
+  tagName: string,
+  predicate: (openTag: string) => boolean,
+): string | undefined {
+  return findBalancedElement(html, tagName, predicate)?.inner;
+}
+
+function removeBalancedElements(
+  html: string,
+  tagName: string,
+  predicate: (openTag: string) => boolean,
+): string {
+  let result = html;
+  let range = findBalancedElement(result, tagName, predicate);
+  while (range !== undefined) {
+    result = `${result.slice(0, range.start)} ${result.slice(range.end)}`;
+    range = findBalancedElement(result, tagName, predicate);
+  }
+  return result;
 }
 
 /**
@@ -287,14 +336,18 @@ export function normalizeAvohkPostUrl(raw: string): string | undefined {
   if (hostname !== 'avohk.org' && hostname !== 'www.avohk.org') {
     return undefined;
   }
-  let pathname = parsed.pathname;
+  const rawPathname = parsed.pathname;
+  let decodedPathname: string;
   try {
-    pathname = decodeURIComponent(pathname);
+    decodedPathname = decodeURIComponent(rawPathname);
   } catch {
-    pathname = parsed.pathname;
+    decodedPathname = rawPathname;
   }
-  const lower = pathname.toLowerCase();
-  if (pathname.length === 0 || pathname === '/') {
+  const lower = decodedPathname.toLowerCase();
+  if (rawPathname.length === 0 || rawPathname === '/') {
+    return undefined;
+  }
+  if (/^\/index\.php\/?$/i.test(lower)) {
     return undefined;
   }
   if (
@@ -316,7 +369,7 @@ export function normalizeAvohkPostUrl(raw: string): string | undefined {
   ) {
     return undefined;
   }
-  return `https://avohk.org${pathname}`;
+  return `https://avohk.org${rawPathname}`;
 }
 
 function hasOverseasCue(text: string): boolean {
@@ -330,6 +383,18 @@ function hasOverseasCue(text: string): boolean {
     return true;
   }
   return /中國(?!海岸)/.test(stripped);
+}
+
+function hasHongKongCue(text: string): boolean {
+  if (
+    /\bhong[\s-]+kong\b/i.test(text) ||
+    /\bchina\s+coast\b/i.test(text) ||
+    /\bavohk\b/i.test(text) ||
+    /香港/.test(text)
+  ) {
+    return true;
+  }
+  return KNOWN_HK_VENUES.some((venue) => venue.pattern.test(text));
 }
 
 function isExcludedPost(
@@ -346,7 +411,10 @@ function isExcludedPost(
     return true;
   }
   if (bodyText !== undefined) {
-    if (hasOverseasCue(bodyText)) {
+    const hasHkCue =
+      hasHongKongCue(title) ||
+      extractAvohkVenue(`${title}\n${bodyText}`) !== undefined;
+    if (!hasHkCue && hasOverseasCue(bodyText)) {
       return true;
     }
     if (/\bswimming\b/i.test(bodyText) || /\b(?:triathlon|aquathlon)\b/i.test(bodyText)) {
@@ -389,9 +457,7 @@ function extractHeadingAnchors(scopeHtml: string): HeadingAnchor[] {
 }
 
 export function parseAvohkCategoryHtml(html: string): AvohkListingEntry[] {
-  const withoutNoise = html
-    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, ' ')
-    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ');
+  const withoutNoise = stripHtmlNoise(html);
 
   const articleScopes: string[] = [];
   const articlePattern = /<article\b[^>]*>[\s\S]*?<\/article\s*>/gi;
@@ -442,10 +508,7 @@ export function parseAvohkCategoryHtml(html: string): AvohkListingEntry[] {
 }
 
 function extractRawPostTitle(html: string): string | undefined {
-  const scope =
-    extractBalancedElement(html, 'article', () => true) ??
-    extractBalancedElement(html, 'main', () => true) ??
-    html;
+  const scope = extractPrimaryArticleScope(html);
   const headingPattern = /<h[1-4]\b[^>]*>[\s\S]*?<\/h[1-4]\s*>/gi;
   const headings = [...scope.matchAll(headingPattern)].map((match) => match[0]);
   const entryTitle = headings.find((heading) => {
@@ -479,10 +542,34 @@ function extractRawPostTitle(html: string): string | undefined {
   return undefined;
 }
 
-function stripScriptsAndStyles(html: string): string {
+function stripHtmlNoise(html: string): string {
   return html
     .replace(/<script\b[\s\S]*?<\/script\s*>/gi, ' ')
-    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ');
+    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+}
+
+function stripNonContentRegions(html: string): string {
+  let result = removeBalancedElements(html, 'aside', () => true);
+  result = removeBalancedElements(result, 'nav', () => true);
+  result = removeBalancedElements(result, 'footer', () => true);
+  for (const tagName of ['div', 'section', 'ol']) {
+    result = removeBalancedElements(result, tagName, (tag) =>
+      hasId(tag, 'comments'),
+    );
+  }
+  return result;
+}
+
+function extractPrimaryArticleScope(html: string): string {
+  const withoutRegions = stripNonContentRegions(html);
+  const primary =
+    extractBalancedElement(withoutRegions, 'main', () => true) ??
+    extractBalancedElement(withoutRegions, 'div', (tag) =>
+      hasId(tag, 'cm-primary'),
+    ) ??
+    withoutRegions;
+  return extractBalancedElement(primary, 'article', () => true) ?? primary;
 }
 
 function stripTimeElements(html: string): string {
@@ -490,23 +577,20 @@ function stripTimeElements(html: string): string {
 }
 
 function extractPostBodyHtml(html: string): string {
-  const entryContent = extractBalancedElement(html, 'div', (tag) =>
-    hasClass(tag, 'entry-content'),
-  );
-  if (entryContent !== undefined) {
-    return stripTimeElements(stripScriptsAndStyles(entryContent));
-  }
-  const summary = extractBalancedElement(html, 'div', (tag) =>
+  const articleScope = extractPrimaryArticleScope(html);
+  const summary = extractBalancedElement(articleScope, 'div', (tag) =>
     hasClass(tag, 'cm-entry-summary'),
   );
   if (summary !== undefined) {
-    return stripTimeElements(stripScriptsAndStyles(summary));
+    return stripTimeElements(stripHtmlNoise(summary));
   }
-  const scope =
-    extractBalancedElement(html, 'article', () => true) ??
-    extractBalancedElement(html, 'main', () => true) ??
-    html;
-  const cleanedScope = stripTimeElements(stripScriptsAndStyles(scope))
+  const entryContent = extractBalancedElement(articleScope, 'div', (tag) =>
+    hasClass(tag, 'entry-content'),
+  );
+  if (entryContent !== undefined) {
+    return stripTimeElements(stripHtmlNoise(entryContent));
+  }
+  const cleanedScope = stripTimeElements(stripHtmlNoise(articleScope))
     .replace(/<(?:header|nav|footer)\b[\s\S]*?<\/(?:header|nav|footer)\s*>/gi, ' ')
     .replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]\s*>/gi, ' ')
     .replace(
@@ -529,6 +613,17 @@ function extractPostBodyHtml(html: string): string {
   return cleanedScope;
 }
 
+function extractPrecedingContext(html: string, anchorIndex: number): string {
+  const before = html.slice(0, anchorIndex);
+  const boundaryPattern =
+    /<\/(?:p|li|div|h[1-6]|tr|td|th|section|article|blockquote)\s*>|<(?:p|li|div|h[1-6]|br|tr|td|th|section|article|blockquote)\b[^>]*>/gi;
+  let boundaryEnd = 0;
+  for (const match of before.matchAll(boundaryPattern)) {
+    boundaryEnd = (match.index ?? 0) + match[0].length;
+  }
+  return cleanText(before.slice(boundaryEnd)).slice(-80);
+}
+
 function extractAnchors(html: string): AnchorLink[] {
   const anchors: AnchorLink[] = [];
   const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi;
@@ -542,7 +637,11 @@ function extractAnchors(html: string): AnchorLink[] {
     if (href.length === 0) {
       continue;
     }
-    anchors.push({ href, label: cleanText(match[2] ?? '') });
+    anchors.push({
+      href,
+      label: cleanText(match[2] ?? ''),
+      context: extractPrecedingContext(html, match.index ?? 0),
+    });
   }
   return anchors;
 }
@@ -755,6 +854,21 @@ function findDateTokens(text: string): DateToken[] {
   return nonOverlapping;
 }
 
+function isAnnotatedNonRaceDate(text: string, token: DateToken): boolean {
+  const before = text.slice(Math.max(0, token.index - 60), token.index);
+  const clause = before.split(/[.;!?\n,]/).pop() ?? before;
+  return /\b(?:close|closes|closing|closed|deadline|updated)\b/i.test(
+    clause,
+  );
+}
+
+function hasExplicitRaceDateCue(text: string, token: DateToken): boolean {
+  const before = text.slice(Math.max(0, token.index - 60), token.index);
+  return /\b(?:held\s+on|takes?\s+place(?:\s+on)?|race\s+date(?:\s*:)?)\s*$/i.test(
+    before,
+  );
+}
+
 function parseAvohkDateRange(text: string): ParsedDateRange | undefined {
   const normalized = text
     .replace(/[\u2013\u2014]/g, '-')
@@ -763,9 +877,27 @@ function parseAvohkDateRange(text: string): ParsedDateRange | undefined {
   if (tokens.length === 0) {
     return undefined;
   }
-  const first = tokens[0]!;
+  const annotated = tokens.map((token) =>
+    isAnnotatedNonRaceDate(normalized, token),
+  );
+  const explicitCueIndex = tokens.findIndex(
+    (token, index) =>
+      !annotated[index] && hasExplicitRaceDateCue(normalized, token),
+  );
+  let selectedIndex = 0;
+  if (explicitCueIndex !== -1) {
+    selectedIndex = explicitCueIndex;
+  } else if (annotated[0]) {
+    const laterIndex = tokens.findIndex(
+      (_, index) => index > 0 && !annotated[index],
+    );
+    if (laterIndex !== -1) {
+      selectedIndex = laterIndex;
+    }
+  }
+  const first = tokens[selectedIndex]!;
   let endDate = first.endDate;
-  const second = tokens[1];
+  const second = tokens[selectedIndex + 1];
   if (endDate === undefined && second !== undefined) {
     const between = normalized.slice(first.end, second.index).trim();
     if (
@@ -864,7 +996,7 @@ function extractAvohkCategories(text: string): Category[] {
 function inferAvohkDiscipline(text: string): Discipline {
   const hasRoadMarathon = /\b(?:half[\s-]*)?marathon\b/i.test(text);
   const hasTrailCue =
-    /\breservoir\b/i.test(text) ||
+    /\breservoir\s+(?:series|trail)\b/i.test(text) ||
     /\btrail\b/i.test(text) ||
     /\bcountry\s+park\s+trail\b/i.test(text);
   if (hasTrailCue && !hasRoadMarathon) {
@@ -895,6 +1027,75 @@ function extractAvohkVenue(text: string): string | undefined {
   return best?.name;
 }
 
+function isGenericLinkLabel(label: string): boolean {
+  const normalized = label
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return GENERIC_LINK_LABEL_PATTERN.test(normalized);
+}
+
+function isNonRegistrationHost(host: string, pathLower: string): boolean {
+  if (/^results\./i.test(host)) {
+    return true;
+  }
+  if (
+    host === 'strava.com' ||
+    host.endsWith('.strava.com') ||
+    host === 'maps.app.goo.gl' ||
+    host === 'docs.google.com' ||
+    host.endsWith('.docs.google.com') ||
+    host === 'dropbox.com' ||
+    host.endsWith('.dropbox.com') ||
+    host === 'dropboxusercontent.com' ||
+    host.endsWith('.dropboxusercontent.com')
+  ) {
+    return true;
+  }
+  const isGoogleHost =
+    host === 'google.com' || host.endsWith('.google.com');
+  if (
+    isGoogleHost &&
+    (host === 'maps.google.com' || /^\/maps(?:\/|$)/.test(pathLower))
+  ) {
+    return true;
+  }
+  if (host === 'goo.gl' && /^\/maps(?:\/|$)/.test(pathLower)) {
+    return true;
+  }
+  return false;
+}
+
+function isKnownRegistrationPortal(host: string, pathLower: string): boolean {
+  if (
+    /(?:^|\.)(?:njuko\.com|active\.com|raceroster\.com|run2gather\.com|itsyourrace\.com|regonline\.com)$/i.test(
+      host,
+    )
+  ) {
+    return true;
+  }
+  if (
+    (host === 'raceresults.com.hk' ||
+      host.endsWith('.raceresults.com.hk')) &&
+    /^\/event\//.test(pathLower)
+  ) {
+    return true;
+  }
+  const hostWithoutWww = host.replace(/^www\./, '');
+  if (/^eventbrite\./i.test(hostWithoutWww)) {
+    return true;
+  }
+  if (
+    pathLower.includes('/register') ||
+    pathLower.includes('/registration') ||
+    pathLower.includes('/entry')
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function resolveRegistrationLink(
   bodyHtml: string,
   postUrl: string,
@@ -904,11 +1105,14 @@ function resolveRegistrationLink(
     if (anchor.label.length === 0) {
       continue;
     }
-    if (!REGISTRATION_LABEL_PATTERN.test(anchor.label)) {
-      continue;
-    }
-    if (EXCLUDED_LINK_LABEL_PATTERN.test(anchor.label)) {
-      continue;
+    const genericLabel = isGenericLinkLabel(anchor.label);
+    if (!genericLabel) {
+      if (!REGISTRATION_LABEL_PATTERN.test(anchor.label)) {
+        continue;
+      }
+      if (EXCLUDED_LINK_LABEL_PATTERN.test(anchor.label)) {
+        continue;
+      }
     }
     if (/^(?:#|javascript:|mailto:|tel:)/i.test(anchor.href)) {
       continue;
@@ -942,6 +1146,9 @@ function resolveRegistrationLink(
       decodedPath = parsed.pathname;
     }
     const pathLower = decodedPath.toLowerCase();
+    if (isNonRegistrationHost(host, pathLower)) {
+      continue;
+    }
     if (
       /\.(?:pdf|jpe?g|png|gif|webp|svg|zip|docx?|xlsx?|pptx?|csv|txt)$/i.test(
         pathLower,
@@ -971,6 +1178,15 @@ function resolveRegistrationLink(
     if (!isHttpsUrl(parsed.toString())) {
       continue;
     }
+    const knownPortal = isKnownRegistrationPortal(host, pathLower);
+    if (genericLabel) {
+      const contextHasRegistration =
+        REGISTRATION_CONTEXT_PATTERN.test(anchor.context) &&
+        !NON_REGISTRATION_CONTEXT_PATTERN.test(anchor.context);
+      if (!contextHasRegistration && !knownPortal) {
+        continue;
+      }
+    }
     const label = anchor.label.toLowerCase();
     let score = 0;
     if (/\b(?:online\s+registration|register|registration|sign\s*up)\b/.test(label)) {
@@ -983,6 +1199,9 @@ function resolveRegistrationLink(
       score += 4;
     }
     if (urlLooksRegistration) {
+      score += 5;
+    }
+    if (knownPortal) {
       score += 5;
     }
     if (isAvohk) {
@@ -1063,14 +1282,15 @@ export function parseAvohkPostHtml(
     );
   }
 
-  const rawTitle = extractRawPostTitle(html);
+  const sanitizedHtml = stripHtmlNoise(html);
+  const rawTitle = extractRawPostTitle(sanitizedHtml);
   if (rawTitle === undefined || rawTitle.length === 0) {
     throw new SourceParseError(
       AVOHK_SOURCE_ID,
       'Unexpected AVOHK post markup: missing post title',
     );
   }
-  const bodyHtml = extractPostBodyHtml(html);
+  const bodyHtml = extractPostBodyHtml(sanitizedHtml);
   const bodyText = cleanText(bodyHtml);
   if (isExcludedPost(rawTitle, normalizedPostUrl, bodyText)) {
     return null;

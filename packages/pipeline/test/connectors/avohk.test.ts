@@ -37,6 +37,7 @@ const CLOSED_FIXTURE = fixture('avohk-post-status-closed.html');
 const SOLD_OUT_FIXTURE = fixture('avohk-post-status-sold-out.html');
 const UPCOMING_FIXTURE = fixture('avohk-post-status-upcoming.html');
 const UNDATED_FIXTURE = fixture('avohk-post-undated.html');
+const CHROME_FIXTURE = fixture('avohk-post-colormag-chrome.html');
 
 const CHINA_COAST_URL =
   'https://avohk.org/index.php/2026/11/15/china-coast-marathon-2027-and-half-marathon-online-entry-live/';
@@ -205,6 +206,28 @@ describe('normalizeAvohkPostUrl', () => {
       expect(normalizeAvohkPostUrl(raw), raw).toBeUndefined();
     }
   });
+
+  it('preserves percent-encoding in returned paths while decoding only for denylist checks', () => {
+    expect(
+      normalizeAvohkPostUrl(
+        'https://avohk.org/index.php/2026/11/15/race%20day/',
+      ),
+    ).toBe('https://avohk.org/index.php/2026/11/15/race%20day/');
+    expect(
+      normalizeAvohkPostUrl(
+        'https://avohk.org/index.php/2026/11/15/%77p-content/uploads/photo%2Ejpg',
+      ),
+    ).toBeUndefined();
+  });
+
+  it('rejects bare index.php URLs with no post slug', () => {
+    for (const raw of [
+      'https://avohk.org/index.php',
+      'https://avohk.org/index.php/',
+    ]) {
+      expect(normalizeAvohkPostUrl(raw), raw).toBeUndefined();
+    }
+  });
 });
 
 describe('parseAvohkCategoryHtml', () => {
@@ -239,6 +262,22 @@ describe('parseAvohkCategoryHtml', () => {
       {
         url: 'https://avohk.org/index.php/2027/02/01/autumn-half-marathon-2027-sign-up-now/',
         title: 'Autumn Half Marathon 2027 – Sign Up Now',
+      },
+    ]);
+  });
+
+  it('ignores commented-out and inline script/style markup when parsing category listings', () => {
+    const html = `<!DOCTYPE html><html><body><main>
+<!-- <article><h2 class="cm-entry-title"><a href="https://avohk.org/index.php/2026/11/15/commented-post/">Commented Post 2027</a></h2></article> -->
+<script>var template = '<article><h2><a href="https://avohk.org/index.php/2026/11/16/script-post/">Script Post 2027</a></h2></article>';</script>
+<style>.entry::after { content: "<article><h2><a href='https://avohk.org/index.php/2026/11/16/style-post/'>Style Post 2027</a></h2></article>"; }</style>
+<article><h2 class="cm-entry-title"><a href="https://avohk.org/index.php/2026/11/17/real-post-2027/">Real Post 2027</a></h2></article>
+</main></body></html>`;
+
+    expect(parseAvohkCategoryHtml(html)).toEqual([
+      {
+        url: 'https://avohk.org/index.php/2026/11/17/real-post-2027/',
+        title: 'Real Post 2027',
       },
     ]);
   });
@@ -588,6 +627,231 @@ describe('parseAvohkPostHtml', () => {
       registration: { status: 'unknown' },
     });
     expect(unknownRecord?.registration.url).toBeUndefined();
+  });
+
+  it('extracts the real post body and status from full ColorMag chrome with sidebar widgets, inline scripts, and commented markup', () => {
+    const record = parseAvohkPostHtml(
+      CHROME_FIXTURE,
+      'https://avohk.org/index.php/2026/12/01/spring-10k-2027/',
+      '2026-12-27',
+    );
+
+    expect(record).not.toBeNull();
+    expect(sourceRaceRecordSchema.parse(record)).toEqual(record);
+    expect(record).toMatchObject({
+      name: { en: 'Spring 10K 2027' },
+      discipline: 'road',
+      venue: { en: 'Bowen Road' },
+      startDate: '2027-02-21',
+      categories: [{ name: { en: '10K' }, distanceKm: 10 }],
+      registration: {
+        status: 'open',
+        url: 'https://in.njuko.com/spring-10k-2027-123456',
+      },
+    });
+  });
+
+  it('does not treat generic CLICK HERE links to non-registration external hosts as registration', () => {
+    const cases: ReadonlyArray<{
+      label: string;
+      title: string;
+      bodyHtml: string;
+      expectedStatus: 'upcoming' | 'unknown';
+    }> = [
+      {
+        label: 'Strava route on an upcoming post',
+        title: 'Spring 10K 2027 – Opening Soon',
+        bodyHtml:
+          '<p>Join us on Sunday 21st Feb 2027 at Bowen Road.</p><p>Course map: <a href="https://www.strava.com/routes/12345">CLICK HERE</a></p>',
+        expectedStatus: 'upcoming',
+      },
+      {
+        label: 'results host on an unknown post',
+        title: 'Spring 10K 2027',
+        bodyHtml:
+          '<p>Join us on Sunday 21st Feb 2027 at Bowen Road.</p><p>Results: <a href="https://results.racetimingsolutions.com/race123">CLICK HERE</a></p>',
+        expectedStatus: 'unknown',
+      },
+      {
+        label: 'Google Maps course link on an unknown post',
+        title: 'Spring 10K 2027',
+        bodyHtml:
+          '<p>Join us on Sunday 21st Feb 2027 at Bowen Road.</p><p>Course map: <a href="https://www.google.com/maps/place/Bowen+Road">CLICK HERE</a></p>',
+        expectedStatus: 'unknown',
+      },
+      {
+        label: 'generic course link with no registration context',
+        title: 'Spring 10K 2027',
+        bodyHtml:
+          '<p>Join us on Sunday 21st Feb 2027 at Bowen Road.</p><p>Course map: <a href="https://example.com/spring-10k-course">CLICK HERE</a></p>',
+        expectedStatus: 'unknown',
+      },
+    ];
+
+    cases.forEach((testCase, index) => {
+      const postUrl = `https://avohk.org/index.php/2026/12/01/click-here-case-${index}/`;
+      const html = postPage(testCase.title, testCase.bodyHtml);
+      const record = parseAvohkPostHtml(html, postUrl, '2026-12-27');
+      expect(record, testCase.label).not.toBeNull();
+      expect(record?.registration.status, testCase.label).toBe(
+        testCase.expectedStatus,
+      );
+      expect(record?.registration.url, testCase.label).toBeUndefined();
+    });
+  });
+
+  it('keeps generic CLICK HERE links when registration text or a known registration portal qualifies', () => {
+    const njukoUrl = 'https://in.njuko.com/spring-10k-2027-123456';
+    const html = postPage(
+      'Spring 10K 2027',
+      `<p>Join us on Sunday 21st Feb 2027 at Bowen Road. <strong>ONLINE REGISTRATION</strong> <a href="${njukoUrl}">CLICK HERE</a></p>`,
+    );
+    const record = parseAvohkPostHtml(
+      html,
+      'https://avohk.org/index.php/2026/12/01/spring-10k-2027/',
+      '2026-12-27',
+    );
+    expect(record).toMatchObject({
+      registration: { status: 'open', url: njukoUrl },
+    });
+
+    const portalOnlyUrl =
+      'https://www.raceroster.com/events/2027/12345/spring-10k';
+    const portalHtml = postPage(
+      'Spring 10K 2027',
+      `<p>Join us on Sunday 21st Feb 2027 at Bowen Road.</p><p><a href="${portalOnlyUrl}">CLICK HERE</a></p>`,
+    );
+    const portalRecord = parseAvohkPostHtml(
+      portalHtml,
+      'https://avohk.org/index.php/2026/12/01/spring-10k-portal/',
+      '2026-12-27',
+    );
+    expect(portalRecord).toMatchObject({
+      registration: { status: 'open', url: portalOnlyUrl },
+    });
+  });
+
+  it('treats AVOHK 5K Series races at Tai Tam Reservoir Road as road races', () => {
+    const html = postPage(
+      'AVOHK 5K Series 2027',
+      '<p>The race will be held on Saturday 15th May 2027 at Tai Tam Reservoir Road. 5K.</p>',
+    );
+    const record = parseAvohkPostHtml(
+      html,
+      'https://avohk.org/index.php/2026/12/01/avohk-5k-series-2027/',
+      '2026-12-27',
+    );
+    expect(record).toMatchObject({
+      name: { en: 'AVOHK 5K Series 2027' },
+      discipline: 'road',
+      venue: { en: 'Tai Tam Reservoir' },
+      startDate: '2027-05-15',
+      categories: [{ name: { en: '5K' }, distanceKm: 5 }],
+    });
+  });
+
+  it('keeps clearly Hong Kong races when the body mentions China/Japan sponsors or overseas runners', () => {
+    const html = postPage(
+      'China Coast Marathon 2027',
+      '<p>The race will be held on Sunday 21st Feb 2027 at Sai Kung Country Park. Sponsored by Bank of China and covered by South China Morning Post. Overseas runners from Japan are welcome.</p>',
+    );
+    const record = parseAvohkPostHtml(
+      html,
+      'https://avohk.org/index.php/2026/12/01/china-coast-marathon-2027/',
+      '2026-12-27',
+    );
+    expect(record).not.toBeNull();
+    expect(record).toMatchObject({
+      name: { en: 'China Coast Marathon 2027' },
+      venue: { en: 'Sai Kung Country Park' },
+      startDate: '2027-02-21',
+    });
+
+    const overseasHtml = postPage(
+      'Spring Marathon 2027',
+      '<p>The race will be held in Tokyo on Sunday 21st Feb 2027.</p>',
+    );
+    expect(
+      parseAvohkPostHtml(
+        overseasHtml,
+        'https://avohk.org/index.php/2026/12/01/spring-marathon-2027/',
+        '2026-12-27',
+      ),
+    ).toBeNull();
+  });
+
+  it('decodes HTML entities only once when extracting text', () => {
+    const html = postPage(
+      'Spring 10K &amp;amp; Fun Run 2027',
+      '<p>The race will be held on Sunday 21st Feb 2027 at Bowen Road.</p>',
+    );
+    const record = parseAvohkPostHtml(
+      html,
+      'https://avohk.org/index.php/2026/12/01/spring-10k-fun-run-2027/',
+      '2026-12-27',
+    );
+    expect(record?.name.en).toBe('Spring 10K &amp; Fun Run 2027');
+  });
+
+  it('skips registration closing/deadline/updated dates when selecting the race date', () => {
+    const cases: ReadonlyArray<{ bodyText: string; startDate: string }> = [
+      {
+        bodyText:
+          'Registration closes on 15th October 2026. The race will be held on Sunday 21st February 2027.',
+        startDate: '2027-02-21',
+      },
+      {
+        bodyText: 'Deadline: 15 October 2026. Race date: 2027-02-21.',
+        startDate: '2027-02-21',
+      },
+      {
+        bodyText:
+          'Updated 15 October 2026. The event takes place on 21 February 2027.',
+        startDate: '2027-02-21',
+      },
+      {
+        bodyText:
+          'Closing date 15 October 2026. Join us on 21 February 2027 at Bowen Road.',
+        startDate: '2027-02-21',
+      },
+      {
+        bodyText:
+          'Race date: 21 February 2027. Registration closes on 15 January 2027.',
+        startDate: '2027-02-21',
+      },
+    ];
+
+    cases.forEach((testCase, index) => {
+      const postUrl = `https://avohk.org/index.php/2026/12/01/closing-date-case-${index}/`;
+      const html = postPage(
+        `Closing Date Case ${index} 2027`,
+        `<p>${testCase.bodyText}</p>`,
+      );
+      const record = parseAvohkPostHtml(html, postUrl, '2026-12-27');
+      expect(record, testCase.bodyText).not.toBeNull();
+      expect(record?.startDate, testCase.bodyText).toBe(testCase.startDate);
+    });
+  });
+
+  it('maps "registration has closed" and "entries have now closed" body cues to closed', () => {
+    for (const [index, cue] of [
+      'Registration has closed.',
+      'Entries have now closed.',
+    ].entries()) {
+      const html = postPage(
+        `Closed Cue Case ${index} 2027`,
+        `<p>The race will be held on Sunday 21st Feb 2027 at Bowen Road. ${cue}</p>`,
+      );
+      const record = parseAvohkPostHtml(
+        html,
+        `https://avohk.org/index.php/2026/12/01/closed-cue-case-${index}/`,
+        '2026-12-27',
+      );
+      expect(record, cue).toMatchObject({
+        registration: { status: 'closed' },
+      });
+      expect(record?.registration.url, cue).toBeUndefined();
+    }
   });
 });
 
