@@ -6,11 +6,13 @@ export const DEFAULT_USER_AGENT =
   'mynextrace-bot/0.1 (+https://github.com/ericmakcfu/mynextrace)';
 export const DEFAULT_MIN_DELAY_MS = 2000;
 export const HYROX_MIN_DELAY_MS = 3000;
+export const DUV_MIN_DELAY_MS = 20_000;
 export const DEFAULT_MAX_RETRIES = 2;
 export const DEFAULT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export const DEFAULT_HOST_DELAYS_MS: Readonly<Record<string, number>> = {
   'hyrox.com': HYROX_MIN_DELAY_MS,
+  'statistik.d-u-v.org': DUV_MIN_DELAY_MS,
 };
 
 export type ComplianceBlockedReason = 'http_403' | 'http_429' | 'waf_challenge';
@@ -201,7 +203,8 @@ function normalizeCacheOptions(
  * Compliance-first HTTP client shared by all automated connectors.
  *
  * - Sends an identifiable User-Agent on every request.
- * - Enforces per-host minimum delays (>= 2s globally, >= 3s for hyrox.com).
+ * - Enforces per-host minimum delays (>= 2s globally, >= 3s for hyrox.com,
+ *   >= 20s for statistik.d-u-v.org).
  * - Retries bounded transient 5xx / network failures.
  * - Fails closed with ComplianceBlockedError on 403/429/WAF challenges.
  * - Optionally caches successful raw responses on disk with a TTL.
@@ -322,14 +325,28 @@ export class PoliteClient {
 
   private getHostDelay(hostname: string): number {
     let delay = this.minDelayMs;
-    for (const [host, hostDelay] of Object.entries(this.hostDelaysMs)) {
+    const matchesHost = (host: string): boolean => {
       const normalizedHost = host.toLowerCase();
-      if (hostname === normalizedHost || hostname.endsWith(`.${normalizedHost}`)) {
+      return hostname === normalizedHost || hostname.endsWith(`.${normalizedHost}`);
+    };
+    for (const [host, hostDelay] of Object.entries(this.hostDelaysMs)) {
+      if (
+        matchesHost(host) &&
+        Number.isFinite(hostDelay) &&
+        hostDelay >= 0
+      ) {
         delay = Math.max(delay, hostDelay);
       }
     }
-    if (hostname === 'hyrox.com' || hostname.endsWith('.hyrox.com')) {
-      delay = Math.max(delay, HYROX_MIN_DELAY_MS);
+    // Compliance floors in DEFAULT_HOST_DELAYS_MS can never be lowered by options.
+    for (const [host, floorDelay] of Object.entries(DEFAULT_HOST_DELAYS_MS)) {
+      if (
+        matchesHost(host) &&
+        Number.isFinite(floorDelay) &&
+        floorDelay >= 0
+      ) {
+        delay = Math.max(delay, floorDelay);
+      }
     }
     return delay;
   }

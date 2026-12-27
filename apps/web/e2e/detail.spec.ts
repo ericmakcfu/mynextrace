@@ -283,29 +283,40 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
 
   const table = page.getByTestId('sources-table');
   await expect(table).toBeVisible();
-  await expect(table.locator('tbody tr')).toHaveCount(12);
+  await expect(table.locator('tbody tr')).toHaveCount(16);
   await expect(table.locator('thead th[scope="col"]')).toHaveCount(5);
   for (const tier of ['automated', 'manual-curated', 'link-only', 'excluded']) {
     await expect(
       table.locator(`[data-tier="${tier}"]`).first(),
     ).toBeVisible();
   }
+  expect(await table.locator('[data-tier="automated"]').count()).toBe(8);
+  expect(await table.locator('[data-tier="manual-curated"]').count()).toBe(1);
+  expect(await table.locator('[data-tier="link-only"]').count()).toBe(4);
+  expect(await table.locator('[data-tier="excluded"]').count()).toBe(3);
   for (const sourceName of [
     'UTMB World Series',
     'DATA.GOV.HK "M" Mark Events',
     'HYROX Official',
     'HKAAA',
+    'Bibly (Hong Kong)',
+    'DUV (Hong Kong Calendar)',
+    'HK Marathon Promotion Society (HKMP)',
+    'Action Asia Events',
     'World Marathon Majors',
-    'DUV',
     'World Athletics Label Road Races',
     'Fitz',
     'Sportsoho',
+    'Startline.hk',
     'RaceTimingSolutions (RTS)',
     'ITRA',
     'EventHK',
   ]) {
     await expect(table).toContainText(sourceName);
   }
+  await expect(
+    page.getByText(/Audit ledger last verified 27 Dec 2026/),
+  ).toBeVisible();
 
   const submitLink = page.getByTestId('submit-race-link');
   await expect(submitLink).toHaveAttribute(
@@ -344,7 +355,7 @@ test('/sources/ and /zh-hk/sources/ render compliance policy, architecture, and 
     '只收錄客觀事實',
   );
   await expect(page.getByTestId('sources-table').locator('tbody tr')).toHaveCount(
-    12,
+    16,
   );
 
   await page.locator('[data-lang-switch="en"]').click();

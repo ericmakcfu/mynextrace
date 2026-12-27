@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { runCli } from '../src/cli';
-import type { Connector } from '../src/connectors/types';
+import type { Connector, SourceId } from '../src/connectors/types';
 import { ComplianceBlockedError, PoliteClient } from '../src/http/polite-client';
 import {
   sourceRaceRecordSchema,
@@ -57,6 +57,17 @@ function fakeConnector(
 ): Connector {
   return { id, displayName: `Fake ${id}`, fetchRaces };
 }
+
+const ALL_SOURCE_IDS: readonly SourceId[] = [
+  'utmb',
+  'hk-m-mark',
+  'hyrox',
+  'hkaaa',
+  'duv-hk',
+  'bibly-hk',
+  'hkmarathonpro',
+  'action-asia',
+];
 
 function offlineClientFactory(): () => PoliteClient {
   return () =>
@@ -116,48 +127,31 @@ describe('fetch CLI', () => {
     }
   });
 
-  it('supports --source all and writes one validated snapshot per connector', async () => {
+  it('supports --source all and writes one validated snapshot per registered connector', async () => {
     const root = mkdtempSync(join(tmpdir(), 'mynextrace-fetch-all-'));
     try {
       const outDir = join(root, 'sources');
+      const connectors = Object.fromEntries(
+        ALL_SOURCE_IDS.map((sourceId) => [
+          sourceId,
+          fakeConnector(sourceId, async () => [
+            sourceRace({
+              id: `${sourceId}-race-2027`,
+              name: { en: `${sourceId} Race 2027` },
+              startDate: '2027-06-01',
+              provenance: {
+                sources: [sourceId],
+                lastVerifiedAt: '2026-12-25',
+                hasManualOverride: false,
+              },
+            }),
+          ]),
+        ]),
+      ) as Partial<Record<SourceId, Connector>>;
       const code = await runCli(
         ['fetch', '--source', 'all', '--out-dir', outDir],
         {
-          connectors: {
-            utmb: fakeConnector('utmb', async () => [sourceRace()]),
-            'hk-m-mark': fakeConnector('hk-m-mark', async () => [
-              sourceRace({
-                id: 'hk-road-2027',
-                name: { en: 'HK Road 2027', 'zh-HK': '香港路跑 2027' },
-                discipline: 'road',
-                region: 'hk',
-                countryCode: 'HK',
-                city: { en: 'Hong Kong', 'zh-HK': '香港' },
-                series: ['hk-m-mark'],
-                provenance: {
-                  sources: ['hk-m-mark'],
-                  lastVerifiedAt: '2026-12-25',
-                  hasManualOverride: false,
-                },
-              }),
-            ]),
-            hyrox: fakeConnector('hyrox', async () => [
-              sourceRace({
-                id: 'hyrox-hk-2027',
-                name: { en: 'HYROX Hong Kong 2027' },
-                discipline: 'hyrox',
-                region: 'hk',
-                countryCode: 'HK',
-                city: { en: 'Hong Kong' },
-                series: ['hyrox'],
-                provenance: {
-                  sources: ['hyrox'],
-                  lastVerifiedAt: '2026-12-25',
-                  hasManualOverride: false,
-                },
-              }),
-            ]),
-          },
+          connectors,
           createClient: offlineClientFactory(),
           log: () => undefined,
           warn: () => undefined,
@@ -165,12 +159,80 @@ describe('fetch CLI', () => {
       );
 
       expect(code).toBe(0);
-      for (const sourceId of ['utmb', 'hk-m-mark', 'hyrox']) {
+      for (const sourceId of ALL_SOURCE_IDS) {
         const path = join(outDir, `${sourceId}.json`);
         expect(existsSync(path)).toBe(true);
         const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
         expect(() => sourceRaceRecordSchema.array().parse(parsed)).not.toThrow();
       }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('derives valid --source values, usage, and errors dynamically from SOURCE_IDS', async () => {
+    const logs: string[] = [];
+    const helpCode = await runCli(['--help'], {
+      log: (message) => logs.push(message),
+      warn: () => undefined,
+    });
+    expect(helpCode).toBe(0);
+    const usage = logs.join('\n');
+    expect(usage).toContain(ALL_SOURCE_IDS.join('|'));
+    expect(usage).toContain('|all>');
+
+    const missingValue = await runCli(['fetch', '--source'], {
+      createClient: offlineClientFactory(),
+      log: () => undefined,
+      warn: () => undefined,
+    }).catch((caught: unknown) => caught);
+    expect(String(missingValue)).toMatch(/--source requires/);
+    for (const sourceId of ALL_SOURCE_IDS) {
+      expect(String(missingValue)).toContain(sourceId);
+    }
+
+    const unsupported = await runCli(
+      ['fetch', '--source', 'not-a-source'],
+      {
+        createClient: offlineClientFactory(),
+        log: () => undefined,
+        warn: () => undefined,
+      },
+    ).catch((caught: unknown) => caught);
+    expect(String(unsupported)).toMatch(/Unsupported source "not-a-source"/);
+    for (const sourceId of ALL_SOURCE_IDS) {
+      expect(String(unsupported)).toContain(sourceId);
+    }
+  });
+
+  it.each(ALL_SOURCE_IDS)('accepts --source %s', async (sourceId) => {
+    const root = mkdtempSync(join(tmpdir(), `mynextrace-fetch-${sourceId}-`));
+    try {
+      const outDir = join(root, 'sources');
+      const code = await runCli(
+        ['fetch', '--source', sourceId, '--out-dir', outDir],
+        {
+          connectors: {
+            [sourceId]: fakeConnector(sourceId, async () => [
+              sourceRace({
+                id: `${sourceId}-race-2027`,
+                name: { en: `${sourceId} Race 2027` },
+                provenance: {
+                  sources: [sourceId],
+                  lastVerifiedAt: '2026-12-25',
+                  hasManualOverride: false,
+                },
+              }),
+            ]),
+          } as Partial<Record<SourceId, Connector>>,
+          createClient: offlineClientFactory(),
+          log: () => undefined,
+          warn: () => undefined,
+        },
+      );
+
+      expect(code).toBe(0);
+      expect(existsSync(join(outDir, `${sourceId}.json`))).toBe(true);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

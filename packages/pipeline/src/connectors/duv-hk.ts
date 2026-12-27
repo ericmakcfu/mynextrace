@@ -1,3 +1,4 @@
+import { DUV_MIN_DELAY_MS } from '../http/polite-client';
 import {
   sourceRaceRecordSchema,
   type Category,
@@ -19,8 +20,8 @@ export const DUV_HK_CALENDAR_URL = 'https://statistik.d-u-v.org/calendar.php';
 export const DUV_HK_EVENT_DETAIL_BASE_URL =
   'https://statistik.d-u-v.org/eventdetail.php';
 export const DUV_HK_SERIES = 'duv';
-/** DUV robots.txt declares Crawl-delay: 20; wired into PoliteClient host delays in Batch 2. */
-export const DUV_HK_MIN_DELAY_MS = 20000;
+/** DUV robots.txt declares Crawl-delay: 20; enforced by PoliteClient host floor. */
+export const DUV_HK_MIN_DELAY_MS = DUV_MIN_DELAY_MS;
 
 const MILES_TO_KM = 1.609344;
 const DATE_CELL_HINT = /^\d{1,2}\.\s*(?:\d{1,2}\.|-)/;

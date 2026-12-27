@@ -274,6 +274,626 @@ describe('mergeRaces', () => {
     expect(races[0]!.provenance.sources).toEqual(['utmb']);
   });
 
+  it('fuzzy-merges UTMB and DUV Hong Kong trail records with a ±1 day date offset', () => {
+    const utmb = sourceRace({
+      id: 'translantau-100-by-utmb-2027',
+      name: { en: 'TransLantau 100 by UTMB' },
+      discipline: 'trail',
+      region: 'hk',
+      countryCode: 'HK',
+      city: { en: 'Hong Kong', 'zh-HK': '香港' },
+      venue: { en: 'Mui Wo, Lantau Island' },
+      startDate: '2027-11-12',
+      series: ['utmb-world-series'],
+      categories: [
+        {
+          name: { en: 'TransLantau100' },
+          distanceKm: 104,
+          elevationGainM: 4500,
+        },
+      ],
+      registration: { status: 'open' },
+      officialUrl: 'https://translantau.utmb.world/',
+      provenance: {
+        sources: ['utmb'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const duv = sourceRace({
+      id: '14th-translantau-100-by-utmb-2027',
+      name: { en: '14th TransLantau 100 by UTMB' },
+      discipline: 'trail',
+      region: 'hk',
+      countryCode: 'HK',
+      city: { en: 'Hong Kong', 'zh-HK': '香港' },
+      venue: { en: 'Mui Wo, Lantau' },
+      startDate: '2027-11-13',
+      series: ['duv'],
+      categories: [],
+      registration: { status: 'unknown' },
+      officialUrl: 'https://statistik.d-u-v.org/eventdetail.php?event=134315',
+      provenance: {
+        sources: ['duv-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([utmb, duv], []);
+
+    expect(races).toHaveLength(1);
+    const race = races[0]!;
+    expect(race.id).toBe('translantau-100-by-utmb-2027');
+    expect(race.provenance).toEqual({
+      sources: ['duv-hk', 'utmb'],
+      lastVerifiedAt: '2026-12-25',
+      hasManualOverride: false,
+    });
+    expect(race.series).toEqual(['duv', 'utmb-world-series']);
+    expect(race.categories).toEqual([
+      {
+        name: { en: 'TransLantau100' },
+        distanceKm: 104,
+        elevationGainM: 4500,
+      },
+    ]);
+    expect(race.registration.status).toBe('open');
+  });
+
+  it('fuzzy-merges hk-m-mark and hkaaa records while preserving the bilingual zh-HK name and both series', () => {
+    const mMark = sourceRace({
+      id: 'standard-chartered-hong-kong-marathon-2027',
+      name: {
+        en: 'Standard Chartered Hong Kong Marathon 2027',
+        'zh-HK': '渣打香港馬拉松 2027',
+      },
+      discipline: 'road',
+      startDate: '2027-01-17',
+      series: ['hk-m-mark'],
+      categories: [],
+      registration: { status: 'unknown' },
+      provenance: {
+        sources: ['hk-m-mark'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const hkaaa = sourceRace({
+      id: 'hkaaa-standard-chartered-hong-kong-marathon-2027',
+      name: { en: 'Standard Chartered Hong Kong Marathon 2027' },
+      discipline: 'road',
+      startDate: '2027-01-17',
+      series: ['hkaaa'],
+      categories: [{ name: { en: 'Marathon' }, distanceKm: 42.195 }],
+      registration: { status: 'unknown' },
+      officialUrl: 'https://hkaaa.com/',
+      provenance: {
+        sources: ['hkaaa'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([mMark, hkaaa], []);
+
+    expect(races).toHaveLength(1);
+    const race = races[0]!;
+    expect(race.name).toEqual({
+      en: 'Standard Chartered Hong Kong Marathon 2027',
+      'zh-HK': '渣打香港馬拉松 2027',
+    });
+    expect(race.series).toEqual(['hk-m-mark', 'hkaaa']);
+    expect(race.provenance.sources).toEqual(['hk-m-mark', 'hkaaa']);
+    expect(race.categories).toEqual([
+      { name: { en: 'Marathon' }, distanceKm: 42.195 },
+    ]);
+  });
+
+  it('fuzzy-matches shortened English titles via token containment', () => {
+    const fullName = sourceRace({
+      id: 'standard-chartered-hong-kong-marathon-2027',
+      name: { en: 'Standard Chartered Hong Kong Marathon 2027' },
+      discipline: 'road',
+      startDate: '2027-01-17',
+      series: ['hk-m-mark'],
+      provenance: {
+        sources: ['hk-m-mark'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const shortName = sourceRace({
+      id: 'hong-kong-marathon-2027',
+      name: { en: 'Hong Kong Marathon 2027' },
+      discipline: 'road',
+      startDate: '2027-01-17',
+      series: ['hkaaa'],
+      provenance: {
+        sources: ['hkaaa'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([fullName, shortName], []);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.series).toEqual(['hk-m-mark', 'hkaaa']);
+    expect(races[0]!.provenance.sources).toEqual(['hk-m-mark', 'hkaaa']);
+  });
+
+  it('fuzzy-matches automated bibly-hk with a manual curated race and keeps manual id and precedence', () => {
+    const automated = sourceRace({
+      id: 'hong-kong-100-hk100-2027',
+      name: { en: 'Hong Kong 100 (HK100)' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      series: [],
+      categories: [{ name: { en: '100K' }, distanceKm: 100 }],
+      registration: { status: 'open' },
+      officialUrl: 'https://bibly.run/events/hong-kong-100-hk100-2027',
+      provenance: {
+        sources: ['bibly-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const manual = sourceRace({
+      id: 'hk100-2027',
+      name: {
+        en: 'Hong Kong 100 Ultra Marathon 2027',
+        'zh-HK': '香港100越野賽 2027',
+      },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      endDate: '2027-01-24',
+      series: [],
+      categories: [
+        {
+          name: { en: 'Hong Kong 100', 'zh-HK': '香港100' },
+          distanceKm: 100,
+          elevationGainM: 5142,
+        },
+      ],
+      registration: {
+        status: 'closed',
+        ballotOpensAt: '2026-07-30',
+        ballotClosesAt: '2026-08-04',
+      },
+      officialUrl: 'https://hk100ultra.com/',
+      provenance: {
+        sources: ['manual:hk-local'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([automated], [manual]);
+
+    expect(races).toHaveLength(1);
+    const race = races[0]!;
+    expect(race.id).toBe('hk100-2027');
+    expect(race.provenance).toEqual({
+      sources: ['bibly-hk', 'manual:hk-local'],
+      lastVerifiedAt: '2026-12-25',
+      hasManualOverride: true,
+    });
+    expect(race.name).toEqual({
+      en: 'Hong Kong 100 Ultra Marathon 2027',
+      'zh-HK': '香港100越野賽 2027',
+    });
+    expect(race.startDate).toBe('2027-01-21');
+    expect(race.endDate).toBe('2027-01-24');
+    expect(race.registration.status).toBe('closed');
+    expect(race.officialUrl).toBe('https://hk100ultra.com/');
+  });
+
+  it('does not fuzzy-merge distinct Hong Kong races on the same day in different districts', () => {
+    const tsuenWan = sourceRace({
+      id: 'tsuen-wan-10k-2027',
+      name: { en: 'Tsuen Wan 10K 2027' },
+      startDate: '2027-05-16',
+      provenance: {
+        sources: ['action-asia'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const shaTin = sourceRace({
+      id: 'sha-tin-10k-2027',
+      name: { en: 'Sha Tin 10K 2027' },
+      startDate: '2027-05-16',
+      provenance: {
+        sources: ['hkmarathonpro'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const lantau = sourceRace({
+      id: 'lantau-50-2027',
+      name: { en: 'Lantau 50 2027' },
+      discipline: 'trail',
+      startDate: '2027-03-21',
+      provenance: {
+        sources: ['bibly-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const saiKung = sourceRace({
+      id: 'sai-kung-50-2027',
+      name: { en: 'Sai Kung 50 2027' },
+      discipline: 'trail',
+      startDate: '2027-03-21',
+      provenance: {
+        sources: ['duv-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    expect(
+      mergeRaces([tsuenWan, shaTin], []).map((race) => race.id),
+    ).toEqual(['sha-tin-10k-2027', 'tsuen-wan-10k-2027']);
+    expect(
+      mergeRaces([lantau, saiKung], []).map((race) => race.id),
+    ).toEqual(['lantau-50-2027', 'sai-kung-50-2027']);
+  });
+
+  it('does not fuzzy-merge same race names across different years', () => {
+    const firstEdition = sourceRace({
+      id: 'hong-kong-100-2026',
+      name: { en: 'Hong Kong 100 2026' },
+      discipline: 'trail',
+      startDate: '2026-03-21',
+      provenance: {
+        sources: ['duv-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const secondEdition = sourceRace({
+      id: 'hong-kong-100-2027',
+      name: { en: 'Hong Kong 100 2027' },
+      discipline: 'trail',
+      startDate: '2027-03-21',
+      provenance: {
+        sources: ['utmb'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    expect(
+      mergeRaces([firstEdition, secondEdition], []).map((race) => race.id),
+    ).toEqual(['hong-kong-100-2026', 'hong-kong-100-2027']);
+  });
+
+  it('does not fuzzy-merge recent same-name editions even when dates are one day apart across a year boundary', () => {
+    const firstEdition = sourceRace({
+      id: 'hong-kong-100-2026',
+      name: { en: 'Hong Kong 100 2026' },
+      discipline: 'trail',
+      startDate: '2026-12-31',
+      provenance: {
+        sources: ['duv-hk'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const secondEdition = sourceRace({
+      id: 'hong-kong-100-2027',
+      name: { en: 'Hong Kong 100 2027' },
+      discipline: 'trail',
+      startDate: '2027-01-01',
+      provenance: {
+        sources: ['utmb'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    expect(
+      mergeRaces([firstEdition, secondEdition], []).map((race) => race.id),
+    ).toEqual(['hong-kong-100-2026', 'hong-kong-100-2027']);
+  });
+
+  it('clears a stale endDate when a later ±1-day fuzzy source moves startDate past it', () => {
+    const earlier = sourceRace({
+      id: 'translantau-100-2027',
+      name: { en: 'TransLantau 100 by UTMB 2027' },
+      discipline: 'trail',
+      startDate: '2027-11-12',
+      endDate: '2027-11-12',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-20',
+        hasManualOverride: false,
+      },
+    });
+    const later = sourceRace({
+      id: 'duv-translantau-100-2027',
+      name: { en: 'TransLantau 100 by UTMB 2027' },
+      discipline: 'trail',
+      startDate: '2027-11-13',
+      provenance: {
+        sources: ['source-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([earlier, later], []);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.startDate).toBe('2027-11-13');
+    expect(races[0]!.endDate).toBeUndefined();
+  });
+
+  it('clears a stale endDate when a later ±1-day fuzzy manual entry moves startDate past it', () => {
+    const source = sourceRace({
+      id: 'translantau-100-2027',
+      name: { en: 'TransLantau 100 by UTMB 2027' },
+      discipline: 'trail',
+      startDate: '2027-11-12',
+      endDate: '2027-11-12',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-20',
+        hasManualOverride: false,
+      },
+    });
+    const manual = sourceRace({
+      id: 'manual-translantau-100-2027',
+      name: { en: 'TransLantau 100 by UTMB 2027' },
+      discipline: 'trail',
+      startDate: '2027-11-13',
+      provenance: {
+        sources: ['manual:test'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([source], [manual]);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.id).toBe('manual-translantau-100-2027');
+    expect(races[0]!.startDate).toBe('2027-11-13');
+    expect(races[0]!.endDate).toBeUndefined();
+  });
+
+  it.each([
+    {
+      label: 'generic Marathon vs 10K same day',
+      first: 'Hong Kong Marathon 2027',
+      second: 'Hong Kong 10K 2027',
+    },
+    {
+      label: 'generic Marathon vs district 10K same day',
+      first: 'Hong Kong Marathon 2027',
+      second: 'Sha Tin Hong Kong 10K 2027',
+    },
+    {
+      label: 'generic-location-only Night Run vs Charity Run same day',
+      first: 'Hong Kong Night Run 2027',
+      second: 'Hong Kong Charity Run 2027',
+    },
+  ])('does not fuzzy-merge $label', ({ first, second }) => {
+    const raceA = sourceRace({
+      id: 'race-a-2027',
+      name: { en: first },
+      startDate: '2027-05-16',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const raceB = sourceRace({
+      id: 'race-b-2027',
+      name: { en: second },
+      startDate: '2027-05-16',
+      provenance: {
+        sources: ['source-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([raceA, raceB], []);
+
+    expect(races.map((race) => race.id)).toEqual([
+      'race-a-2027',
+      'race-b-2027',
+    ]);
+  });
+
+  it('fuzzy-merges Standard Chartered Hong Kong Marathon with the shortened Hong Kong Marathon title', () => {
+    const fullName = sourceRace({
+      id: 'full-marathon-2027',
+      name: { en: 'Standard Chartered Hong Kong Marathon 2027' },
+      startDate: '2027-01-17',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const shortName = sourceRace({
+      id: 'short-marathon-2027',
+      name: { en: 'Hong Kong Marathon 2027' },
+      startDate: '2027-01-17',
+      provenance: {
+        sources: ['source-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([fullName, shortName], []);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.provenance.sources).toEqual(['source-a', 'source-b']);
+  });
+
+  it('fuzzy-merges Hong Kong 100 Ultra Trail Race with Hong Kong 100 via a distinguishing core token', () => {
+    const longName = sourceRace({
+      id: 'hk100-long-2027',
+      name: { en: 'Hong Kong 100 Ultra Trail Race' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const shortName = sourceRace({
+      id: 'hk100-short-2027',
+      name: { en: 'Hong Kong 100' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['source-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([longName, shortName], []);
+
+    expect(races).toHaveLength(1);
+    expect(races[0]!.provenance.sources).toEqual(['source-a', 'source-b']);
+  });
+
+  it('does not fuzzy-merge two distinct manual races on the same day even with similar titles', () => {
+    const manualA = sourceRace({
+      id: 'manual-hk100-a-2027',
+      name: { en: 'Hong Kong 100 Ultra Marathon 2027' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['manual:test-a'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const manualB = sourceRace({
+      id: 'manual-hk100-b-2027',
+      name: { en: 'Hong Kong 100 Trail Race 2027' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['manual:test-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const races = mergeRaces([], [manualA, manualB]);
+
+    expect(races.map((race) => race.id)).toEqual([
+      'manual-hk100-a-2027',
+      'manual-hk100-b-2027',
+    ]);
+  });
+
+  it('does not bridge two distinct manual races via a fuzzy-matching automated record in either input order', () => {
+    const manualA = sourceRace({
+      id: 'manual-hk100-a-2027',
+      name: { en: 'Hong Kong 100 Ultra Marathon 2027' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['manual:test-a'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const manualB = sourceRace({
+      id: 'manual-hk100-b-2027',
+      name: { en: 'Hong Kong 100 Trail Race 2027' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['manual:test-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const bridging = sourceRace({
+      id: 'auto-hk100-2027',
+      name: { en: 'Hong Kong 100 Ultra Marathon 2027' },
+      discipline: 'trail',
+      startDate: '2027-01-21',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+
+    const forward = mergeRaces([bridging], [manualA, manualB]);
+    const reversed = mergeRaces([bridging], [manualB, manualA]);
+
+    expect(forward).toEqual(reversed);
+    expect(forward.map((race) => race.id)).toEqual([
+      'auto-hk100-2027',
+      'manual-hk100-a-2027',
+      'manual-hk100-b-2027',
+    ]);
+  });
+
+  it('transitively fuzzy-dedups three automated sources deterministically in either input order', () => {
+    const first = sourceRace({
+      id: 'translantau-100-a-2027',
+      name: { en: 'TransLantau 100 2027' },
+      discipline: 'trail',
+      startDate: '2027-11-12',
+      provenance: {
+        sources: ['source-a'],
+        lastVerifiedAt: '2026-12-24',
+        hasManualOverride: false,
+      },
+    });
+    const second = sourceRace({
+      id: 'translantau-100-b-2027',
+      name: { en: 'TransLantau 100 by UTMB 2027' },
+      discipline: 'trail',
+      startDate: '2027-11-13',
+      provenance: {
+        sources: ['source-b'],
+        lastVerifiedAt: '2026-12-25',
+        hasManualOverride: false,
+      },
+    });
+    const third = sourceRace({
+      id: 'translantau-100-c-2027',
+      name: { en: 'TransLantau 100 2027' },
+      discipline: 'trail',
+      startDate: '2027-11-14',
+      provenance: {
+        sources: ['source-c'],
+        lastVerifiedAt: '2026-12-26',
+        hasManualOverride: false,
+      },
+    });
+
+    const forward = mergeRaces([first, second, third], []);
+    const reversed = mergeRaces([third, second, first], []);
+
+    expect(forward).toHaveLength(1);
+    expect(reversed).toEqual(forward);
+    expect(forward[0]!.id).toBe('translantau-100-a-2027');
+    expect(forward[0]!.provenance.sources).toEqual([
+      'source-a',
+      'source-b',
+      'source-c',
+    ]);
+  });
+
   it('sorts deterministically by startDate ascending then id ascending regardless of input order', () => {
     const mayB = sourceRace({ id: 'b-race-2027', startDate: '2027-05-01' });
     const mayA = sourceRace({ id: 'a-race-2027', startDate: '2027-05-01' });
