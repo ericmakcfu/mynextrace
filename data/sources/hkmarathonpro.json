@@ -1,0 +1,77 @@
+[
+  {
+    "id": "17th-pegasus-shek-mun-10k-race-2026",
+    "name": {
+      "en": "17th PEGASUS Shek Mun 10K Race",
+      "zh-HK": "第十七屆 PEGASUS 石門10公里賽"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-12-06",
+    "series": [
+      "hkmp"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "10K",
+          "zh-HK": "10公里"
+        },
+        "distanceKm": 10
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://www.hkmarathonpro.com/",
+    "provenance": {
+      "sources": [
+        "hkmarathonpro"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "the-21-5th-rmac-shatin-10k-classic-riverside-race-2027",
+    "name": {
+      "en": "The 21.5th RMAC Shatin 10K Classic Riverside Race 2027",
+      "zh-HK": "RMAC 「沙田10K」河畔賽 2027 (第21.5屆)"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-03-07",
+    "series": [
+      "hkmp"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "10K"
+        },
+        "distanceKm": 10
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://go.fitz.hk/ST10K2027",
+    "provenance": {
+      "sources": [
+        "hkmarathonpro"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]

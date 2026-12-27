@@ -1,0 +1,213 @@
+[
+  {
+    "id": "sai-kung-50-2026",
+    "name": {
+      "en": "Sai Kung 50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-12-06",
+    "series": [
+      "action-asia"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "12K",
+          "zh-HK": "12公里"
+        },
+        "distanceKm": 12
+      },
+      {
+        "name": {
+          "en": "22K",
+          "zh-HK": "22公里"
+        },
+        "distanceKm": 22
+      },
+      {
+        "name": {
+          "en": "36K",
+          "zh-HK": "36公里"
+        },
+        "distanceKm": 36
+      },
+      {
+        "name": {
+          "en": "54K",
+          "zh-HK": "54公里"
+        },
+        "distanceKm": 54
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://actionasiaevents.com/2026-sai-kung-50/",
+    "provenance": {
+      "sources": [
+        "action-asia"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "lantau-50-hong-kong-2027",
+    "name": {
+      "en": "Lantau 50 – Hong Kong"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-01-09",
+    "series": [
+      "action-asia"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "16K",
+          "zh-HK": "16公里"
+        },
+        "distanceKm": 16
+      },
+      {
+        "name": {
+          "en": "27K",
+          "zh-HK": "27公里"
+        },
+        "distanceKm": 27
+      },
+      {
+        "name": {
+          "en": "54K",
+          "zh-HK": "54公里"
+        },
+        "distanceKm": 54
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://actionasiaevents.com/2027-lantau-50-hong-kong/",
+    "provenance": {
+      "sources": [
+        "action-asia"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hk50-west-hong-kong-2027",
+    "name": {
+      "en": "HK50 WEST – Hong Kong"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-02-20",
+    "series": [
+      "action-asia"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "11K",
+          "zh-HK": "11公里"
+        },
+        "distanceKm": 11
+      },
+      {
+        "name": {
+          "en": "25K",
+          "zh-HK": "25公里"
+        },
+        "distanceKm": 25
+      },
+      {
+        "name": {
+          "en": "54K",
+          "zh-HK": "54公里"
+        },
+        "distanceKm": 54
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://actionasiaevents.com/2027-hk50-west-hong-kong/",
+    "provenance": {
+      "sources": [
+        "action-asia"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "healthy-hike-and-run-tai-lam-2027",
+    "name": {
+      "en": "Healthy Hike & Run Tai Lam"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-03-14",
+    "series": [
+      "action-asia"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "5K",
+          "zh-HK": "5公里"
+        },
+        "distanceKm": 5
+      },
+      {
+        "name": {
+          "en": "13K",
+          "zh-HK": "13公里"
+        },
+        "distanceKm": 13
+      },
+      {
+        "name": {
+          "en": "19K",
+          "zh-HK": "19公里"
+        },
+        "distanceKm": 19
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://actionasiaevents.com/2027-healthy-hike-run-tai-lam/",
+    "provenance": {
+      "sources": [
+        "action-asia"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]

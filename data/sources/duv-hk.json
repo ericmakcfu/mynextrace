@@ -1,0 +1,2295 @@
+[
+  {
+    "id": "16th-hong-kong-100-ultra-trail-race-half-2026",
+    "name": {
+      "en": "16th Hong Kong 100 Ultra Trail Race - Half"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-23",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "56km"
+        },
+        "distanceKm": 56
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123312",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "16th-hong-kong-100-ultra-trail-race-2026",
+    "name": {
+      "en": "16th Hong Kong 100 Ultra Trail Race"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-24",
+    "endDate": "2026-01-25",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "100km"
+        },
+        "distanceKm": 100
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123311",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "1st-suunto-spark-run-sai-kung-2026",
+    "name": {
+      "en": "1st Suunto Spark Run Sai Kung"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134198",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "1st-suunto-spark-run-sai-kung-duo-2026",
+    "name": {
+      "en": "1st Suunto Spark Run Sai Kung Duo"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134199",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-2026",
+    "name": {
+      "en": "33th Green Power Hike"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123314",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-50km-bank-cup-2026",
+    "name": {
+      "en": "33th Green Power Hike - 50km Bank Cup"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134189",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-50km-green-2026",
+    "name": {
+      "en": "33th Green Power Hike - 50km Green"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134190",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-50km-medical-services-cup-2026",
+    "name": {
+      "en": "33th Green Power Hike - 50km Medical Services Cup"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134194",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-50km-quertet-2026",
+    "name": {
+      "en": "33th Green Power Hike - 50km Quertet"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134191",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-aviation-and-airport-services-cup-2026",
+    "name": {
+      "en": "33th Green Power Hike - Aviation & Airport Services Cup"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134188",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-corporation-organisation-cup-2026",
+    "name": {
+      "en": "33th Green Power Hike - Corporation Organisation Cup"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134195",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-hkfi-cup-2026",
+    "name": {
+      "en": "33th Green Power Hike - HKFI Cup"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134187",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "33th-green-power-hike-property-management-cup-2026",
+    "name": {
+      "en": "33th Green Power Hike - Property Management Cup"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134186",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-msig-hk50-west-2026",
+    "name": {
+      "en": "7th MSIG HK50 West"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-01-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "55km"
+        },
+        "distanceKm": 55
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123315",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "15th-hong-kong-four-trails-ultra-challenge-2026",
+    "name": {
+      "en": "15th Hong Kong Four Trails Ultra Challenge"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-02-17",
+    "endDate": "2026-02-19",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "298km"
+        },
+        "distanceKm": 298
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134302",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "6th-hong-kong-trail-championships-2026",
+    "name": {
+      "en": "6th Hong Kong Trail Championships"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-02-22",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "67km"
+        },
+        "distanceKm": 67
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134177",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-the-9-dragons-50-50-2026",
+    "name": {
+      "en": "7th The 9 Dragons - 50/50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-02-27",
+    "endDate": "2026-02-28",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "142km"
+        },
+        "distanceKm": 142
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123317",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-the-9-dragons-50-miles-2026",
+    "name": {
+      "en": "7th The 9 Dragons - 50 Miles"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-02-27",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50mi"
+        },
+        "distanceKm": 80.47
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123316",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "12th-msig-sai-kung-50-2026",
+    "name": {
+      "en": "12th MSIG Sai Kung 50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-02-28",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "54km"
+        },
+        "distanceKm": 54
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123319",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-the-9-dragons-atm-2026",
+    "name": {
+      "en": "7th The 9 Dragons - ATM"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-02-28",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "70km"
+        },
+        "distanceKm": 70
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=133176",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-rotary-hk-ultra-marathon-50-km-2026",
+    "name": {
+      "en": "7th Rotary HK Ultra Marathon 50 km"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-01",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134317",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-the-9-dragons-50-km-2026",
+    "name": {
+      "en": "7th The 9 Dragons - 50 km"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-01",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123318",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-victoria-162-2026",
+    "name": {
+      "en": "7th Victoria 162"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-06",
+    "endDate": "2026-03-08",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "162km"
+        },
+        "distanceKm": 162
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123321",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-victoria-162-duo-2026",
+    "name": {
+      "en": "7th Victoria 162 Duo"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-06",
+    "endDate": "2026-03-08",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "162km"
+        },
+        "distanceKm": 162
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=133465",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-victoria-3-day-challenge-2026",
+    "name": {
+      "en": "7th Victoria 3-day Challenge"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-06",
+    "endDate": "2026-03-08",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "162km"
+        },
+        "distanceKm": 162
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=133468",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-victoria-3-day-race-2026",
+    "name": {
+      "en": "7th Victoria 3-day Race"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-06",
+    "endDate": "2026-03-08",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "162km"
+        },
+        "distanceKm": 162
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=133470",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-victoria-57-2026",
+    "name": {
+      "en": "7th Victoria 57"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-06",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "57km"
+        },
+        "distanceKm": 57
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=133467",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-victoria-80-2026",
+    "name": {
+      "en": "7th Victoria 80"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-07",
+    "endDate": "2026-03-08",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "80km"
+        },
+        "distanceKm": 80
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=133466",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-victoria-50-2026",
+    "name": {
+      "en": "7th Victoria 50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-08",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "51km"
+        },
+        "distanceKm": 51
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=133469",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "1st-himalayan-harmony-2026",
+    "name": {
+      "en": "1st Himalayan Harmony"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-22",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134176",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "11th-lantau-trail-race-70k-2026",
+    "name": {
+      "en": "11th Lantau Trail race 70k"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-03-28",
+    "endDate": "2026-03-29",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "70km"
+        },
+        "distanceKm": 70
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=123322",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "3rd-mount-to-coast-why-not-100-2026",
+    "name": {
+      "en": "3rd Mount to Coast Why not 100"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-05-23",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "100km"
+        },
+        "distanceKm": 100
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134182",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "7th-ferei-dark-45-2026",
+    "name": {
+      "en": "7th Ferei Dark 45"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Sha Tin District"
+    },
+    "startDate": "2026-10-04",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "45km"
+        },
+        "distanceKm": 45
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134309",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "3rd-maclehose-trail-warm-up-race-2026",
+    "name": {
+      "en": "3rd Maclehose Trail Warm-up Race"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Pak Tam Chung"
+    },
+    "startDate": "2026-10-10",
+    "endDate": "2026-10-11",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "57km"
+        },
+        "distanceKm": 57
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134310",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "16th-msig-hk50-2026",
+    "name": {
+      "en": "16th MSIG HK50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-10-17",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134313",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "6th-kailas-fish-n-sheep-50k-2026",
+    "name": {
+      "en": "6th Kailas Fish N Sheep 50k"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-10-17",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134312",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "6th-kailas-fish-n-sheep-75k-2026",
+    "name": {
+      "en": "6th Kailas Fish N Sheep 75k"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-10-17",
+    "endDate": "2026-10-18",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "75km"
+        },
+        "distanceKm": 75
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134311",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "12th-raleigh-challenge-wilson-trail-whole-course-2026",
+    "name": {
+      "en": "12th Raleigh Challenge Wilson Trail - Whole Course"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-10-24",
+    "endDate": "2026-10-25",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "83km"
+        },
+        "distanceKm": 83
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134301",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "4th-outopia-hk-wild-50-2026",
+    "name": {
+      "en": "4th Outopia HK Wild 50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tai Po District"
+    },
+    "startDate": "2026-10-31",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134206",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "13th-translantau-120-by-utmb-2026",
+    "name": {
+      "en": "13th TransLantau 120 by UTMB"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-11-13",
+    "endDate": "2026-11-15",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "120km"
+        },
+        "distanceKm": 120
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134314",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "13th-translantau-50-by-utmb-2026",
+    "name": {
+      "en": "13th TransLantau 50 by UTMB"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Complete"
+    },
+    "startDate": "2026-11-15",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "53km"
+        },
+        "distanceKm": 53
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134316",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "45th-oxfam-trailwalker-hong-kong-2026",
+    "name": {
+      "en": "45th Oxfam Trailwalker Hong Kong"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Sai Kung"
+    },
+    "startDate": "2026-11-20",
+    "endDate": "2026-11-22",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "100km"
+        },
+        "distanceKm": 100
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134318",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "15th-srti-round-the-island-60-2026",
+    "name": {
+      "en": "15th SRTI Round the Island 60"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Sheung Wan"
+    },
+    "startDate": "2026-12-20",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "65km"
+        },
+        "distanceKm": 65
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134320",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "14th-msig-lantau-50-2027",
+    "name": {
+      "en": "14th MSIG Lantau 50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tung Chung, Lantau"
+    },
+    "startDate": "2027-01-09",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134322",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "17th-hong-kong-100-ultra-trail-race-2027",
+    "name": {
+      "en": "17th Hong Kong 100 Ultra Trail Race"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-01-21",
+    "endDate": "2027-01-22",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "100km"
+        },
+        "distanceKm": 100
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134323",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "17th-hong-kong-100-ultra-trail-race-half-2027",
+    "name": {
+      "en": "17th Hong Kong 100 Ultra Trail Race - Half"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-01-22",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "56km"
+        },
+        "distanceKm": 56
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134324",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "34th-green-power-hike-2027",
+    "name": {
+      "en": "34th Green Power Hike"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-01-30",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134299",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "16th-hong-kong-four-trails-ultra-challenge-2027",
+    "name": {
+      "en": "16th Hong Kong Four Trails Ultra Challenge"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tuen Mun"
+    },
+    "startDate": "2027-02-05",
+    "endDate": "2027-02-08",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "298km"
+        },
+        "distanceKm": 298
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134303",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "8th-msig-hk50-west-2027",
+    "name": {
+      "en": "8th MSIG HK50 West"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tsuen Wan"
+    },
+    "startDate": "2027-02-20",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "55km"
+        },
+        "distanceKm": 55
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134300",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "8th-the-9-dragons-50-50-2027",
+    "name": {
+      "en": "8th The 9 Dragons - 50/50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Yuen Long"
+    },
+    "startDate": "2027-02-27",
+    "endDate": "2027-02-28",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "142km"
+        },
+        "distanceKm": 142
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134326",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "8th-the-9-dragons-50-miles-2027",
+    "name": {
+      "en": "8th The 9 Dragons - 50 Miles"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Yuen Long"
+    },
+    "startDate": "2027-02-27",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50mi"
+        },
+        "distanceKm": 80.47
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134325",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "8th-the-9-dragons-50-km-2027",
+    "name": {
+      "en": "8th The 9 Dragons - 50 km"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Yuen Long"
+    },
+    "startDate": "2027-02-28",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134210",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "6th-4tul-100km-warrior-2027",
+    "name": {
+      "en": "6th 4TUL 100km Warrior"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-03-05",
+    "endDate": "2027-03-06",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "100km"
+        },
+        "distanceKm": 100
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134307",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "6th-4tul-146km-one-go-2027",
+    "name": {
+      "en": "6th 4TUL 146km One Go"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-03-05",
+    "endDate": "2027-03-07",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "146km"
+        },
+        "distanceKm": 146
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134306",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "6th-4tul-66km-half-loop-2027",
+    "name": {
+      "en": "6th 4TUL 66km Half Loop"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-03-05",
+    "endDate": "2027-03-06",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "66km"
+        },
+        "distanceKm": 66
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134308",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "8th-victoria-50-2027",
+    "name": {
+      "en": "8th Victoria 50"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tung Chung"
+    },
+    "startDate": "2027-03-12",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "51km"
+        },
+        "distanceKm": 51
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134304",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "12th-lantau-trail-race-70k-2027",
+    "name": {
+      "en": "12th Lantau Trail race 70k"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Mui Wo, Lantau"
+    },
+    "startDate": "2027-03-20",
+    "endDate": "2027-03-21",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "70km"
+        },
+        "distanceKm": 70
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134305",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "2nd-himalayan-harmony-2027",
+    "name": {
+      "en": "2nd Himalayan Harmony"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tai Mo Shan"
+    },
+    "startDate": "2027-03-21",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "50km"
+        },
+        "distanceKm": 50
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134321",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "14th-translantau-100-by-utmb-2027",
+    "name": {
+      "en": "14th TransLantau 100 by UTMB"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Mui Wo, Lantau"
+    },
+    "startDate": "2027-11-13",
+    "endDate": "2027-11-15",
+    "series": [
+      "duv"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "80km"
+        },
+        "distanceKm": 80
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134315",
+    "provenance": {
+      "sources": [
+        "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]
