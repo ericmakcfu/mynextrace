@@ -1634,6 +1634,59 @@
     }
   },
   {
+    "id": "hong-kong-island-coastal-trail-challenge-2026-27-2026",
+    "name": {
+      "en": "Hong Kong Island Coastal Trail Challenge 2026/27",
+      "zh-HK": "香港島環島徑挑戰 2026/27"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Hong Kong Island"
+    },
+    "startDate": "2026-11-16",
+    "endDate": "2027-03-31",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "7K"
+        },
+        "distanceKm": 7
+      },
+      {
+        "name": {
+          "en": "13K"
+        },
+        "distanceKm": 13
+      },
+      {
+        "name": {
+          "en": "62K"
+        },
+        "distanceKm": 62
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-03-30",
+      "url": "https://www.raceresults.com.hk/event/487"
+    },
+    "officialUrl": "https://coastaltrailchallenge.hk/racing-category/?lang=en",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
     "id": "45th-oxfam-trailwalker-hong-kong-2026",
     "name": {
       "en": "45th Oxfam Trailwalker Hong Kong"
@@ -1668,6 +1721,80 @@
     "provenance": {
       "sources": [
         "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "altra-king-of-the-hills-mountain-marathon-series-2026-27-2026",
+    "name": {
+      "en": "ALTRA King of the Hills Mountain Marathon Series 2026/27",
+      "zh-HK": "山野之王系列賽 2026/27"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-11-29",
+    "endDate": "2027-04-04",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "14K"
+        },
+        "distanceKm": 14
+      },
+      {
+        "name": {
+          "en": "16.9K"
+        },
+        "distanceKm": 16.9
+      },
+      {
+        "name": {
+          "en": "19.4K"
+        },
+        "distanceKm": 19.4
+      },
+      {
+        "name": {
+          "en": "19.52K"
+        },
+        "distanceKm": 19.52
+      },
+      {
+        "name": {
+          "en": "31.2K"
+        },
+        "distanceKm": 31.2
+      },
+      {
+        "name": {
+          "en": "35K"
+        },
+        "distanceKm": 35
+      },
+      {
+        "name": {
+          "en": "39.6K"
+        },
+        "distanceKm": 39.6
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-04-01",
+      "url": "https://www.raceresults.com.hk/event/483"
+    },
+    "officialUrl": "https://www.seyonasia.com/koth.php",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -1788,7 +1915,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://endurancecui.active.com/event-reg/select-race?e=97219801"
     },
     "officialUrl": "https://actionasiaevents.com/2026-sai-kung-50/",
     "provenance": {
@@ -1870,6 +1998,50 @@
     "provenance": {
       "sources": [
         "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "four-sacred-beasts-2026",
+    "name": {
+      "en": "Four Sacred Beasts 2027",
+      "zh-HK": "四神記 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-12-20",
+    "endDate": "2027-03-31",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "10K"
+        },
+        "distanceKm": 10
+      },
+      {
+        "name": {
+          "en": "20K"
+        },
+        "distanceKm": 20
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-26",
+      "url": "https://www.raceresults.com.hk/event/474"
+    },
+    "officialUrl": "https://www.raceresults.com.hk/event/474",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -2129,7 +2301,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/new-year-ne-mountain-race-2027",
+    "officialUrl": "https://www.wildtrekhk.com/2027-nyne-mountain-race%E5%85%83%E6%97%A6%E6%9D%B1%E5%8C%97%E7%B8%B1%E8%B5%B0",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2184,7 +2356,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/win-win-run-2027",
+    "officialUrl": "https://www.acthk.org/event/p/3963",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2228,7 +2400,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/salomon-hong-kong-dynamic-challenge-long-distances-2027",
+    "officialUrl": "https://salomon100.com/2027/Salomon100/",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2271,7 +2443,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/dhk-healthy-run-2027",
+    "officialUrl": "https://diabetes-hk.org/",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2369,7 +2541,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/unicef-hero-run-powerun-2027",
+    "officialUrl": "https://run.unicef.org.hk/",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2434,7 +2606,8 @@
     ],
     "registration": {
       "status": "sold_out",
-      "opensAt": "2026-08-27"
+      "opensAt": "2026-08-27",
+      "url": "https://hyrox.com/event/hyrox-hong-kong/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-hong-kong/",
     "provenance": {
@@ -2542,7 +2715,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-youngstars-hong-kong/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-hong-kong/",
     "provenance": {
@@ -2698,6 +2872,53 @@
     }
   },
   {
+    "id": "2026-27-2027",
+    "name": {
+      "en": "2026-27東區文化節：森活在東區-港島東郊野漫遊",
+      "zh-HK": "2026-27東區文化節：森活在東區-港島東郊野漫遊"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "港島東",
+      "zh-HK": "港島東"
+    },
+    "startDate": "2027-01-10",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "3K"
+        },
+        "distanceKm": 3
+      },
+      {
+        "name": {
+          "en": "5K"
+        },
+        "distanceKm": 5
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-01-04",
+      "url": "https://www.raceresults.com.hk/event/501"
+    },
+    "officialUrl": "https://www.easterncf.com/tc/event/2027/10012027",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
     "id": "global-6k-for-water-hong-kong-2027",
     "name": {
       "en": "Global 6K for Water Hong Kong"
@@ -2737,7 +2958,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/global-6k-for-water-hong-kong-2027",
+    "officialUrl": "https://global6kforwater.com/",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2830,7 +3051,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/salomon-hong-kong-dynamic-challenge-short-distances-2027",
+    "officialUrl": "https://salomon100.com/2027/Salomon100/",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2857,7 +3078,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/tung-wah-group-of-hospitals-run-for-harmony-hkjc-special-marathon-2027",
+    "officialUrl": "https://i-run.tungwahcsd.org/",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -2936,7 +3157,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/world-heart-day-run-2026-27-2027",
+    "officialUrl": "https://worldheartdayrun.hk/zh-hant",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -3021,7 +3242,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-noida/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-noida/",
     "provenance": {
@@ -3060,7 +3282,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/standard-chartered-hong-kong-marathon-youth-run-2027",
+    "officialUrl": "https://www.hkmarathon.com/",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -3170,7 +3392,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-manchester/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-manchester/",
     "provenance": {
@@ -3220,7 +3443,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/byd-hyrox-osaka/"
     },
     "officialUrl": "https://hyrox.com/event/byd-hyrox-osaka/",
     "provenance": {
@@ -3368,7 +3592,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-amsterdam/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-amsterdam/",
     "provenance": {
@@ -3454,7 +3679,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-youngstars-amsterdam/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-amsterdam/",
     "provenance": {
@@ -3493,7 +3719,7 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/pokemon-run-30-hong-kong-2027",
+    "officialUrl": "https://hk.portal-pokemon.com/30th/topics/20260603_01/?lang=en",
     "provenance": {
       "sources": [
         "bibly-hk"
@@ -3613,7 +3839,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-verona/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-verona/",
     "provenance": {
@@ -3654,11 +3881,83 @@
     "registration": {
       "status": "unknown"
     },
-    "officialUrl": "https://bibly.run/events/green-power-hike-2027",
+    "officialUrl": "https://hike.greenpower.org.hk/eng/event-details",
     "provenance": {
       "sources": [
         "bibly-hk",
         "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "lions-clubs-peak-runner-emperio-shum-wan-shan-2027",
+    "name": {
+      "en": "Lions Clubs Peak Runner Emperio Shum Wan Shan 2027",
+      "zh-HK": "獅子會高峰對決帝鋒沈雲山 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "觀塘",
+      "zh-HK": "觀塘"
+    },
+    "startDate": "2027-01-30",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "2.6K"
+        },
+        "distanceKm": 2.6
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-01-21",
+      "url": "https://www.raceresults.com.hk/event/500"
+    },
+    "officialUrl": "https://www.thepeakrunner.com/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "four-trails-mini-2027",
+    "name": {
+      "en": "FOUR Trails MINI 2027",
+      "zh-HK": "迷你四徑 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-01-31",
+    "endDate": "2027-04-25",
+    "series": [],
+    "categories": [],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-04-18",
+      "url": "https://www.raceresults.com.hk/event/495"
+    },
+    "officialUrl": "https://www.fourtrailsmini.com/en/home/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -3703,7 +4002,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-toulouse-s26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-toulouse-s26-27/",
     "provenance": {
@@ -3753,7 +4053,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-auckland/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-auckland/",
     "provenance": {
@@ -3843,7 +4144,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-bilbao/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-bilbao/",
     "provenance": {
@@ -3893,12 +4195,60 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-youngstars-toulouse/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-toulouse/",
     "provenance": {
       "sources": [
         "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "protrek-cny-goat-tour-2027",
+    "name": {
+      "en": "PROTREK CNY Goat Tour",
+      "zh-HK": "羊初三越野賽"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Hok Tau Reservoir BBQ Site 6",
+      "zh-HK": "鶴藪水塘燒烤場6號"
+    },
+    "startDate": "2027-02-08",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "11.4K"
+        },
+        "distanceKm": 11.4
+      },
+      {
+        "name": {
+          "en": "16.5K"
+        },
+        "distanceKm": 16.5
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-04",
+      "url": "https://www.raceresults.com.hk/event/496"
+    },
+    "officialUrl": "https://www.wildtrekhk.com/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -3943,7 +4293,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-bangkok/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-bangkok/",
     "provenance": {
@@ -3993,7 +4344,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-chicago-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-chicago-26-27/",
     "provenance": {
@@ -4043,7 +4395,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-basel/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-basel/",
     "provenance": {
@@ -4208,6 +4561,65 @@
     }
   },
   {
+    "id": "the-wonders-of-tai-mo-shan-charity-race-2027",
+    "name": {
+      "en": "The Wonders of Tai Mo Shan Charity Race 2027",
+      "zh-HK": "「大帽山之美」慈善越野跑比賽 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tai Mo Shan",
+      "zh-HK": "大帽山"
+    },
+    "startDate": "2027-02-13",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "3K"
+        },
+        "distanceKm": 3
+      },
+      {
+        "name": {
+          "en": "9K"
+        },
+        "distanceKm": 9
+      },
+      {
+        "name": {
+          "en": "25K"
+        },
+        "distanceKm": 25
+      },
+      {
+        "name": {
+          "en": "35K"
+        },
+        "distanceKm": 35
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-10",
+      "url": "https://www.raceresults.com.hk/event/489"
+    },
+    "officialUrl": "https://www.taimoshan.org/2027",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
     "id": "tarawera-ultra-trail-by-utmb-t14-2027",
     "name": {
       "en": "Tarawera Ultra-Trail by UTMB® - T14"
@@ -4285,7 +4697,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-cancun/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-cancun/",
     "provenance": {
@@ -4335,7 +4748,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-katowice/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-katowice/",
     "provenance": {
@@ -4385,7 +4799,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-vienna/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-vienna/",
     "provenance": {
@@ -4440,13 +4855,107 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://endurancecui.active.com/event-reg/select-race?e=97251110"
     },
     "officialUrl": "https://actionasiaevents.com/2027-hk50-west-hong-kong/",
     "provenance": {
       "sources": [
         "action-asia",
         "duv-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "china-coast-marathon-2027-and-half-marathon-2027",
+    "name": {
+      "en": "China Coast Marathon 2027 AND Half Marathon"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Sai Kung Country Park"
+    },
+    "startDate": "2027-02-21",
+    "series": [
+      "avohk"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Half Marathon"
+        },
+        "distanceKm": 21.0975
+      },
+      {
+        "name": {
+          "en": "Marathon"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "url": "https://in.njuko.com/china-coast-marathon-andhalf-marathon-2027-1790859464018?currentPage=select-competition"
+    },
+    "officialUrl": "https://avohk.org/index.php/2026/11/15/china-coast-marathon-2027-and-half-marathon-online-entry-live/",
+    "provenance": {
+      "sources": [
+        "avohk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "rts-raceresults-503",
+    "name": {
+      "en": "跑.決戰東洋山 2027",
+      "zh-HK": "跑.決戰東洋山 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "東洋山",
+      "zh-HK": "東洋山"
+    },
+    "startDate": "2027-02-21",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "16K"
+        },
+        "distanceKm": 16
+      },
+      {
+        "name": {
+          "en": "32K"
+        },
+        "distanceKm": 32
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-10",
+      "url": "https://www.raceresults.com.hk/event/503"
+    },
+    "officialUrl": "https://starunhk.com/event-tysc-2027/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -4491,7 +5000,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/inbody-hyrox-phoenix-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/inbody-hyrox-phoenix-26-27/",
     "provenance": {
@@ -4541,7 +5051,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-shanghai/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-shanghai/",
     "provenance": {
@@ -4747,7 +5258,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-mechelen/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-mechelen/",
     "provenance": {
@@ -4980,7 +5492,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-hanoi/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-hanoi/",
     "provenance": {
@@ -5030,7 +5543,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-santiago/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-santiago/",
     "provenance": {
@@ -5247,7 +5761,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://go.fitz.hk/ST10K2027"
     },
     "officialUrl": "https://go.fitz.hk/ST10K2027",
     "provenance": {
@@ -5407,12 +5922,80 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-glasgow-2/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-glasgow-2/",
     "provenance": {
       "sources": [
         "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "2027-victoria-162-2027",
+    "name": {
+      "en": "2027 Victoria 162"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-03-12",
+    "endDate": "2027-03-14",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "25K"
+        },
+        "distanceKm": 25
+      },
+      {
+        "name": {
+          "en": "51K"
+        },
+        "distanceKm": 51
+      },
+      {
+        "name": {
+          "en": "57K"
+        },
+        "distanceKm": 57
+      },
+      {
+        "name": {
+          "en": "81K"
+        },
+        "distanceKm": 81
+      },
+      {
+        "name": {
+          "en": "163K"
+        },
+        "distanceKm": 163
+      },
+      {
+        "name": {
+          "en": "164K"
+        },
+        "distanceKm": 164
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-13",
+      "url": "https://www.raceresults.com.hk/event/490"
+    },
+    "officialUrl": "https://www.victoria162.hk/races",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -5496,7 +6079,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-taipei/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-taipei/",
     "provenance": {
@@ -5546,7 +6130,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-las-vegas-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-las-vegas-26-27/",
     "provenance": {
@@ -5597,7 +6182,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://endurancecui.active.com/event-reg/select-race?e=97476405"
     },
     "officialUrl": "https://actionasiaevents.com/2027-healthy-hike-run-tai-lam/",
     "provenance": {
@@ -5647,7 +6233,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-madrid/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-madrid/",
     "provenance": {
@@ -5733,7 +6320,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-buenos-aires/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-buenos-aires/",
     "provenance": {
@@ -5783,7 +6371,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-guadalajara/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-guadalajara/",
     "provenance": {
@@ -6056,7 +6645,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-copenhagen/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-copenhagen/",
     "provenance": {
@@ -6106,7 +6696,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/virgin-active-hyrox-cape-town/"
     },
     "officialUrl": "https://hyrox.com/event/virgin-active-hyrox-cape-town/",
     "provenance": {
@@ -6156,7 +6747,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/sweat-pals-hyrox-miami-beach-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/sweat-pals-hyrox-miami-beach-26-27/",
     "provenance": {
@@ -6206,12 +6798,71 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-youngstars-miami-beach/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-miami-beach/",
     "provenance": {
       "sources": [
         "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "himalayan-harmony-2027",
+    "name": {
+      "en": "HIMALAYAN HARMONY 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tai Mo Shan Rotary Park",
+      "zh-HK": "大帽山扶輪公園"
+    },
+    "startDate": "2027-03-28",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "12K"
+        },
+        "distanceKm": 12
+      },
+      {
+        "name": {
+          "en": "12.5K"
+        },
+        "distanceKm": 12.5
+      },
+      {
+        "name": {
+          "en": "26K"
+        },
+        "distanceKm": 26
+      },
+      {
+        "name": {
+          "en": "51.7K"
+        },
+        "distanceKm": 51.7
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-03-17",
+      "url": "https://www.raceresults.com.hk/event/492"
+    },
+    "officialUrl": "https://himalayanharmony.hknutra.com/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -6256,7 +6907,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-brisbane/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-brisbane/",
     "provenance": {
@@ -6306,7 +6958,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-houston-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-houston-26-27/",
     "provenance": {
@@ -6356,7 +7009,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-rotterdam/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-rotterdam/",
     "provenance": {
@@ -6406,7 +7060,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-bari/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-bari/",
     "provenance": {
@@ -6564,7 +7219,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-youngstars-houston/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-houston/",
     "provenance": {
@@ -6902,7 +7558,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-warsaw-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-warsaw-26-27/",
     "provenance": {
@@ -6952,7 +7609,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/all-inclusive-fitness-hyrox-cologne/"
     },
     "officialUrl": "https://hyrox.com/event/all-inclusive-fitness-hyrox-cologne/",
     "provenance": {
@@ -7002,7 +7660,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-paris-grand-palais-s26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-paris-grand-palais-s26-27/",
     "provenance": {
@@ -7606,7 +8265,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-malaga/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-malaga/",
     "provenance": {
@@ -7656,7 +8316,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-helsinki/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-helsinki/",
     "provenance": {
@@ -7706,7 +8367,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-monterrey/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-monterrey/",
     "provenance": {
@@ -7756,7 +8418,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-nagoya/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-nagoya/",
     "provenance": {
@@ -8024,7 +8687,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-ottawa-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-ottawa-26-27/",
     "provenance": {
@@ -8110,7 +8774,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/factor_-hyrox-atlanta/"
     },
     "officialUrl": "https://hyrox.com/event/factor_-hyrox-atlanta/",
     "provenance": {
@@ -8484,7 +9149,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-youngstars-atlanta/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-atlanta/",
     "provenance": {
@@ -8534,7 +9200,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-london-olympia-2/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-london-olympia-2/",
     "provenance": {
@@ -8720,6 +9387,44 @@
     "provenance": {
       "sources": [
         "utmb"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "altra-summit-showdown-series-2027",
+    "name": {
+      "en": "ALTRA SUMMIT SHOWDOWN SERIES 2027",
+      "zh-HK": "巔峰決戰系列 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-04-25",
+    "endDate": "2027-05-16",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "15K"
+        },
+        "distanceKm": 15
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-05-13",
+      "url": "https://www.raceresults.com.hk/event/497"
+    },
+    "officialUrl": "https://rundaevents.com/summit/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false
@@ -9162,7 +9867,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-krakow-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-krakow-26-27/",
     "provenance": {
@@ -9212,7 +9918,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-minneapolis-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-minneapolis-26-27/",
     "provenance": {
@@ -9262,7 +9969,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-sao-paulo/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-sao-paulo/",
     "provenance": {
@@ -9312,7 +10020,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-lyon-s26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-lyon-s26-27/",
     "provenance": {
@@ -9362,7 +10071,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-incheon/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-incheon/",
     "provenance": {
@@ -9412,7 +10122,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-san-diego-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-san-diego-26-27/",
     "provenance": {
@@ -9501,7 +10212,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-singapore-2/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-singapore-2/",
     "provenance": {
@@ -10138,7 +10850,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-youngstars-lyon-2/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-lyon-2/",
     "provenance": {
@@ -10260,7 +10973,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-bengaluru/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-bengaluru/",
     "provenance": {
@@ -10310,7 +11024,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-cardiff-2/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-cardiff-2/",
     "provenance": {
@@ -10360,7 +11075,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/gillette-hyrox-berlin/"
     },
     "officialUrl": "https://hyrox.com/event/gillette-hyrox-berlin/",
     "provenance": {
@@ -10410,7 +11126,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/hyrox-portland-26-27/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-portland-26-27/",
     "provenance": {
@@ -10460,7 +11177,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://hyrox.com/event/bbva-hyrox-leon/"
     },
     "officialUrl": "https://hyrox.com/event/bbva-hyrox-leon/",
     "provenance": {
@@ -10510,7 +11228,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/cisalfa-hyrox-rimini/"
     },
     "officialUrl": "https://hyrox.com/event/cisalfa-hyrox-rimini/",
     "provenance": {
@@ -10560,7 +11279,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-riga/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-riga/",
     "provenance": {
@@ -10684,7 +11404,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/hyrox-youngstars-berlin/"
     },
     "officialUrl": "https://hyrox.com/event/hyrox-youngstars-berlin/",
     "provenance": {
@@ -11211,7 +11932,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "upcoming",
+      "url": "https://hyrox.com/event/puma-hyrox-world-championships-hong-kong/"
     },
     "officialUrl": "https://hyrox.com/event/puma-hyrox-world-championships-hong-kong/",
     "provenance": {
