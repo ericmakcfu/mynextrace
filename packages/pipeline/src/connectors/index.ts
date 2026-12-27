@@ -1,10 +1,12 @@
 import { actionAsiaConnector } from './action-asia';
+import { avohkConnector } from './avohk';
 import { biblyHkConnector } from './bibly-hk';
 import { duvHkConnector } from './duv-hk';
 import { hkMMarkConnector } from './hk-m-mark';
 import { hkaaaConnector } from './hkaaa';
 import { hkmarathonproConnector } from './hkmarathonpro';
 import { hyroxConnector } from './hyrox';
+import { rtsRaceresultsConnector } from './rts-raceresults';
 import type { Connector, SourceId } from './types';
 import { utmbConnector } from './utmb';
 
@@ -97,6 +99,37 @@ export {
   type ActionAsiaParseOptions,
 } from './action-asia';
 
+export {
+  DEFAULT_RTS_MAX_EVENTS,
+  RACERESULTS_ORIGIN,
+  RTS_DISCOVERY_URL,
+  RTS_PAST_EVENT_GRACE_DAYS,
+  RTS_SOURCE_ID,
+  fetchRtsRaceresultsRaces,
+  normalizeRaceresultsEventUrl,
+  parseRaceresultsEventHtml,
+  parseRtsDiscoveryHtml,
+  rtsRaceresultsConnector,
+  type RtsFetchOptions,
+  type RtsParseOptions,
+} from './rts-raceresults';
+
+export {
+  AVOHK_PAST_RACE_GRACE_DAYS,
+  AVOHK_RACES_URL,
+  AVOHK_SERIES,
+  AVOHK_SOURCE_ID,
+  DEFAULT_AVOHK_MAX_POSTS,
+  avohkConnector,
+  fetchAvohkRaces,
+  normalizeAvohkPostUrl,
+  parseAvohkCategoryHtml,
+  parseAvohkPostHtml,
+  type AvohkFetchOptions,
+  type AvohkListingEntry,
+  type AvohkParseOptions,
+} from './avohk';
+
 export const SOURCE_IDS: readonly SourceId[] = [
   'utmb',
   'hk-m-mark',
@@ -106,6 +139,8 @@ export const SOURCE_IDS: readonly SourceId[] = [
   'bibly-hk',
   'hkmarathonpro',
   'action-asia',
+  'rts-raceresults',
+  'avohk',
 ];
 
 export const CONNECTORS: Readonly<Record<SourceId, Connector>> = {
@@ -117,6 +152,8 @@ export const CONNECTORS: Readonly<Record<SourceId, Connector>> = {
   'bibly-hk': biblyHkConnector,
   hkmarathonpro: hkmarathonproConnector,
   'action-asia': actionAsiaConnector,
+  'rts-raceresults': rtsRaceresultsConnector,
+  avohk: avohkConnector,
 };
 
 export function getConnector(id: SourceId): Connector {

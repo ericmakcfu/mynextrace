@@ -20,7 +20,8 @@ export const SOURCE_TIERS: readonly SourceTier[] = [
   'excluded',
 ];
 
-export const AUDITED_SOURCES_LAST_VERIFIED = '2026-12-27';
+export const SOURCES_LAST_VERIFIED = '2026-12-27';
+export const AUDITED_SOURCES_LAST_VERIFIED = SOURCES_LAST_VERIFIED;
 
 export const AUDITED_SOURCES: readonly AuditedSource[] = [
   {
@@ -197,14 +198,62 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
       'zh-HK': '失敗即關閉',
     },
     findings: {
-      en: 'robots.txt (HTTP 200): User-agent: *, Disallow: /wp-admin/, clean WordPress sitemap (post-sitemap.xml) and public WordPress pages.',
+      en: 'robots.txt (HTTP 200): User-agent: *, Disallow: /wp-admin/, clean WordPress REST API (/wp-json/wp/v2/posts) and public WordPress pages.',
       'zh-HK':
-        'robots.txt（HTTP 200）：User-agent: *、Disallow: /wp-admin/，清晰的 WordPress 網站地圖（post-sitemap.xml）及公開 WordPress 頁面。',
+        'robots.txt（HTTP 200）：User-agent: *、Disallow: /wp-admin/，清晰的 WordPress REST API（/wp-json/wp/v2/posts）及公開 WordPress 頁面。',
     },
     rules: {
-      en: '>= 2s between requests; filter strictly to Hong Kong road/trail events; extract objective event facts only.',
+      en: '>= 2s between requests; filter strictly to Hong Kong road/trail events; extract objective event facts and registration status/URLs only.',
       'zh-HK':
-        '每次請求間隔 >= 2 秒；嚴格篩選香港路跑／越野賽事；僅擷取客觀賽事資料。',
+        '每次請求間隔 >= 2 秒；嚴格篩選香港路跑／越野賽事；僅擷取客觀賽事資料及報名狀態／連結。',
+    },
+  },
+  {
+    id: 'rts-raceresults',
+    name: 'RTS / RaceResults HK',
+    host: 'racetimingsolutions.com, raceresults.com.hk/event/*',
+    scope: {
+      en: 'Hong Kong primary race registration portal & timing host',
+      'zh-HK': '香港主要賽事報名平台及計時機構',
+    },
+    tier: 'automated',
+    tierNote: {
+      en: 'fail-closed',
+      'zh-HK': '失敗即關閉',
+    },
+    findings: {
+      en: 'racetimingsolutions.com/robots.txt (HTTP 200) allows / (disallows /ajax/, /apps/, /leaderboard*.html, /livecoverage*.html); raceresults.com.hk/robots.txt (HTTP 200) allows public /event/<id> overview pages (disallows /event/*/registration/*, /results/certificate/*, /api/*, /profile/*, /diplom*, /embed*).',
+      'zh-HK':
+        'racetimingsolutions.com/robots.txt（HTTP 200）允許 /（禁止 /ajax/、/apps/、/leaderboard*.html、/livecoverage*.html）；raceresults.com.hk/robots.txt（HTTP 200）允許公開的 /event/<id> 概覽頁（禁止 /event/*/registration/*、/results/certificate/*、/api/*、/profile/*、/diplom*、/embed*）。',
+    },
+    rules: {
+      en: '>= 2s between requests; discover /event/<id> links from racetimingsolutions.com/ and fetch public /event/<id> overview pages only; strictly never fetch /event/*/registration/*, /api/*, /results/*, /profile/*, or results.racetimingsolutions.com; filter out non-running (swim/triathlon/cycling) events.',
+      'zh-HK':
+        '每次請求間隔 >= 2 秒；從 racetimingsolutions.com/ 發現 /event/<id> 連結，僅抓取公開的 /event/<id> 概覽頁；嚴格絕不抓取 /event/*/registration/*、/api/*、/results/*、/profile/* 或 results.racetimingsolutions.com；篩走非跑步項目（游泳／三項鐵人／單車）。',
+    },
+  },
+  {
+    id: 'avohk',
+    name: 'AVOHK',
+    host: 'avohk.org',
+    scope: {
+      en: 'Hong Kong primary running club organizer (China Coast Marathon, Reservoir & 5K series)',
+      'zh-HK': '香港主要跑步會主辦機構（中國海岸馬拉松、水塘及 5K 系列）',
+    },
+    tier: 'automated',
+    tierNote: {
+      en: 'fail-closed',
+      'zh-HK': '失敗即關閉',
+    },
+    findings: {
+      en: 'First-party non-profit running club (robots.txt HTTP 404, no restrictions; Apache HTTP 200 with no WAF). Public avohk-races category announces upcoming races and online entry status.',
+      'zh-HK':
+        '第一方非牟利跑步會（robots.txt HTTP 404，無限制；Apache HTTP 200，無 WAF）。公開的 avohk-races 分類公佈即將舉行的賽事及網上報名狀態。',
+    },
+    rules: {
+      en: '>= 2s between requests; fetch bounded active race announcement pages only; skip past race result/photo recap posts and never collect participant results.',
+      'zh-HK':
+        '每次請求間隔 >= 2 秒；僅抓取有限數量的活躍賽事公告頁面；略過過去賽事成績／相片回顧帖文，絕不收集參賽者成績。',
     },
   },
   {
@@ -251,6 +300,30 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
     },
   },
   {
+    id: 'run2gather',
+    name: 'Run2Gather',
+    host: 'run2gather.com',
+    scope: {
+      en: 'Hong Kong virtual & physical race platform',
+      'zh-HK': '香港虛擬及實體賽事平台',
+    },
+    tier: 'link-only',
+    tierNote: {
+      en: 'audited, deferred',
+      'zh-HK': '已審核、暫緩',
+    },
+    findings: {
+      en: 'robots.txt (HTTP 200): User-agent: *, Disallow: (open). Dedicated /events/run/physical-event and /events/trail/physical-event listings currently contain 0 upcoming 2027 physical races (virtual runs excluded from scope).',
+      'zh-HK':
+        'robots.txt（HTTP 200）：User-agent: *、Disallow:（開放）。專用的 /events/run/physical-event 及 /events/trail/physical-event 列表目前包含 0 場即將舉行的 2027 實體賽事（虛擬跑不在範圍內）。',
+    },
+    rules: {
+      en: 'Deferred until active upcoming HK physical races appear regularly (avoids empty-snapshot noise); never ingest virtual challenges or training classes.',
+      'zh-HK':
+        '暫緩至香港實體賽事定期出現並持續更新（避免空快照雜訊）；絕不擷取虛擬挑戰或訓練課程。',
+    },
+  },
+  {
     id: 'fitz',
     name: 'Fitz',
     host: 'fitz.hk',
@@ -278,9 +351,9 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
     },
     tier: 'link-only',
     findings: {
-      en: 'robots.txt (HTTP 200) contains only the Content Signals preamble comments without explicit User-agent / Allow / search=yes directives, and site is a commercial event compilation.',
+      en: 'robots.txt (HTTP 200) on www.sportsoho.com and event.sportsoho.com contains only the Content Signals preamble comments without explicit User-agent / Allow / search=yes directives (enrolment.sportsoho.com returned HTTP 520), and site is a commercial event compilation.',
       'zh-HK':
-        'robots.txt（HTTP 200）只有 Content Signals 前言註解，沒有明確 User-agent／Allow／search=yes 指示，且網站屬商業活動彙編。',
+        'www.sportsoho.com 及 event.sportsoho.com 的 robots.txt（HTTP 200）只有 Content Signals 前言註解，沒有明確 User-agent／Allow／search=yes 指示（enrolment.sportsoho.com 回傳 HTTP 520），且網站屬商業活動彙編。',
     },
     rules: {
       en: 'Do not automate; keep link-only unless explicit permission and clear signals are established.',
@@ -309,11 +382,11 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
   },
   {
     id: 'racetimingsolutions-rts',
-    name: 'RaceTimingSolutions (RTS)',
+    name: 'RaceTimingSolutions Results',
     host: 'results.racetimingsolutions.com',
     scope: {
-      en: 'Hong Kong timing & results',
-      'zh-HK': '香港計時及成績',
+      en: 'Hong Kong timing results & leaderboards',
+      'zh-HK': '香港計時成績及排行榜',
     },
     tier: 'excluded',
     tierNote: {
@@ -321,9 +394,9 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
       'zh-HK': '成績／排行榜',
     },
     findings: {
-      en: 'Results/leaderboard subdomain and /leaderboard* and /livecoverage* paths are protected by Cloudflare Bot Management / robots.txt Disallow and contain participant PII/results. (Main upcoming event links & raceresults.com.hk/event/* deferred to Wave 2 audit.)',
+      en: 'Results/leaderboard subdomain and /leaderboard* / /livecoverage* paths are protected by Cloudflare Bot Management / robots.txt Disallow and contain participant PII/results. (Public upcoming event discovery on www.racetimingsolutions.com/ and raceresults.com.hk/event/<id> is audited separately above.)',
       'zh-HK':
-        '成績／排行榜子網域及 /leaderboard*／/livecoverage* 路徑受 Cloudflare Bot Management／robots.txt Disallow 保護，並包含參賽者個人資料／成績。（主要即將舉行賽事連結及 raceresults.com.hk/event/* 延後至 Wave 2 審核。）',
+        '成績／排行榜子網域及 /leaderboard*／/livecoverage* 路徑受 Cloudflare Bot Management／robots.txt Disallow 保護，並包含參賽者個人資料／成績。（www.racetimingsolutions.com/ 及 raceresults.com.hk/event/<id> 的公開即將舉行賽事探索已於上方另行審核。）',
     },
     rules: {
       en: 'Never scrape results/leaderboards or bypass Cloudflare.',

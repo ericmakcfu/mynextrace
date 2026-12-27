@@ -3033,6 +3033,43 @@
     }
   },
   {
+    "id": "standard-chartered-hong-kong-marathon-youth-run-2027",
+    "name": {
+      "en": "Standard Chartered Hong Kong Marathon Youth Run 2027"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Kai Tak Youth Sports Ground, Kai Tak, Kowloon"
+    },
+    "startDate": "2027-01-16",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "2K"
+        },
+        "distanceKm": 2
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://bibly.run/events/standard-chartered-hong-kong-marathon-youth-run-2027",
+    "provenance": {
+      "sources": [
+        "bibly-hk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
     "id": "hk-marathon-2027",
     "name": {
       "en": "Standard Chartered Hong Kong Marathon 2027",
@@ -4362,7 +4399,7 @@
   {
     "id": "8th-msig-hk50-west-2027",
     "name": {
-      "en": "8th MSIG HK50 West"
+      "en": "HK50 WEST – Hong Kong"
     },
     "discipline": "trail",
     "region": "hk",
@@ -4376,43 +4413,8 @@
     },
     "startDate": "2027-02-20",
     "series": [
+      "action-asia",
       "duv"
-    ],
-    "categories": [
-      {
-        "name": {
-          "en": "55km"
-        },
-        "distanceKm": 55
-      }
-    ],
-    "registration": {
-      "status": "unknown"
-    },
-    "officialUrl": "https://statistik.d-u-v.org/eventdetail.php?event=134300",
-    "provenance": {
-      "sources": [
-        "duv-hk"
-      ],
-      "lastVerifiedAt": "2026-12-27",
-      "hasManualOverride": false
-    }
-  },
-  {
-    "id": "hk50-west-hong-kong-2027",
-    "name": {
-      "en": "HK50 WEST – Hong Kong"
-    },
-    "discipline": "trail",
-    "region": "hk",
-    "countryCode": "HK",
-    "city": {
-      "en": "Hong Kong",
-      "zh-HK": "香港"
-    },
-    "startDate": "2027-02-20",
-    "series": [
-      "action-asia"
     ],
     "categories": [
       {
@@ -4443,7 +4445,8 @@
     "officialUrl": "https://actionasiaevents.com/2027-hk50-west-hong-kong/",
     "provenance": {
       "sources": [
-        "action-asia"
+        "action-asia",
+        "duv-hk"
       ],
       "lastVerifiedAt": "2026-12-27",
       "hasManualOverride": false

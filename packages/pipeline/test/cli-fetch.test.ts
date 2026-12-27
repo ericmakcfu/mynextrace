@@ -67,6 +67,8 @@ const ALL_SOURCE_IDS: readonly SourceId[] = [
   'bibly-hk',
   'hkmarathonpro',
   'action-asia',
+  'rts-raceresults',
+  'avohk',
 ];
 
 function offlineClientFactory(): () => PoliteClient {
