@@ -178,7 +178,7 @@ function findDateTokens(text: string): DateToken[] {
   }
 
   const dayFirstPattern = new RegExp(
-    `(\\d{1,2})(?:st|nd|rd|th)?(?:\\s*-\\s*(\\d{1,2})(?:st|nd|rd|th)?)?\\s+(${MONTH_PATTERN})\\s*,?\\s*(\\d{4})\\b`,
+    `\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s*-\\s*(\\d{1,2})(?:st|nd|rd|th)?)?\\s+(${MONTH_PATTERN})\\s*,?\\s*(\\d{4})\\b`,
     'gi',
   );
   for (const match of text.matchAll(dayFirstPattern)) {
@@ -275,23 +275,22 @@ function extractDateField(plainContent: string): string | undefined {
 
 function extractEventHeader(plainContent: string): string {
   const dateIndex = plainContent.search(/Date\s*[:：]/i);
-  const aboutIndex = plainContent.search(/About This Event/i);
+  const stopIndices = [
+    plainContent.search(/About This Event/i),
+    plainContent.search(/More Events/i),
+    plainContent.search(/Share This/i),
+  ].filter((index) => index !== -1);
   if (dateIndex !== -1) {
-    const stopIndices = [
-      aboutIndex,
-      plainContent.search(/More Events/i),
-      plainContent.search(/Share This/i),
-    ].filter((index) => index > dateIndex);
+    const afterDate = stopIndices.filter((index) => index > dateIndex);
     const end =
-      stopIndices.length > 0
-        ? Math.min(...stopIndices)
+      afterDate.length > 0
+        ? Math.min(...afterDate)
         : Math.min(plainContent.length, dateIndex + 900);
     return plainContent.slice(dateIndex, Math.min(end, dateIndex + 1000));
   }
-  if (aboutIndex !== -1) {
-    return plainContent.slice(0, Math.min(aboutIndex, 1200));
-  }
-  return plainContent.slice(0, 1200);
+  const end =
+    stopIndices.length > 0 ? Math.min(...stopIndices) : plainContent.length;
+  return plainContent.slice(0, Math.min(end, 1200));
 }
 
 function formatDistanceLabel(value: number): string {
@@ -416,15 +415,19 @@ export function parseActionAsiaPosts(
     }
 
     const dateField = extractDateField(plainContent);
-    let dateRange =
-      dateField !== undefined
-        ? parseActionAsiaDateRange(dateField)
-        : undefined;
+    let dateRange: ParsedDateRange | undefined;
+    if (dateField !== undefined) {
+      dateRange = parseActionAsiaDateRange(dateField);
+      if (dateRange === undefined) {
+        // Explicit but undated Date: fields (e.g. TBA) are skipped rather than guessed.
+        continue;
+      }
+    }
     if (dateRange === undefined) {
       dateRange = parseActionAsiaDateRange(title);
     }
     if (dateRange === undefined) {
-      dateRange = parseActionAsiaDateRange(plainContent.slice(0, 1200));
+      dateRange = parseActionAsiaDateRange(header);
     }
     if (dateRange === undefined) {
       // Undated news/recap posts are skipped rather than fabricated.

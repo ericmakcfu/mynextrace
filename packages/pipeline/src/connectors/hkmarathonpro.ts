@@ -246,7 +246,13 @@ function isExcludedLink(candidate: LinkCandidate): boolean {
     return true;
   }
   const host = parsed.hostname.toLowerCase();
-  const path = `${parsed.pathname}${parsed.search}`.toLowerCase();
+  let decodedPathname: string;
+  try {
+    decodedPathname = decodeURIComponent(parsed.pathname);
+  } catch {
+    decodedPathname = parsed.pathname;
+  }
+  const path = `${decodedPathname}${parsed.search}`.toLowerCase();
 
   if (
     host === 'werun.hk' ||
@@ -279,7 +285,7 @@ function isExcludedLink(candidate: LinkCandidate): boolean {
       path,
     ) ||
     /race[-_ ]?results?/i.test(path) ||
-    /\.(?:xlt|xls|xlsx)$/i.test(path)
+    /\.(?:pdf|xlt|xls|xlsx)$/i.test(decodedPathname)
   ) {
     return true;
   }

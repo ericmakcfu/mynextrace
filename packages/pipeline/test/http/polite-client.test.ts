@@ -90,6 +90,19 @@ describe('PoliteClient', () => {
     expect(response.body).toBe('香港馬拉松推廣社');
   });
 
+  it('fails fast on an invalid encoding label without issuing requests or retries', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }));
+
+    await expect(
+      harness.client.get('https://www.hkmarathonpro.com/', {
+        encoding: 'not-a-real-encoding',
+      }),
+    ).rejects.toThrow(RangeError);
+
+    expect(harness.requests).toHaveLength(0);
+    expect(harness.sleeps).toEqual([]);
+  });
+
   it('enforces a minimum 2s per-host delay and 3s for hyrox.com', async () => {
     const harness = createHarness(() => ({ body: 'ok' }));
 

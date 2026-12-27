@@ -272,6 +272,61 @@ describe('fetchActionAsiaRaces', () => {
     });
   });
 
+  it('skips explicit Date: TBA posts instead of falling back to title or prose dates', () => {
+    const posts = [
+      {
+        id: 1,
+        link: 'https://actionasiaevents.com/2027-hong-kong-tba-race/',
+        slug: '2027-hong-kong-tba-race',
+        title: { rendered: 'Hong Kong TBA Race 14 February 2027' },
+        content: {
+          rendered:
+            '<p>Date: TBA Start Location: Hong Kong Distance: 10km</p><p>About This Event We hope to run on 14 February 2027.</p>',
+        },
+        excerpt: { rendered: '' },
+      },
+    ];
+
+    expect(parseActionAsiaPosts(posts, '2026-12-25')).toEqual([]);
+  });
+
+  it('restricts undated fallback parsing to the event header and rejects multi-digit day noise', () => {
+    const makePost = (slug: string, title: string, content: string) => ({
+      id: 1,
+      link: `https://actionasiaevents.com/${slug}/`,
+      slug,
+      title: { rendered: title },
+      content: { rendered: content },
+      excerpt: { rendered: '' },
+    });
+    const posts = [
+      makePost(
+        'hong-kong-trail-news-2027',
+        'Hong Kong Trail News 2027',
+        '<p>Start Location: Hong Kong. Welcome to our 2027 season preview.</p><p>About This Event We look back at the race on 14 February 2027.</p><p>More Events Lantau 50 - 20 March 2027</p>',
+      ),
+      makePost(
+        'hong-kong-code-race',
+        'Hong Kong Code Race 2027',
+        '<p>Event code 123 February 2027. Start Location: Hong Kong.</p>',
+      ),
+      makePost(
+        '2027-hong-kong-header-date',
+        'Hong Kong Header Date Race 2027',
+        '<p>Join us on 14 February 2027. Start Location: Hong Kong Distance: 10km</p><p>About This Event A Hong Kong road race.</p>',
+      ),
+    ];
+
+    const records = parseActionAsiaPosts(posts, '2026-12-25');
+
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({
+      id: 'hong-kong-header-date-race-2027',
+      name: { en: 'Hong Kong Header Date Race 2027' },
+      startDate: '2027-02-14',
+    });
+  });
+
   it('applies the default 30-day grace window and explicit minDate option', async () => {
     const { client } = createActionAsiaClient(() => ({
       status: 200,

@@ -235,6 +235,25 @@ describe('fetchHkmpRaces', () => {
     expect(englishOnly.officialUrl).toBe('https://www.hkmarathonpro.com/');
   });
 
+  it('falls back to the homepage when only PDF and percent-encoded Race Result links exist', () => {
+    const html = `<!DOCTYPE html><html><body><table>
+      <tr>
+        <td><span class="dddddw">18-04-2027</span></td>
+        <td><span class="Black_ENG_Name">HK PDF Only Road Race 2027</span></td>
+        <td>
+          <a href="Entry Form/2027/HK PDF Only_entry form.pdf">比賽詳情 / Race Details</a>
+          <a href="Race%20Result/2027/HK%20PDF%20Only_summary.html">官方網站 / Official Website</a>
+        </td>
+      </tr>
+    </table></body></html>`;
+
+    const records = parseHkmpScheduleHtml(html, '2026-12-25');
+
+    expect(records).toHaveLength(1);
+    expect(records[0]!.name).toEqual({ en: 'HK PDF Only Road Race 2027' });
+    expect(records[0]!.officialUrl).toBe('https://www.hkmarathonpro.com/');
+  });
+
   it.each([
     {
       label: 'HTTP 403',

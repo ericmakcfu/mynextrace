@@ -236,6 +236,8 @@ export class PoliteClient {
   async get(url: string, init: PoliteRequestInit = {}): Promise<PoliteResponse> {
     const parsedUrl = new URL(url);
     const hostname = parsedUrl.hostname.toLowerCase();
+    const decoder =
+      init.encoding !== undefined ? new TextDecoder(init.encoding) : undefined;
 
     const cached = await this.readCache(url);
     if (cached !== null) {
@@ -257,9 +259,9 @@ export class PoliteClient {
           headers,
           ...(init.signal !== undefined ? { signal: init.signal } : {}),
         });
-        if (init.encoding !== undefined) {
+        if (decoder !== undefined) {
           const buffer = await response.arrayBuffer();
-          body = new TextDecoder(init.encoding).decode(buffer);
+          body = decoder.decode(buffer);
         } else {
           body = await response.text();
         }
