@@ -242,40 +242,68 @@ function extractEventCards(html: string): HyroxCard[] {
 }
 
 const HYROX_SOLD_OUT_PATTERN = /\bsold\s*out\b|\bwaitlist\b/i;
-const HYROX_CLOSED_PATTERN =
-  /\bregistration\s*closed\b|\bentries\s*closed\b|\bclosed\b/i;
+const HYROX_CTA_CLOSED_PATTERN =
+  /\b(?:registration|entries|tickets?)\s*(?:is|are)?\s*closed\b|^closed$/i;
+const HYROX_BODY_CLOSED_PATTERN =
+  /\b(?:registration|entries|tickets?)\s*(?:is|are)?\s*closed\b/i;
 const HYROX_OPEN_PATTERN =
   /\bbuy\s*tickets?\b|\bregister\s*now\b|\btickets?\s*available\b|\bget\s*tickets?\b/i;
 const HYROX_UPCOMING_PATTERN =
   /\bfind\s*out\s*more\b|\bcoming\s*soon\b|\bpre[-\s]?register\b|\bnotify\s*me\b|\bticket\s*sales\s*start\s*soon\b/i;
+
+const HYROX_BADGE_PATTERN =
+  /<span\b[^>]*class\s*=\s*["'][^"']*\bbadge\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi;
 
 export function extractHyroxRegistration(
   articleHtml: string,
   officialUrl: string,
 ): RegistrationWindow {
   const withoutHeadings = articleHtml.replace(/<h2\b[\s\S]*?<\/h2>/gi, ' ');
-  const anchorTexts: string[] = [];
+  const ctaTexts: string[] = [];
   for (const match of withoutHeadings.matchAll(
     /<a\b[^>]*>([\s\S]*?)<\/a>/gi,
   )) {
     const text = stripHtmlTags(match[1] ?? '');
     if (text.length > 0) {
-      anchorTexts.push(text);
+      ctaTexts.push(text);
     }
   }
-  const cardText = stripHtmlTags(withoutHeadings);
-  const signalText = `${anchorTexts.join(' ')}\n${cardText}`;
+  for (const match of withoutHeadings.matchAll(HYROX_BADGE_PATTERN)) {
+    const text = stripHtmlTags(match[1] ?? '');
+    if (text.length > 0) {
+      ctaTexts.push(text);
+    }
+  }
+  const bodyText = stripHtmlTags(
+    withoutHeadings
+      .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' ')
+      .replace(HYROX_BADGE_PATTERN, ' '),
+  );
+  const ctaMatches = (pattern: RegExp): boolean =>
+    ctaTexts.some((text) => pattern.test(text));
 
-  if (HYROX_SOLD_OUT_PATTERN.test(signalText)) {
+  if (
+    ctaMatches(HYROX_SOLD_OUT_PATTERN) ||
+    HYROX_SOLD_OUT_PATTERN.test(bodyText)
+  ) {
     return { status: 'sold_out', url: officialUrl };
   }
-  if (HYROX_CLOSED_PATTERN.test(signalText)) {
+  if (
+    ctaMatches(HYROX_CTA_CLOSED_PATTERN) ||
+    HYROX_BODY_CLOSED_PATTERN.test(bodyText)
+  ) {
     return { status: 'closed' };
   }
-  if (HYROX_OPEN_PATTERN.test(signalText)) {
+  if (
+    ctaMatches(HYROX_OPEN_PATTERN) ||
+    HYROX_OPEN_PATTERN.test(bodyText)
+  ) {
     return { status: 'open', url: officialUrl };
   }
-  if (HYROX_UPCOMING_PATTERN.test(signalText)) {
+  if (
+    ctaMatches(HYROX_UPCOMING_PATTERN) ||
+    HYROX_UPCOMING_PATTERN.test(bodyText)
+  ) {
     return { status: 'upcoming', url: officialUrl };
   }
   return { status: 'unknown' };

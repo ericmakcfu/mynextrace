@@ -732,10 +732,17 @@ function normalizeOrganizerWebsiteUrl(rawHref: string): string | undefined {
   return trimmed;
 }
 
+function stripScriptAndStyleBlocks(html: string): string {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+}
+
 export function extractOfficialWebsiteUrl(html: string): string | undefined {
+  const sanitizedHtml = stripScriptAndStyleBlocks(html);
   const metadataRowPattern =
     /<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/gi;
-  for (const match of html.matchAll(metadataRowPattern)) {
+  for (const match of sanitizedHtml.matchAll(metadataRowPattern)) {
     const label = stripHtmlTags(match[1] ?? '');
     if (!/\bwebsite\b/i.test(label)) {
       continue;
@@ -747,7 +754,7 @@ export function extractOfficialWebsiteUrl(html: string): string | undefined {
       }
     }
   }
-  for (const anchor of extractHtmlAnchors(html)) {
+  for (const anchor of extractHtmlAnchors(sanitizedHtml)) {
     if (!VISIT_WEBSITE_TEXT_PATTERN.test(anchor.text)) {
       continue;
     }
@@ -760,7 +767,7 @@ export function extractOfficialWebsiteUrl(html: string): string | undefined {
 }
 
 function isOrganiserHandledHtml(html: string): boolean {
-  const text = stripHtmlTags(html).toLowerCase();
+  const text = stripHtmlTags(stripScriptAndStyleBlocks(html)).toLowerCase();
   return (
     /handled\s+by\s+the\s+organi[sz]er\s*,?\s*not\s+on\s+bibly/.test(text) ||
     /online\s+registration\s+on\s+bibly\s+will\s+be\s+enabled\s+once\s+the\s+organi[sz]er\s+joins/.test(

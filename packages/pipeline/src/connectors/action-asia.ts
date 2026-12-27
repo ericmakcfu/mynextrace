@@ -136,16 +136,54 @@ const ACTION_ASIA_UPCOMING_PATTERN =
 const ACTION_ASIA_REGISTRATION_ANCHOR_TEXT =
   /\b(?:register\s*now|online\s*(?:registration|entry)|sign\s*up\s*now|enter\s*now)\b|立即報名|網上報名/i;
 
+const ACTION_ASIA_EVENTBRITE_HOST_PATTERN =
+  /(?:^|\.)eventbrite\.[a-z]{2,}(?:\.[a-z]{2,})?$/;
+
+const ACTION_ASIA_SECTION_BOUNDARY =
+  /About\s+This\s+Event|More\s+Events|Share\s+This|<[^>]*\b(?:class|id)\s*=\s*["'][^"']*(?:about-event|more-events|share-this)[^"']*["'][^>]*>/i;
+
+const ACTION_ASIA_HEADER_BOUNDARY = /About\s+This\s+Event|More\s+Events|Share\s+This/i;
+
+function sliceActionAsiaEntryHtml(rawContentHtml: string): string {
+  const boundary = rawContentHtml.search(ACTION_ASIA_SECTION_BOUNDARY);
+  return boundary === -1 ? rawContentHtml : rawContentHtml.slice(0, boundary);
+}
+
+function sliceActionAsiaHeaderText(headerPlainText: string): string {
+  const boundary = headerPlainText.search(ACTION_ASIA_HEADER_BOUNDARY);
+  return boundary === -1
+    ? headerPlainText
+    : headerPlainText.slice(0, boundary);
+}
+
+function isTimingResultsUrl(url: URL): boolean {
+  const host = url.hostname.toLowerCase();
+  const isTimingHost =
+    host === 'raceresults.com.hk' ||
+    host.endsWith('.raceresults.com.hk') ||
+    host === 'racetimingsolutions.com' ||
+    host.endsWith('.racetimingsolutions.com');
+  if (!isTimingHost) {
+    return false;
+  }
+  if (host.startsWith('results.')) {
+    return true;
+  }
+  const path = url.pathname.toLowerCase();
+  return /(?:^|\/)(?:results?|leaderboards?|livecoverage)(?:\/|$)/.test(path);
+}
+
 function isKnownActionAsiaRegistrationHost(url: URL): boolean {
   const host = url.hostname.toLowerCase();
   const matchesDomain = (domain: string): boolean =>
     host === domain || host.endsWith(`.${domain}`);
   return (
     matchesDomain('active.com') ||
-    matchesDomain('raceresults.com.hk') ||
+    (matchesDomain('raceresults.com.hk') && !isTimingResultsUrl(url)) ||
     matchesDomain('raceroster.com') ||
-    host.includes('eventbrite.') ||
+    ACTION_ASIA_EVENTBRITE_HOST_PATTERN.test(host) ||
     matchesDomain('regonline.com') ||
+    (matchesDomain('racetimingsolutions.com') && !isTimingResultsUrl(url)) ||
     matchesDomain('itsyourrace.com')
   );
 }
@@ -154,15 +192,12 @@ export function extractActionAsiaRegistration(
   rawContentHtml: string,
   headerPlainText: string,
 ): RegistrationWindow {
+  const entryHtml = sliceActionAsiaEntryHtml(rawContentHtml);
   const rawAnchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
-  const anchorTexts: string[] = [];
   const candidateUrls: string[] = [];
-  for (const match of rawContentHtml.matchAll(rawAnchorPattern)) {
+  for (const match of entryHtml.matchAll(rawAnchorPattern)) {
     const attrs = match[1] ?? '';
     const visibleText = cleanText(match[2] ?? '');
-    if (visibleText.length > 0) {
-      anchorTexts.push(visibleText);
-    }
     const hrefMatch =
       /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(attrs);
     if (hrefMatch === null) {
@@ -185,6 +220,9 @@ export function extractActionAsiaRegistration(
     } catch {
       continue;
     }
+    if (isTimingResultsUrl(parsed)) {
+      continue;
+    }
     if (
       ACTION_ASIA_REGISTRATION_ANCHOR_TEXT.test(visibleText) ||
       isKnownActionAsiaRegistrationHost(parsed)
@@ -193,15 +231,9 @@ export function extractActionAsiaRegistration(
     }
   }
 
-  const entryBoundary = rawContentHtml.search(
-    /About\s+This\s+Event|More\s+Events|Share\s+This|class\s*=\s*["'][^"']*\b(?:about-event|more-events)\b/i,
-  );
-  const entryHtml =
-    entryBoundary === -1
-      ? rawContentHtml
-      : rawContentHtml.slice(0, entryBoundary);
   const entryText = htmlToPlainText(entryHtml);
-  const cueText = `${headerPlainText}\n${entryText}\n${anchorTexts.join(' ')}`;
+  const scopedHeader = sliceActionAsiaHeaderText(headerPlainText);
+  const cueText = `${scopedHeader}\n${entryText}`;
 
   if (ACTION_ASIA_SOLD_OUT_PATTERN.test(cueText)) {
     return { status: 'sold_out' };
@@ -501,7 +533,9 @@ export function parseActionAsiaPosts(
     }
 
     const rawContentHtml = readRenderedField(entry.content);
-    const plainContent = htmlToPlainText(rawContentHtml);
+    const plainContent = htmlToPlainText(
+      sliceActionAsiaEntryHtml(rawContentHtml),
+    );
     const header = extractEventHeader(plainContent);
     const scopeText = `${slug}\n${title}\n${header}`;
 

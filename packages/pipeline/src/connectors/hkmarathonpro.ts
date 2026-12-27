@@ -296,7 +296,7 @@ function isExcludedLink(candidate: LinkCandidate): boolean {
 const HKMP_SOLD_OUT_PATTERN =
   /已滿額|名額已滿|額滿|滿額|\b(?:sold\s*out|quota\s*full|entries?\s*full)\b/i;
 const HKMP_CLOSED_PATTERN =
-  /已截止|截止報名|報名截止|\bregistration\s*closed\b|\bentr(?:y|ies)\s*closed\b/i;
+  /已截止|截止報名(?!日期)|報名截止(?!日期)|\bregistration\s*closed\b|\bentr(?:y|ies)\s*closed\b/i;
 const HKMP_UPCOMING_PATTERN =
   /即將接受報名|即將開放報名|\bcoming\s*soon\b|\bopening\s*soon\b/i;
 const HKMP_REGISTRATION_LINK_LABEL =

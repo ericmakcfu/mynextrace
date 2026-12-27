@@ -271,6 +271,67 @@ describe('extractHyroxRegistration', () => {
     expect(extractHyroxRegistration(card(body), officialUrl)).toEqual(expected);
   });
 
+  it.each([
+    {
+      label: 'Open Division body copy',
+      body: '<p>Open Division</p>',
+    },
+    {
+      label: 'HYROX Open body copy',
+      body: '<p>HYROX Open</p>',
+    },
+    {
+      label: 'Closed course body copy',
+      body: '<p>Closed course</p>',
+    },
+    {
+      label: 'Closed venue body copy',
+      body: '<p>Closed venue</p>',
+    },
+  ])(
+    'resolves $label with an active Buy Tickets CTA to open',
+    ({ body }) => {
+      const html = card(
+        `${body}<a class="w-btn" href="${officialUrl}"><span class="w-btn-label">Buy Tickets</span></a>`,
+      );
+      expect(extractHyroxRegistration(html, officialUrl)).toEqual({
+        status: 'open',
+        url: officialUrl,
+      });
+    },
+  );
+
+  it.each([
+    {
+      label: 'qualified Registration Closed body copy',
+      body: '<p>Registration Closed</p>',
+    },
+    {
+      label: 'qualified Registration Closed body copy with an active CTA',
+      body:
+        `<p>Registration Closed</p>` +
+        `<a class="w-btn" href="${officialUrl}">Buy Tickets</a>`,
+    },
+    {
+      label: 'CTA labeled Closed',
+      body: `<a class="w-btn" href="${officialUrl}">Closed</a>`,
+    },
+    {
+      label: 'badge labeled Closed',
+      body: '<span class="badge">Closed</span>',
+    },
+  ])('resolves $label to closed', ({ body }) => {
+    expect(extractHyroxRegistration(card(body), officialUrl)).toEqual({
+      status: 'closed',
+    });
+  });
+
+  it('ignores bare closed words in body copy without an explicit closed cue', () => {
+    expect(
+      extractHyroxRegistration(card('<p>Closed course and closed venue</p>'), officialUrl),
+    ).toEqual({ status: 'unknown' });
+  });
+
   it('ignores status words inside the title heading link', () => {
     const articleHtml =
       '<h2><a href="https://hyrox.com/event/hyrox-test/">Sold Out HYROX Test</a></h2>' +

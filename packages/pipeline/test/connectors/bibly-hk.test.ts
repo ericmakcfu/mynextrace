@@ -918,6 +918,88 @@ describe('fetchBiblyHkRaces', () => {
     });
   });
 
+  it('extracts registration opensAt and closesAt from offers validFrom/validThrough', () => {
+    const html = sportsEventHtml({
+      name: 'Offer Window Race 2027',
+      description:
+        '10 Jan 2027 · Hong Kong. 10k. Race details and entry information on Bibly.',
+      startDate: '2027-01-10',
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: {
+        '@type': 'Place',
+        name: 'Hong Kong',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Hong Kong',
+          addressCountry: 'Hong Kong',
+        },
+      },
+      offers: [
+        {
+          '@type': 'Offer',
+          availability: 'https://schema.org/InStock',
+          validFrom: '2026-10-01T09:00:00+08:00',
+          validThrough: '2027-01-05T23:59:59+08:00',
+        },
+      ],
+      url: 'https://bibly.run/events/offer-window-race-2027',
+    });
+
+    const record = parseBiblyEventPageHtml(html, { verifiedAt: '2026-12-27' });
+
+    expect(record?.registration).toEqual({
+      status: 'open',
+      url: 'https://bibly.run/events/offer-window-race-2027',
+      opensAt: '2026-10-01T09:00:00+08:00',
+      closesAt: '2027-01-05T23:59:59+08:00',
+    });
+  });
+
+  it('ignores script and style blocks when extracting organizer URLs and handling status', () => {
+    const html = sportsEventHtml(
+      {
+        name: 'Script Noise Race 2027',
+        description:
+          '10 Jan 2027 · Hong Kong. 10k. Race details and entry information on Bibly.',
+        startDate: '2027-01-10',
+        eventStatus: 'https://schema.org/EventScheduled',
+        location: {
+          '@type': 'Place',
+          name: 'Hong Kong',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Hong Kong',
+            addressCountry: 'Hong Kong',
+          },
+        },
+        offers: [
+          {
+            '@type': 'Offer',
+            availability: 'https://schema.org/InStock',
+          },
+        ],
+        url: 'https://bibly.run/events/script-noise-race-2027',
+      },
+      `<script>
+         const banner = '<a href="https://evil.example.org/script-race">Visit race website</a>';
+         const copy = 'This event is handled by the organiser, not on Bibly.';
+       </script>
+       <style>
+         /* <dt>Website</dt><dd><a href="https://style.example.org/race">https://style.example.org/race</a></dd> */
+       </style>`,
+    );
+
+    expect(extractOfficialWebsiteUrl(html)).toBeUndefined();
+    const record = parseBiblyEventPageHtml(html, { verifiedAt: '2026-12-27' });
+    expect(record?.officialUrl).toBe(
+      'https://bibly.run/events/script-noise-race-2027',
+    );
+    expect(record?.registration).toEqual({
+      status: 'open',
+      url: 'https://bibly.run/events/script-noise-race-2027',
+    });
+  });
+
   it('preserves an offers.url registration link when supplied', () => {
     const html = sportsEventHtml({
       name: 'Offer URL Race 2027',

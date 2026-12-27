@@ -3,7 +3,11 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { fetchHkmpRaces, parseHkmpScheduleHtml } from '../../src/connectors/hkmarathonpro';
+import {
+  extractHkmpRegistration,
+  fetchHkmpRaces,
+  parseHkmpScheduleHtml,
+} from '../../src/connectors/hkmarathonpro';
 import { SourceParseError } from '../../src/connectors/errors';
 import {
   ComplianceBlockedError,
@@ -295,6 +299,40 @@ describe('fetchHkmpRaces', () => {
     expect(findByEnglishName(records, 'HK Unknown Race 2027').registration).toEqual({
       status: 'unknown',
     });
+  });
+
+  it('keeps registration open when a future registration closing date is stated', () => {
+    const rowHtml =
+      '<td><span class="Black_ENG_Name">HK Deadline Race 2027</span></td>' +
+      '<td><span>報名截止日期: 28-02-2027</span>' +
+      '<a href="https://go.fitz.hk/DEADLINE2027">網上報名 / Online Entry</a></td>';
+    expect(extractHkmpRegistration(rowHtml)).toEqual({
+      status: 'open',
+      url: 'https://go.fitz.hk/DEADLINE2027',
+    });
+  });
+
+  it('rejects PDF and Race Result links even when labeled as online entry', () => {
+    const html = `<!DOCTYPE html><html><body><table>
+      <tr>
+        <td><span class="dddddw">14-03-2027</span></td>
+        <td><span class="Black_ENG_Name">HK PDF Entry Race 2027</span></td>
+        <td><a href="Entry Form/2027/entry-form.pdf">網上報名 / Online Entry</a></td>
+      </tr>
+      <tr>
+        <td><span class="dddddw">21-03-2027</span></td>
+        <td><span class="Black_ENG_Name">HK Results Entry Race 2027</span></td>
+        <td><a href="Race%20Result/2027/summary.html">Online Entry</a></td>
+      </tr>
+    </table></body></html>`;
+
+    const records = parseHkmpScheduleHtml(html, '2026-12-25');
+
+    expect(records).toHaveLength(2);
+    for (const record of records) {
+      expect(record.registration).toEqual({ status: 'unknown' });
+      expect(record.officialUrl).toBe('https://www.hkmarathonpro.com/');
+    }
   });
 
   it('does not treat Full Marathon or 全馬 as sold out', () => {
