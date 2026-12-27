@@ -91,6 +91,11 @@ export interface PoliteClientOptions {
 export interface PoliteRequestInit {
   headers?: ConstructorParameters<typeof Headers>[0];
   signal?: AbortSignal;
+  /**
+   * Optional TextDecoder label (e.g. "big5") used to decode the response
+   * bytes when the source does not serve UTF-8. Omit to keep response.text().
+   */
+  encoding?: string;
 }
 
 export interface PoliteResponse {
@@ -231,6 +236,8 @@ export class PoliteClient {
   async get(url: string, init: PoliteRequestInit = {}): Promise<PoliteResponse> {
     const parsedUrl = new URL(url);
     const hostname = parsedUrl.hostname.toLowerCase();
+    const decoder =
+      init.encoding !== undefined ? new TextDecoder(init.encoding) : undefined;
 
     const cached = await this.readCache(url);
     if (cached !== null) {
@@ -252,7 +259,12 @@ export class PoliteClient {
           headers,
           ...(init.signal !== undefined ? { signal: init.signal } : {}),
         });
-        body = await response.text();
+        if (decoder !== undefined) {
+          const buffer = await response.arrayBuffer();
+          body = decoder.decode(buffer);
+        } else {
+          body = await response.text();
+        }
       } catch (error) {
         lastError = error;
         if (attempt >= this.maxRetries) {

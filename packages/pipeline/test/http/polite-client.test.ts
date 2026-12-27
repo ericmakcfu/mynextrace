@@ -14,7 +14,7 @@ import {
 
 interface MockResponse {
   status?: number;
-  body?: string;
+  body?: string | Uint8Array;
   headers?: Record<string, string>;
 }
 
@@ -73,6 +73,34 @@ describe('PoliteClient', () => {
     expect(response.fromCache).toBe(false);
     expect(harness.requests).toHaveLength(1);
     expect(harness.requests[0]!.headers['user-agent']).toBe(DEFAULT_USER_AGENT);
+  });
+
+  it('decodes responses using an explicit character encoding such as big5', async () => {
+    const big5Bytes = Buffer.from('rbu05LCoqdSqUbHAvHOqwA==', 'base64');
+    const harness = createHarness(() => ({
+      body: new Uint8Array(big5Bytes),
+      headers: { 'content-type': 'text/html; charset=big5' },
+    }));
+
+    const response = await harness.client.get('https://www.hkmarathonpro.com/', {
+      encoding: 'big5',
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toBe('香港馬拉松推廣社');
+  });
+
+  it('fails fast on an invalid encoding label without issuing requests or retries', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }));
+
+    await expect(
+      harness.client.get('https://www.hkmarathonpro.com/', {
+        encoding: 'not-a-real-encoding',
+      }),
+    ).rejects.toThrow(RangeError);
+
+    expect(harness.requests).toHaveLength(0);
+    expect(harness.sleeps).toEqual([]);
   });
 
   it('enforces a minimum 2s per-host delay and 3s for hyrox.com', async () => {
