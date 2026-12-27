@@ -2,6 +2,7 @@ import { ComplianceBlockedError } from '../http/polite-client';
 import {
   isHttpsUrl,
   isValidIsoDate,
+  isValidTimestamp,
   sourceRaceRecordSchema,
   type Category,
   type Discipline,
@@ -49,6 +50,8 @@ export interface ParseBiblyEventOptions {
 interface EventPageMetadata {
   surface?: string;
   categories: Category[];
+  officialWebsiteUrl?: string;
+  organiserHandled?: boolean;
 }
 
 interface BiblyListingData {
@@ -653,11 +656,127 @@ function extractSurfaceFromPageHtml(html: string): string | undefined {
   return undefined;
 }
 
+const VISIT_WEBSITE_TEXT_PATTERN =
+  /visit\s+(?:official\s+)?(?:race|event)\s+website|official\s+website/i;
+const EXCLUDED_ORGANIZER_HOSTS: ReadonlyArray<string> = [
+  'bibly.run',
+  'facebook.com',
+  'instagram.com',
+  'linkedin.com',
+  'twitter.com',
+  'x.com',
+  'wa.me',
+  'whatsapp.com',
+  'stripe.com',
+  'wixstatic.com',
+  'supabase.co',
+  'googleapis.com',
+  'gstatic.com',
+  'website-files.com',
+  'cloudflare.com',
+];
+const ASSET_FILE_EXTENSION_PATTERN =
+  /\.(?:png|jpe?g|gif|webp|svg|ico|bmp|tiff?|avif|heic|pdf)$/i;
+
+interface HtmlAnchor {
+  href: string;
+  text: string;
+}
+
+function extractHtmlAnchors(html: string): HtmlAnchor[] {
+  const anchors: HtmlAnchor[] = [];
+  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  for (const match of html.matchAll(anchorPattern)) {
+    const attrs = match[1] ?? '';
+    const hrefMatch =
+      /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(attrs);
+    if (hrefMatch === null) {
+      continue;
+    }
+    anchors.push({
+      href: (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? '').trim(),
+      text: stripHtmlTags(match[2] ?? ''),
+    });
+  }
+  return anchors;
+}
+
+function normalizeOrganizerWebsiteUrl(rawHref: string): string | undefined {
+  const trimmed = decodeHtmlEntities(rawHref).trim();
+  if (!isHttpsUrl(trimmed)) {
+    return undefined;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return undefined;
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    EXCLUDED_ORGANIZER_HOSTS.some(
+      (domain) => host === domain || host.endsWith(`.${domain}`),
+    )
+  ) {
+    return undefined;
+  }
+  let pathname = parsed.pathname;
+  try {
+    pathname = decodeURIComponent(pathname);
+  } catch {
+    // Keep the raw pathname if percent-decoding fails.
+  }
+  if (ASSET_FILE_EXTENSION_PATTERN.test(pathname)) {
+    return undefined;
+  }
+  return trimmed;
+}
+
+export function extractOfficialWebsiteUrl(html: string): string | undefined {
+  const metadataRowPattern =
+    /<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/gi;
+  for (const match of html.matchAll(metadataRowPattern)) {
+    const label = stripHtmlTags(match[1] ?? '');
+    if (!/\bwebsite\b/i.test(label)) {
+      continue;
+    }
+    for (const anchor of extractHtmlAnchors(match[2] ?? '')) {
+      const normalized = normalizeOrganizerWebsiteUrl(anchor.href);
+      if (normalized !== undefined) {
+        return normalized;
+      }
+    }
+  }
+  for (const anchor of extractHtmlAnchors(html)) {
+    if (!VISIT_WEBSITE_TEXT_PATTERN.test(anchor.text)) {
+      continue;
+    }
+    const normalized = normalizeOrganizerWebsiteUrl(anchor.href);
+    if (normalized !== undefined) {
+      return normalized;
+    }
+  }
+  return undefined;
+}
+
+function isOrganiserHandledHtml(html: string): boolean {
+  const text = stripHtmlTags(html).toLowerCase();
+  return (
+    /handled\s+by\s+the\s+organi[sz]er\s*,?\s*not\s+on\s+bibly/.test(text) ||
+    /online\s+registration\s+on\s+bibly\s+will\s+be\s+enabled\s+once\s+the\s+organi[sz]er\s+joins/.test(
+      text,
+    )
+  );
+}
+
 function extractEventPageMetadata(html: string): EventPageMetadata {
   const surface = extractSurfaceFromPageHtml(html);
+  const officialWebsiteUrl = extractOfficialWebsiteUrl(html);
   return {
     ...(surface !== undefined ? { surface } : {}),
     categories: extractCategoriesFromPageHtml(html),
+    ...(officialWebsiteUrl !== undefined ? { officialWebsiteUrl } : {}),
+    ...(isOrganiserHandledHtml(html) ? { organiserHandled: true } : {}),
   };
 }
 
@@ -744,16 +863,69 @@ function collectOfferAvailability(offers: unknown, out: string[]): void {
   }
 }
 
+function collectOfferNodes(
+  offers: unknown,
+  out: Array<Record<string, unknown>>,
+): void {
+  if (Array.isArray(offers)) {
+    for (const entry of offers) {
+      collectOfferNodes(entry, out);
+    }
+    return;
+  }
+  if (!isRecord(offers)) {
+    return;
+  }
+  out.push(offers);
+  if (offers.offers !== undefined) {
+    collectOfferNodes(offers.offers, out);
+  }
+}
+
 function parseRegistrationWindow(offers: unknown): RegistrationWindow {
   const availabilityValues: string[] = [];
   collectOfferAvailability(offers, availabilityValues);
+  let status: RegistrationStatus = 'unknown';
   for (const availability of availabilityValues) {
-    const status = mapAvailability(availability);
-    if (status !== undefined) {
-      return { status };
+    const mapped = mapAvailability(availability);
+    if (mapped !== undefined) {
+      status = mapped;
+      break;
     }
   }
-  return { status: 'unknown' };
+
+  const nodes: Array<Record<string, unknown>> = [];
+  collectOfferNodes(offers, nodes);
+  let url: string | undefined;
+  let opensAt: string | undefined;
+  let closesAt: string | undefined;
+  for (const node of nodes) {
+    if (url === undefined) {
+      const candidate = asNonEmptyString(node.url);
+      if (candidate !== undefined && isHttpsUrl(candidate)) {
+        url = candidate;
+      }
+    }
+    if (opensAt === undefined) {
+      const candidate = asNonEmptyString(node.validFrom);
+      if (candidate !== undefined && isValidTimestamp(candidate)) {
+        opensAt = candidate;
+      }
+    }
+    if (closesAt === undefined) {
+      const candidate = asNonEmptyString(node.validThrough);
+      if (candidate !== undefined && isValidTimestamp(candidate)) {
+        closesAt = candidate;
+      }
+    }
+  }
+
+  return {
+    status,
+    ...(url !== undefined ? { url } : {}),
+    ...(opensAt !== undefined ? { opensAt } : {}),
+    ...(closesAt !== undefined ? { closesAt } : {}),
+  };
 }
 
 function resolveOfficialUrl(
@@ -903,9 +1075,12 @@ function buildBiblyRaceRecord(
     options.metadata?.surface,
   );
 
+  const rawEventUrl =
+    asNonEmptyString(sportsEvent.url) ?? asNonEmptyString(sportsEvent['@id']);
+  const fallbackOfficialUrl = resolveOfficialUrl(rawEventUrl, options.sourceUrl);
   const officialUrl = resolveOfficialUrl(
-    asNonEmptyString(sportsEvent.url) ?? asNonEmptyString(sportsEvent['@id']),
-    options.sourceUrl,
+    options.metadata?.officialWebsiteUrl,
+    fallbackOfficialUrl,
   );
   if (officialUrl === undefined) {
     throw new SourceParseError(
@@ -914,14 +1089,25 @@ function buildBiblyRaceRecord(
     );
   }
 
-  const sourceUrl =
-    normalizeBiblyEventUrl(officialUrl) ??
+  const biblyEventUrl =
+    (rawEventUrl !== undefined ? normalizeBiblyEventUrl(rawEventUrl) : undefined) ??
     (options.sourceUrl !== undefined
       ? normalizeBiblyEventUrl(options.sourceUrl)
       : undefined);
+  const sourceUrl = biblyEventUrl;
   const baseId = buildBiblyBaseId(name.en, startDate, sourceUrl);
   const usedIds = options.usedIds ?? new Set<string>();
   const id = makeUniqueId(baseId, usedIds);
+
+  const registration = parseRegistrationWindow(sportsEvent.offers);
+  if (
+    registration.status !== 'unknown' &&
+    options.metadata?.organiserHandled !== true &&
+    registration.url === undefined &&
+    biblyEventUrl !== undefined
+  ) {
+    registration.url = biblyEventUrl;
+  }
 
   const record: SourceRaceRecord = {
     id,
@@ -935,7 +1121,7 @@ function buildBiblyRaceRecord(
     ...(endDate !== undefined ? { endDate } : {}),
     series: [],
     categories,
-    registration: parseRegistrationWindow(sportsEvent.offers),
+    registration,
     officialUrl,
     provenance: {
       sources: [BIBLY_HK_SOURCE_ID],

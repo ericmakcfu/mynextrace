@@ -90,7 +90,6 @@ describe('fetchHkmpRaces', () => {
       expect(record.countryCode).toBe('HK');
       expect(record.city).toEqual({ en: 'Hong Kong', 'zh-HK': '香港' });
       expect(record.series).toEqual(['hkmp']);
-      expect(record.registration).toEqual({ status: 'unknown' });
       expect(record.provenance).toEqual({
         sources: ['hkmarathonpro'],
         lastVerifiedAt: '2026-12-25',
@@ -143,6 +142,10 @@ describe('fetchHkmpRaces', () => {
           distanceKm: 10,
         },
       ],
+      registration: {
+        status: 'open',
+        url: 'https://go.fitz.hk/ST10K2027',
+      },
       officialUrl: 'https://go.fitz.hk/ST10K2027',
     });
 
@@ -233,6 +236,80 @@ describe('fetchHkmpRaces', () => {
       { name: { en: '30K' }, distanceKm: 30 },
     ]);
     expect(englishOnly.officialUrl).toBe('https://www.hkmarathonpro.com/');
+  });
+
+  it('extracts live registration status and online entry URL from schedule rows', () => {
+    const html = `<!DOCTYPE html><html><body><table>
+      <tr>
+        <td><span class="dddddw">10-01-2027</span></td>
+        <td><span class="Black_ENG_Name">HK Open Road Race 2027</span></td>
+        <td><a href="https://go.fitz.hk/OPEN2027">網上報名 / Online Entry</a></td>
+      </tr>
+      <tr>
+        <td><span class="dddddw">17-01-2027</span></td>
+        <td><span class="Black_ENG_Name">HK Full Marathon 2027</span></td>
+        <td><a href="https://go.fitz.hk/FULL2027">網上報名 / Online Entry</a></td>
+      </tr>
+      <tr>
+        <td><span class="dddddw">24-01-2027</span></td>
+        <td><span class="Black_ENG_Name">HK Sold Out Race 2027</span></td>
+        <td><a href="https://go.fitz.hk/SOLD2027">網上報名 / Online Entry</a> <span>已滿額</span></td>
+      </tr>
+      <tr>
+        <td><span class="dddddw">31-01-2027</span></td>
+        <td><span class="Black_ENG_Name">HK Closed Race 2027</span></td>
+        <td><span>報名已截止 Registration Closed</span></td>
+      </tr>
+      <tr>
+        <td><span class="dddddw">07-02-2027</span></td>
+        <td><span class="Black_ENG_Name">HK Coming Soon Race 2027</span></td>
+        <td><span>即將接受報名 / Coming Soon</span></td>
+      </tr>
+      <tr>
+        <td><span class="dddddw">14-02-2027</span></td>
+        <td><span class="Black_ENG_Name">HK Unknown Race 2027</span></td>
+        <td><span>Some details</span></td>
+      </tr>
+    </table></body></html>`;
+
+    const records = parseHkmpScheduleHtml(html, '2026-12-25');
+
+    expect(records).toHaveLength(6);
+    expect(findByEnglishName(records, 'HK Open Road Race 2027').registration).toEqual({
+      status: 'open',
+      url: 'https://go.fitz.hk/OPEN2027',
+    });
+    expect(findByEnglishName(records, 'HK Full Marathon 2027').registration).toEqual({
+      status: 'open',
+      url: 'https://go.fitz.hk/FULL2027',
+    });
+    expect(findByEnglishName(records, 'HK Sold Out Race 2027').registration).toEqual({
+      status: 'sold_out',
+    });
+    expect(findByEnglishName(records, 'HK Closed Race 2027').registration).toEqual({
+      status: 'closed',
+    });
+    expect(findByEnglishName(records, 'HK Coming Soon Race 2027').registration).toEqual({
+      status: 'upcoming',
+    });
+    expect(findByEnglishName(records, 'HK Unknown Race 2027').registration).toEqual({
+      status: 'unknown',
+    });
+  });
+
+  it('does not treat Full Marathon or 全馬 as sold out', () => {
+    const html = `<!DOCTYPE html><html><body><table>
+      <tr>
+        <td><span class="dddddw">21-02-2027</span></td>
+        <td><span class="Black_CHI_Race">香港全馬拉松 2027</span></td>
+        <td><span>Full Marathon</span></td>
+      </tr>
+    </table></body></html>`;
+
+    const records = parseHkmpScheduleHtml(html, '2026-12-25');
+
+    expect(records).toHaveLength(1);
+    expect(records[0]!.registration).toEqual({ status: 'unknown' });
   });
 
   it('falls back to the homepage when only PDF and percent-encoded Race Result links exist', () => {

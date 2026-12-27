@@ -3,7 +3,11 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { fetchHyroxRaces, HYROX_DEFAULT_CATEGORIES } from '../../src/connectors/hyrox';
+import {
+  extractHyroxRegistration,
+  fetchHyroxRaces,
+  HYROX_DEFAULT_CATEGORIES,
+} from '../../src/connectors/hyrox';
 import { SourceParseError } from '../../src/connectors/errors';
 import {
   ComplianceBlockedError,
@@ -75,7 +79,8 @@ describe('fetchHyroxRaces', () => {
       expect(record.discipline).toBe('hyrox');
       expect(record.series).toEqual(['hyrox']);
       expect(record.categories).toEqual(HYROX_DEFAULT_CATEGORIES);
-      expect(record.registration).toEqual({ status: 'unknown' });
+      expect(['open', 'upcoming']).toContain(record.registration.status);
+      expect(record.registration.url).toBe(record.officialUrl);
       expect(record.provenance).toEqual({
         sources: ['hyrox'],
         lastVerifiedAt: '2026-12-25',
@@ -93,6 +98,10 @@ describe('fetchHyroxRaces', () => {
       startDate: '2027-01-07',
       endDate: '2027-01-10',
       series: ['hyrox'],
+      registration: {
+        status: 'open',
+        url: 'https://hyrox.com/event/hyrox-hong-kong/',
+      },
       officialUrl: 'https://hyrox.com/event/hyrox-hong-kong/',
     });
 
@@ -104,6 +113,10 @@ describe('fetchHyroxRaces', () => {
       city: { en: 'Noida' },
       startDate: '2027-01-16',
       endDate: '2027-01-17',
+      registration: {
+        status: 'open',
+        url: 'https://hyrox.com/event/hyrox-noida/',
+      },
       officialUrl: 'https://hyrox.com/event/hyrox-noida/',
     });
 
@@ -113,6 +126,10 @@ describe('fetchHyroxRaces', () => {
       countryCode: 'FR',
       city: { en: 'Lyon' },
       startDate: '2027-05-16',
+      registration: {
+        status: 'upcoming',
+        url: 'https://hyrox.com/event/hyrox-youngstars-lyon-2/',
+      },
       officialUrl: 'https://hyrox.com/event/hyrox-youngstars-lyon-2/',
     });
     expect(lyon.endDate).toBeUndefined();
@@ -201,5 +218,66 @@ describe('fetchHyroxRaces', () => {
 
     expect(error).toBeInstanceOf(SourceParseError);
     expect((error as SourceParseError).sourceId).toBe('hyrox');
+  });
+});
+
+describe('extractHyroxRegistration', () => {
+  const officialUrl = 'https://hyrox.com/event/hyrox-test/';
+  const card = (body: string): string =>
+    `<div class="w-grid-item-h"><h2 class="w-post-elm post_title"><a href="${officialUrl}">HYROX Test</a></h2>${body}</div>`;
+
+  it.each([
+    {
+      label: 'Buy Tickets CTA',
+      body: `<a class="w-btn" href="${officialUrl}"><span class="w-btn-label">Buy Tickets</span></a>`,
+      expected: { status: 'open', url: officialUrl },
+    },
+    {
+      label: 'Register Now CTA',
+      body: `<a class="w-btn" href="${officialUrl}">Register now</a>`,
+      expected: { status: 'open', url: officialUrl },
+    },
+    {
+      label: 'Find out more CTA',
+      body: `<a class="w-btn" href="${officialUrl}"><span class="w-btn-label">Find out more</span></a>`,
+      expected: { status: 'upcoming', url: officialUrl },
+    },
+    {
+      label: 'coming soon badge',
+      body: '<span class="badge">Coming soon</span>',
+      expected: { status: 'upcoming', url: officialUrl },
+    },
+    {
+      label: 'sold out CTA',
+      body: `<a class="w-btn" href="${officialUrl}">Sold Out</a>`,
+      expected: { status: 'sold_out', url: officialUrl },
+    },
+    {
+      label: 'waitlist badge',
+      body: '<span class="badge">Waitlist</span>',
+      expected: { status: 'sold_out', url: officialUrl },
+    },
+    {
+      label: 'registration closed card',
+      body: '<span class="badge">Registration closed</span>',
+      expected: { status: 'closed' },
+    },
+    {
+      label: 'no registration cue',
+      body: '<span class="badge">7. Jan. 2027</span>',
+      expected: { status: 'unknown' },
+    },
+  ])('resolves $label', ({ body, expected }) => {
+    expect(extractHyroxRegistration(card(body), officialUrl)).toEqual(expected);
+  });
+
+  it('ignores status words inside the title heading link', () => {
+    const articleHtml =
+      '<h2><a href="https://hyrox.com/event/hyrox-test/">Sold Out HYROX Test</a></h2>' +
+      `<a class="w-btn" href="${officialUrl}">Find out more</a>`;
+    expect(extractHyroxRegistration(articleHtml, officialUrl)).toEqual({
+      status: 'upcoming',
+      url: officialUrl,
+    });
   });
 });

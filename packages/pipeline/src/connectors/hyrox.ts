@@ -2,6 +2,7 @@ import {
   isHttpsUrl,
   type Category,
   type LocalizedText,
+  type RegistrationWindow,
   type SourceRaceRecord,
 } from '../schema';
 import { parseHyroxDateValue } from './dates';
@@ -240,6 +241,46 @@ function extractEventCards(html: string): HyroxCard[] {
   return cards;
 }
 
+const HYROX_SOLD_OUT_PATTERN = /\bsold\s*out\b|\bwaitlist\b/i;
+const HYROX_CLOSED_PATTERN =
+  /\bregistration\s*closed\b|\bentries\s*closed\b|\bclosed\b/i;
+const HYROX_OPEN_PATTERN =
+  /\bbuy\s*tickets?\b|\bregister\s*now\b|\btickets?\s*available\b|\bget\s*tickets?\b/i;
+const HYROX_UPCOMING_PATTERN =
+  /\bfind\s*out\s*more\b|\bcoming\s*soon\b|\bpre[-\s]?register\b|\bnotify\s*me\b|\bticket\s*sales\s*start\s*soon\b/i;
+
+export function extractHyroxRegistration(
+  articleHtml: string,
+  officialUrl: string,
+): RegistrationWindow {
+  const withoutHeadings = articleHtml.replace(/<h2\b[\s\S]*?<\/h2>/gi, ' ');
+  const anchorTexts: string[] = [];
+  for (const match of withoutHeadings.matchAll(
+    /<a\b[^>]*>([\s\S]*?)<\/a>/gi,
+  )) {
+    const text = stripHtmlTags(match[1] ?? '');
+    if (text.length > 0) {
+      anchorTexts.push(text);
+    }
+  }
+  const cardText = stripHtmlTags(withoutHeadings);
+  const signalText = `${anchorTexts.join(' ')}\n${cardText}`;
+
+  if (HYROX_SOLD_OUT_PATTERN.test(signalText)) {
+    return { status: 'sold_out', url: officialUrl };
+  }
+  if (HYROX_CLOSED_PATTERN.test(signalText)) {
+    return { status: 'closed' };
+  }
+  if (HYROX_OPEN_PATTERN.test(signalText)) {
+    return { status: 'open', url: officialUrl };
+  }
+  if (HYROX_UPCOMING_PATTERN.test(signalText)) {
+    return { status: 'upcoming', url: officialUrl };
+  }
+  return { status: 'unknown' };
+}
+
 function parseHyroxCard(
   card: HyroxCard,
   verifiedAt: string,
@@ -340,7 +381,7 @@ function parseHyroxCard(
     ...(endDate !== undefined ? { endDate } : {}),
     series: [HYROX_SERIES],
     categories: mapDefaultCategories(),
-    registration: { status: 'unknown' },
+    registration: extractHyroxRegistration(article, officialUrl),
     officialUrl,
     provenance: {
       sources: [HYROX_SOURCE_ID],

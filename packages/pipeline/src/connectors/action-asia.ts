@@ -3,11 +3,17 @@ import {
   isValidIsoDate,
   sourceRaceRecordSchema,
   type Category,
+  type RegistrationWindow,
   type SourceRaceRecord,
 } from '../schema';
 import { buildIsoDate } from './dates';
 import { SourceParseError } from './errors';
-import { buildRaceId, makeUniqueId, stripHtmlTags } from './text';
+import {
+  buildRaceId,
+  decodeHtmlEntities,
+  makeUniqueId,
+  stripHtmlTags,
+} from './text';
 import {
   verificationDate,
   type ConnectorContext,
@@ -119,6 +125,97 @@ function htmlToPlainText(html: string): string {
       .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
       .replace(/<script\b[\s\S]*?<\/script>/gi, ' '),
   );
+}
+
+const ACTION_ASIA_SOLD_OUT_PATTERN =
+  /\b(?:sold\s*out|entries?\s*full|quota\s*full|race\s*is\s*full)\b|已滿額|名額已滿/i;
+const ACTION_ASIA_CLOSED_PATTERN =
+  /\b(?:registration\s*(?:is\s*)?closed|entr(?:y|ies)\s*(?:is|are)?\s*closed)\b|報名已截止|已截止報名/i;
+const ACTION_ASIA_UPCOMING_PATTERN =
+  /\b(?:entry\s*starts\s*soon|registration\s*opens?\s*soon|coming\s*soon|opening\s*soon)\b|即將開放報名|即將接受報名/i;
+const ACTION_ASIA_REGISTRATION_ANCHOR_TEXT =
+  /\b(?:register\s*now|online\s*(?:registration|entry)|sign\s*up\s*now|enter\s*now)\b|立即報名|網上報名/i;
+
+function isKnownActionAsiaRegistrationHost(url: URL): boolean {
+  const host = url.hostname.toLowerCase();
+  const matchesDomain = (domain: string): boolean =>
+    host === domain || host.endsWith(`.${domain}`);
+  return (
+    matchesDomain('active.com') ||
+    matchesDomain('raceresults.com.hk') ||
+    matchesDomain('raceroster.com') ||
+    host.includes('eventbrite.') ||
+    matchesDomain('regonline.com') ||
+    matchesDomain('itsyourrace.com')
+  );
+}
+
+export function extractActionAsiaRegistration(
+  rawContentHtml: string,
+  headerPlainText: string,
+): RegistrationWindow {
+  const rawAnchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  const anchorTexts: string[] = [];
+  const candidateUrls: string[] = [];
+  for (const match of rawContentHtml.matchAll(rawAnchorPattern)) {
+    const attrs = match[1] ?? '';
+    const visibleText = cleanText(match[2] ?? '');
+    if (visibleText.length > 0) {
+      anchorTexts.push(visibleText);
+    }
+    const hrefMatch =
+      /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(attrs);
+    if (hrefMatch === null) {
+      continue;
+    }
+    const rawHref = decodeHtmlEntities(
+      hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? '',
+    ).trim();
+    if (
+      rawHref.length === 0 ||
+      rawHref.startsWith('#') ||
+      /^(?:mailto|javascript|tel):/i.test(rawHref) ||
+      !isHttpsUrl(rawHref)
+    ) {
+      continue;
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(rawHref);
+    } catch {
+      continue;
+    }
+    if (
+      ACTION_ASIA_REGISTRATION_ANCHOR_TEXT.test(visibleText) ||
+      isKnownActionAsiaRegistrationHost(parsed)
+    ) {
+      candidateUrls.push(rawHref);
+    }
+  }
+
+  const entryBoundary = rawContentHtml.search(
+    /About\s+This\s+Event|More\s+Events|Share\s+This|class\s*=\s*["'][^"']*\b(?:about-event|more-events)\b/i,
+  );
+  const entryHtml =
+    entryBoundary === -1
+      ? rawContentHtml
+      : rawContentHtml.slice(0, entryBoundary);
+  const entryText = htmlToPlainText(entryHtml);
+  const cueText = `${headerPlainText}\n${entryText}\n${anchorTexts.join(' ')}`;
+
+  if (ACTION_ASIA_SOLD_OUT_PATTERN.test(cueText)) {
+    return { status: 'sold_out' };
+  }
+  if (ACTION_ASIA_CLOSED_PATTERN.test(cueText)) {
+    return { status: 'closed' };
+  }
+  if (candidateUrls.length > 0) {
+    return { status: 'open', url: candidateUrls[0]! };
+  }
+  if (ACTION_ASIA_UPCOMING_PATTERN.test(cueText)) {
+    return { status: 'upcoming' };
+  }
+  return { status: 'unknown' };
 }
 
 function readRenderedField(value: unknown): string {
@@ -403,7 +500,8 @@ export function parseActionAsiaPosts(
       );
     }
 
-    const plainContent = htmlToPlainText(readRenderedField(entry.content));
+    const rawContentHtml = readRenderedField(entry.content);
+    const plainContent = htmlToPlainText(rawContentHtml);
     const header = extractEventHeader(plainContent);
     const scopeText = `${slug}\n${title}\n${header}`;
 
@@ -458,7 +556,7 @@ export function parseActionAsiaPosts(
         : {}),
       series: [ACTION_ASIA_SERIES],
       categories,
-      registration: { status: 'unknown' },
+      registration: extractActionAsiaRegistration(rawContentHtml, header),
       officialUrl: link,
       provenance: {
         sources: [ACTION_ASIA_SOURCE_ID],

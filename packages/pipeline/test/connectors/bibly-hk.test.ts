@@ -7,6 +7,7 @@ import {
   BIBLY_HK_SOURCE_ID,
   BIBLY_HK_URL,
   biblyHkConnector,
+  extractOfficialWebsiteUrl,
   fetchBiblyHkRaces,
   parseBiblyEventPageHtml,
   parseBiblyHkListingHtml,
@@ -361,7 +362,10 @@ describe('fetchBiblyHkRaces', () => {
       endDate: '2027-01-17',
       venue: { en: 'AsiaWorld-Expo, HK' },
       categories: [],
-      registration: { status: 'open' },
+      registration: {
+        status: 'open',
+        url: 'https://bibly.run/events/hyrox-hong-kong-2027',
+      },
       officialUrl: 'https://bibly.run/events/hyrox-hong-kong-2027',
     });
 
@@ -370,6 +374,7 @@ describe('fetchBiblyHkRaces', () => {
       discipline: 'trail',
       venue: { en: '港島徑, HK' },
       categories: [{ name: { en: '50K' }, distanceKm: 50 }],
+      officialUrl: 'https://hike.greenpower.org.hk/eng/event-details',
     });
 
     const harbourHalf = findByEnglishName(records, 'Harbour Half Marathon 2027');
@@ -902,7 +907,116 @@ describe('fetchBiblyHkRaces', () => {
       const record = parseBiblyEventPageHtml(html, {
         verifiedAt: '2026-12-27',
       });
-      expect(record?.registration).toEqual({ status: testCase.expected });
+      expect(record?.registration).toEqual(
+        testCase.expected === 'unknown'
+          ? { status: 'unknown' }
+          : {
+              status: testCase.expected,
+              url: `https://bibly.run/events/offer-case-${index}-2027`,
+            },
+      );
+    });
+  });
+
+  it('preserves an offers.url registration link when supplied', () => {
+    const html = sportsEventHtml({
+      name: 'Offer URL Race 2027',
+      description:
+        '10 Jan 2027 · Hong Kong. 10k. Race details and entry information on Bibly.',
+      startDate: '2027-01-10',
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: {
+        '@type': 'Place',
+        name: 'Hong Kong',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Hong Kong',
+          addressCountry: 'Hong Kong',
+        },
+      },
+      offers: [
+        {
+          '@type': 'Offer',
+          availability: 'https://schema.org/InStock',
+          url: 'https://register.example.org/hk-10k-2027',
+        },
+      ],
+      url: 'https://bibly.run/events/offer-url-race-2027',
+    });
+
+    const record = parseBiblyEventPageHtml(html, { verifiedAt: '2026-12-27' });
+
+    expect(record?.registration).toEqual({
+      status: 'open',
+      url: 'https://register.example.org/hk-10k-2027',
+    });
+  });
+
+  it('extracts an organizer official website URL while keeping the Bibly event slug', () => {
+    const html = sportsEventHtml(
+      {
+        name: 'Organizer Hosted Race 2027',
+        description:
+          '10 Jan 2027 · Hong Kong. 10k. Race details and entry information on Bibly.',
+        startDate: '2027-01-10',
+        eventStatus: 'https://schema.org/EventScheduled',
+        location: {
+          '@type': 'Place',
+          name: 'Hong Kong',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Hong Kong',
+            addressCountry: 'Hong Kong',
+          },
+        },
+        url: 'https://bibly.run/events/organizer-hosted-race-2027',
+      },
+      `<a href="https://hike.greenpower.org.hk/eng/event-details" target="_blank" rel="noopener noreferrer">Visit race website</a>`,
+    );
+
+    const record = parseBiblyEventPageHtml(html, { verifiedAt: '2026-12-27' });
+
+    expect(record).toMatchObject({
+      id: 'organizer-hosted-race-2027',
+      officialUrl: 'https://hike.greenpower.org.hk/eng/event-details',
+      registration: { status: 'unknown' },
+    });
+  });
+
+  it('keeps organiser-handled Registration Coming Soon stubs as unknown while extracting the organizer URL', () => {
+    const phrases = [
+      'This event is handled by the organiser, not on Bibly.',
+      'Online registration on Bibly will be enabled once the organiser joins.',
+    ];
+    phrases.forEach((phrase, index) => {
+      const eventUrl = `https://bibly.run/events/organizer-stub-${index}-2027`;
+      const html = sportsEventHtml(
+        {
+          name: `Organizer Stub ${index} 2027`,
+          description:
+            '10 Jan 2027 · Hong Kong. 10k. Race details and entry information on Bibly.',
+          startDate: '2027-01-10',
+          eventStatus: 'https://schema.org/EventScheduled',
+          location: {
+            '@type': 'Place',
+            name: 'Hong Kong',
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: 'Hong Kong',
+              addressCountry: 'Hong Kong',
+            },
+          },
+          url: eventUrl,
+        },
+        `<p>${phrase}</p>
+         <span aria-disabled="true">Registration Coming Soon</span>
+         <a href="https://www.hk-trail-club.org/race" target="_blank">Visit official race website</a>`,
+      );
+
+      const record = parseBiblyEventPageHtml(html, { verifiedAt: '2026-12-27' });
+
+      expect(record?.registration).toEqual({ status: 'unknown' });
+      expect(record?.officialUrl).toBe('https://www.hk-trail-club.org/race');
     });
   });
 
@@ -1035,6 +1149,83 @@ describe('fetchBiblyHkRaces', () => {
       blockedUrl,
     ]);
     expect(sleeps).toEqual([2000, 2000]);
+  });
+
+  it('extracts only valid external organizer website URLs and rejects social/CDN links', () => {
+    const validHtml = `
+      <a href="https://hike.greenpower.org.hk/eng/event-details" target="_blank" rel="noopener noreferrer">
+        Visit race website <svg aria-hidden="true"></svg>
+      </a>`;
+    expect(extractOfficialWebsiteUrl(validHtml)).toBe(
+      'https://hike.greenpower.org.hk/eng/event-details',
+    );
+
+    expect(
+      extractOfficialWebsiteUrl(
+        '<a href="https://example.org/event">Visit official race website</a>',
+      ),
+    ).toBe('https://example.org/event');
+
+    expect(
+      extractOfficialWebsiteUrl(
+        '<dt>Website</dt><dd><a href="https://example.org/race">https://example.org/race</a></dd>',
+      ),
+    ).toBe('https://example.org/race');
+
+    const rejectedHrefs = [
+      'https://bibly.run/events/example-2027',
+      'https://www.facebook.com/example',
+      'https://instagram.com/example',
+      'https://www.linkedin.com/company/example',
+      'https://twitter.com/example',
+      'https://x.com/example',
+      'https://wa.me/85212345678',
+      'https://whatsapp.com/channel/example',
+      'https://checkout.stripe.com/pay/example',
+      'https://cdn.prod.website-files.com/example.jpg',
+      'https://abc.supabase.co/storage/v1/object/public/example.pdf',
+      'https://fonts.googleapis.com/css',
+      'https://www.gstatic.com/example.png',
+      'https://cdn.example.com/image.jpg',
+      'https://cdn.example.com/document.pdf',
+      'http://example.org/race',
+      'mailto:info@example.org',
+      'javascript:alert(1)',
+      '/relative/path',
+    ];
+    for (const href of rejectedHrefs) {
+      const html = `<a href="${href}">Visit race website</a>`;
+      expect(extractOfficialWebsiteUrl(html), href).toBeUndefined();
+    }
+  });
+
+  it('preserves Bibly fallback when no valid organizer website link is present', () => {
+    const html = sportsEventHtml(
+      {
+        name: 'Fallback Website Race 2027',
+        description:
+          '10 Jan 2027 · Hong Kong. 10k. Race details and entry information on Bibly.',
+        startDate: '2027-01-10',
+        eventStatus: 'https://schema.org/EventScheduled',
+        location: {
+          '@type': 'Place',
+          name: 'Hong Kong',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Hong Kong',
+            addressCountry: 'Hong Kong',
+          },
+        },
+        url: 'https://bibly.run/events/fallback-website-race-2027',
+      },
+      '<a href="https://www.facebook.com/example" target="_blank">Visit race website</a><a href="https://cdn.example.com/poster.pdf">Visit official race website</a>',
+    );
+
+    const record = parseBiblyEventPageHtml(html, { verifiedAt: '2026-12-27' });
+
+    expect(record?.officialUrl).toBe(
+      'https://bibly.run/events/fallback-website-race-2027',
+    );
   });
 
   it('throws SourceParseError on empty or broken listing markup from the fetch', async () => {
