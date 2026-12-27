@@ -4,6 +4,7 @@ import {
   sourceRaceRecordSchema,
   type Category,
   type LocalizedText,
+  type RegistrationWindow,
   type SourceRaceRecord,
 } from '../schema';
 import { buildIsoDate } from './dates';
@@ -292,6 +293,63 @@ function isExcludedLink(candidate: LinkCandidate): boolean {
   return false;
 }
 
+const HKMP_SOLD_OUT_PATTERN =
+  /已滿額|名額已滿|額滿|滿額|\b(?:sold\s*out|quota\s*full|entries?\s*full)\b/i;
+const HKMP_CLOSED_PATTERN =
+  /已截止|截止報名(?!日期)|報名截止(?!日期)|\bregistration\s*closed\b|\bentr(?:y|ies)\s*closed\b/i;
+const HKMP_UPCOMING_PATTERN =
+  /即將接受報名|即將開放報名|\bcoming\s*soon\b|\bopening\s*soon\b/i;
+const HKMP_REGISTRATION_LINK_LABEL =
+  /網上報名|線上報名|立即報名|\bonline\s*entry\b|\bregister\b/i;
+
+function findHkmpRegistrationUrl(blockHtml: string): string | undefined {
+  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  for (const match of blockHtml.matchAll(anchorPattern)) {
+    const attrs = match[1] ?? '';
+    const hrefMatch =
+      /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(attrs);
+    if (hrefMatch === null) {
+      continue;
+    }
+    const rawHref = decodeHtmlEntities(
+      hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? '',
+    ).trim();
+    if (!isHttpsUrl(rawHref)) {
+      continue;
+    }
+    const candidate: LinkCandidate = {
+      url: rawHref,
+      label: cleanText(match[2] ?? ''),
+    };
+    if (!HKMP_REGISTRATION_LINK_LABEL.test(candidate.label)) {
+      continue;
+    }
+    if (isExcludedLink(candidate)) {
+      continue;
+    }
+    return candidate.url;
+  }
+  return undefined;
+}
+
+export function extractHkmpRegistration(rowHtml: string): RegistrationWindow {
+  const rowText = cleanText(rowHtml);
+  if (HKMP_SOLD_OUT_PATTERN.test(rowText)) {
+    return { status: 'sold_out' };
+  }
+  if (HKMP_CLOSED_PATTERN.test(rowText)) {
+    return { status: 'closed' };
+  }
+  const entryUrl = findHkmpRegistrationUrl(rowHtml);
+  if (entryUrl !== undefined) {
+    return { status: 'open', url: entryUrl };
+  }
+  if (HKMP_UPCOMING_PATTERN.test(rowText)) {
+    return { status: 'upcoming' };
+  }
+  return { status: 'unknown' };
+}
+
 function resolveOfficialUrl(blocks: readonly string[]): string {
   const candidates = blocks.flatMap(extractLinkCandidates);
   let best: { url: string; score: number } | undefined;
@@ -459,7 +517,7 @@ export function parseHkmpScheduleHtml(
       startDate,
       series: [HKMP_SERIES],
       categories,
-      registration: { status: 'unknown' },
+      registration: extractHkmpRegistration(combined),
       officialUrl,
       provenance: {
         sources: [HKMP_SOURCE_ID],

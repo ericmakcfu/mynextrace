@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ACTION_ASIA_POSTS_URL,
+  extractActionAsiaRegistration,
   fetchActionAsiaRaces,
   parseActionAsiaPosts,
 } from '../../src/connectors/action-asia';
@@ -333,6 +334,46 @@ describe('fetchActionAsiaRaces', () => {
     });
   });
 
+  it('does not pollute registration status or URL with about-event or more-events markup', () => {
+    const makePost = (slug: string, title: string, content: string) => ({
+      id: 1,
+      link: `https://actionasiaevents.com/${slug}/`,
+      slug,
+      title: { rendered: title },
+      content: { rendered: content },
+      excerpt: { rendered: '' },
+    });
+    const posts = [
+      makePost(
+        '2027-hong-kong-recap-polluted',
+        'Hong Kong Recap Polluted 2027',
+        '<div class="event-meta"><p>Date: 14 March 2027 Start Location: Hong Kong Distance: 10km</p></div>' +
+          '<div class="about-event"><p>2025 race sold out</p></div>' +
+          '<div class="more-events"><a href="https://endurancecui.active.com/event-reg/select-race?e=123">Register now</a></div>',
+      ),
+      makePost(
+        '2027-hong-kong-active-entry',
+        'Hong Kong Active Entry 2027',
+        '<div class="event-meta"><p>Date: 14 March 2027 Start Location: Hong Kong Distance: 10km ' +
+          '<a href="https://endurancecui.active.com/event-reg/select-race?e=456">Register now</a></p></div>' +
+          '<div class="about-event"><p>2025 race sold out and registration closed</p></div>',
+      ),
+    ];
+
+    const records = parseActionAsiaPosts(posts, '2026-12-25');
+
+    expect(records).toHaveLength(2);
+    expect(
+      findByEnglishName(records, 'Hong Kong Recap Polluted 2027').registration,
+    ).toEqual({ status: 'unknown' });
+    expect(
+      findByEnglishName(records, 'Hong Kong Active Entry 2027').registration,
+    ).toEqual({
+      status: 'open',
+      url: 'https://endurancecui.active.com/event-reg/select-race?e=456',
+    });
+  });
+
   it('applies the default 30-day grace window and explicit minDate option', async () => {
     const { client } = createActionAsiaClient(() => ({
       status: 200,
@@ -441,4 +482,167 @@ describe('fetchActionAsiaRaces', () => {
       expect(sleeps).toEqual([]);
     },
   );
+});
+
+describe('extractActionAsiaRegistration', () => {
+  it('returns open with the external registration URL even when boilerplate says entry starts soon', () => {
+    const rawContentHtml = `
+      <div class="event-meta">
+        <p>Date: 20 Feb 2027 Entry starts soon</p>
+        <a href="https://endurancecui.active.com/event-reg/select-race?e=97251110">Register now</a>
+      </div>
+      <p>About This Event Early bird in effect. Entry starts soon.</p>`;
+    expect(
+      extractActionAsiaRegistration(
+        rawContentHtml,
+        'Date: 20 Feb 2027 Entry starts soon Register now',
+      ),
+    ).toEqual({
+      status: 'open',
+      url: 'https://endurancecui.active.com/event-reg/select-race?e=97251110',
+    });
+  });
+
+  it('accepts a known registration platform host even when the anchor text is generic', () => {
+    const rawContentHtml =
+      '<p><a href="https://www.eventbrite.hk/e/hk-trail-2027">Tickets here</a></p>';
+    expect(extractActionAsiaRegistration(rawContentHtml, 'Date: 14 Mar 2027')).toEqual({
+      status: 'open',
+      url: 'https://www.eventbrite.hk/e/hk-trail-2027',
+    });
+  });
+
+  it('gives explicit sold-out and closed cues priority over an active registration link', () => {
+    const link =
+      '<a href="https://endurancecui.active.com/event-reg/select-race?e=1">Register now</a>';
+    expect(
+      extractActionAsiaRegistration(
+        `<p>${link}</p>`,
+        'Date: 9 Jan 2027 Quota Full',
+      ),
+    ).toEqual({ status: 'sold_out' });
+    expect(
+      extractActionAsiaRegistration(
+        `<p>${link}</p>`,
+        'Date: 9 Jan 2027 報名已截止',
+      ),
+    ).toEqual({ status: 'closed' });
+    expect(
+      extractActionAsiaRegistration('<p>Entry Closed</p>', 'Date: 9 Jan 2027'),
+    ).toEqual({ status: 'closed' });
+    expect(
+      extractActionAsiaRegistration('<p>Sold out</p>', 'Date: 9 Jan 2027'),
+    ).toEqual({ status: 'sold_out' });
+  });
+
+  it('returns upcoming without an active CTA link and unknown with no cues', () => {
+    expect(
+      extractActionAsiaRegistration(
+        '<p>About This Event Details coming soon.</p>',
+        'Date: 14 Mar 2027 Entry starts soon',
+      ),
+    ).toEqual({ status: 'upcoming' });
+    expect(
+      extractActionAsiaRegistration(
+        '<p>About This Event Details.</p>',
+        'Date: 14 Mar 2027 Start Location: Hong Kong',
+      ),
+    ).toEqual({ status: 'unknown' });
+  });
+
+  it('ignores status cues inside historical race recap sections', () => {
+    const rawContentHtml =
+      '<div class="event-meta"><p>Date: 14 March 2027</p></div>' +
+      '<div class="about-event"><p>In 2024 this race sold out and registration closed early.</p></div>';
+    expect(
+      extractActionAsiaRegistration(rawContentHtml, 'Date: 14 Mar 2027'),
+    ).toEqual({ status: 'unknown' });
+  });
+
+  it('ignores registration anchors inside about-event, more-events, and share-this sections', () => {
+    const rawContentHtml =
+      '<div class="event-meta"><p>Date: 14 March 2027</p></div>' +
+      '<div class="about-event"><p>In 2024 this race sold out and registration closed.</p></div>' +
+      '<div class="more-events"><a href="https://endurancecui.active.com/event-reg/select-race?e=999">Register now</a></div>' +
+      '<div class="share-this"><a href="https://www.eventbrite.hk/e/other-race">Register now</a></div>';
+    expect(
+      extractActionAsiaRegistration(rawContentHtml, 'Date: 14 Mar 2027'),
+    ).toEqual({ status: 'unknown' });
+  });
+
+  it('does not use header text past literal section markers', () => {
+    const rawContentHtml =
+      '<div class="event-meta"><p>Date: 14 March 2027</p></div>';
+    expect(
+      extractActionAsiaRegistration(
+        rawContentHtml,
+        'Date: 14 Mar 2027 More Events Previous race sold out',
+      ),
+    ).toEqual({ status: 'unknown' });
+  });
+
+  it('matches Eventbrite hosts only on proper domain labels', () => {
+    expect(
+      extractActionAsiaRegistration(
+        '<a href="https://www.eventbrite.co.uk/e/hk-race-2027">Tickets</a>',
+        'Date: 14 Mar 2027',
+      ),
+    ).toEqual({
+      status: 'open',
+      url: 'https://www.eventbrite.co.uk/e/hk-race-2027',
+    });
+    for (const href of [
+      'https://myeventbrite.com/event/hk-race-2027',
+      'https://eventbrite.com.evil.example/event/hk-race-2027',
+    ]) {
+      expect(
+        extractActionAsiaRegistration(
+          `<a href="${href}">Tickets</a>`,
+          'Date: 14 Mar 2027',
+        ),
+        href,
+      ).toEqual({ status: 'unknown' });
+    }
+  });
+
+  it('rejects past-results links on timing hosts as registration URLs', () => {
+    for (const href of [
+      'https://results.raceresults.com.hk/2025/hk50',
+      'https://raceresults.com.hk/results/2025/hk50',
+      'https://raceresults.com.hk/leaderboard/2025',
+      'https://racetimingsolutions.com/livecoverage/2025',
+      'https://results.racetimingsolutions.com/2025',
+    ]) {
+      expect(
+        extractActionAsiaRegistration(
+          `<a href="${href}">Register now</a>`,
+          'Date: 14 Mar 2027',
+        ),
+        href,
+      ).toEqual({ status: 'unknown' });
+    }
+    expect(
+      extractActionAsiaRegistration(
+        '<a href="https://raceresults.com.hk/event/2027-hk50">Register now</a>',
+        'Date: 14 Mar 2027',
+      ),
+    ).toEqual({
+      status: 'open',
+      url: 'https://raceresults.com.hk/event/2027-hk50',
+    });
+  });
+
+  it('rejects malformed or unsafe registration anchors', () => {
+    for (const href of [
+      'http://endurancecui.active.com/event-reg/select-race?e=1',
+      'mailto:entry@actionasiaevents.com',
+      'javascript:alert(1)',
+      '#register',
+    ]) {
+      const rawContentHtml = `<a href="${href}">Register now</a>`;
+      expect(
+        extractActionAsiaRegistration(rawContentHtml, 'Date: 14 Mar 2027'),
+      ).toEqual({ status: 'unknown' });
+    }
+  });
 });
