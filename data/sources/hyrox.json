@@ -1,0 +1,3300 @@
+[
+  {
+    "id": "aia-hyrox-hong-kong-2027",
+    "name": {
+      "en": "AIA HYROX Hong Kong"
+    },
+    "discipline": "hyrox",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong"
+    },
+    "startDate": "2027-01-07",
+    "endDate": "2027-01-10",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-hong-kong/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "aia-hyrox-youngstars-hong-kong-2027",
+    "name": {
+      "en": "AIA HYROX Youngstars Hong Kong"
+    },
+    "discipline": "hyrox",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong"
+    },
+    "startDate": "2027-01-09",
+    "endDate": "2027-01-10",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-hong-kong/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "muscleblaze-hyrox-noida-2027",
+    "name": {
+      "en": "Muscleblaze Hyrox Noida"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "IN",
+    "city": {
+      "en": "Noida"
+    },
+    "startDate": "2027-01-16",
+    "endDate": "2027-01-17",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-noida/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "creapure-hyrox-manchester-2027",
+    "name": {
+      "en": "Creapure HYROX Manchester"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "GB",
+    "city": {
+      "en": "Manchester"
+    },
+    "startDate": "2027-01-20",
+    "endDate": "2027-01-31",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-manchester/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "byd-hyrox-osaka-2027",
+    "name": {
+      "en": "BYD HYROX Osaka"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "JP",
+    "city": {
+      "en": "Osaka"
+    },
+    "startDate": "2027-01-21",
+    "endDate": "2027-01-25",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/byd-hyrox-osaka/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-amsterdam-2027",
+    "name": {
+      "en": "HYROX Amsterdam"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "NL",
+    "city": {
+      "en": "Amsterdam"
+    },
+    "startDate": "2027-01-22",
+    "endDate": "2027-01-31",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-amsterdam/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-youngstars-amsterdam-2027",
+    "name": {
+      "en": "HYROX Youngstars Amsterdam"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "NL",
+    "city": {
+      "en": "Amsterdam"
+    },
+    "startDate": "2027-01-23",
+    "endDate": "2027-01-24",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-amsterdam/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-verona-2027",
+    "name": {
+      "en": "HYROX Verona"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "IT",
+    "city": {
+      "en": "Verona"
+    },
+    "startDate": "2027-01-28",
+    "endDate": "2027-01-31",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-verona/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "lucis-hyrox-toulouse-2027",
+    "name": {
+      "en": "LUCIS HYROX TOULOUSE"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "FR",
+    "city": {
+      "en": "Toulouse"
+    },
+    "startDate": "2027-02-03",
+    "endDate": "2027-02-07",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-toulouse-s26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "byd-hyrox-auckland-2027",
+    "name": {
+      "en": "BYD HYROX Auckland"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "NZ",
+    "city": {
+      "en": "Auckland"
+    },
+    "startDate": "2027-02-04",
+    "endDate": "2027-02-07",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-auckland/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-bilbao-2027",
+    "name": {
+      "en": "HYROX Bilbao"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "ES",
+    "city": {
+      "en": "Bilbao"
+    },
+    "startDate": "2027-02-05",
+    "endDate": "2027-02-07",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-bilbao/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-youngstars-toulouse-2027",
+    "name": {
+      "en": "HYROX Youngstars Toulouse"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "FR",
+    "city": {
+      "en": "Toulouse"
+    },
+    "startDate": "2027-02-06",
+    "endDate": "2027-02-07",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-toulouse/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "byd-hyrox-bangkok-2027",
+    "name": {
+      "en": "BYD HYROX Bangkok"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "TH",
+    "city": {
+      "en": "Bangkok"
+    },
+    "startDate": "2027-02-11",
+    "endDate": "2027-02-14",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-bangkok/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "creapure-hyrox-chicago-2027",
+    "name": {
+      "en": "Creapure HYROX Chicago"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Chicago"
+    },
+    "startDate": "2027-02-11",
+    "endDate": "2027-02-15",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-chicago-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-basel-2027",
+    "name": {
+      "en": "HYROX Basel"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "CH",
+    "city": {
+      "en": "Basel"
+    },
+    "startDate": "2027-02-12",
+    "endDate": "2027-02-14",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-basel/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-cancun-2027",
+    "name": {
+      "en": "HYROX Cancun"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "MX",
+    "city": {
+      "en": "Cancún"
+    },
+    "startDate": "2027-02-17",
+    "endDate": "2027-02-21",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-cancun/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "dafi-hyrox-katowice-2027",
+    "name": {
+      "en": "DAFI HYROX KATOWICE"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "PL",
+    "city": {
+      "en": "Katowice"
+    },
+    "startDate": "2027-02-19",
+    "endDate": "2027-02-21",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-katowice/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "intersport-hyrox-vienna-2027",
+    "name": {
+      "en": "INTERSPORT HYROX Vienna"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "AT",
+    "city": {
+      "en": "Vienna"
+    },
+    "startDate": "2027-02-19",
+    "endDate": "2027-02-21",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-vienna/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "inbody-hyrox-phoenix-2027",
+    "name": {
+      "en": "InBody HYROX Phoenix"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Phoenix"
+    },
+    "startDate": "2027-02-25",
+    "endDate": "2027-02-28",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/inbody-hyrox-phoenix-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "zhongan-hyrox-shanghai-2027",
+    "name": {
+      "en": "ZhongAn HYROX Shanghai"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "CN",
+    "city": {
+      "en": "Shanghai"
+    },
+    "startDate": "2027-02-26",
+    "endDate": "2027-02-28",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-shanghai/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-mechelen-2027",
+    "name": {
+      "en": "HYROX Mechelen"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "BE",
+    "city": {
+      "en": "Mechelen"
+    },
+    "startDate": "2027-03-03",
+    "endDate": "2027-03-07",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-mechelen/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "aia-hyrox-hanoi-2027",
+    "name": {
+      "en": "AIA HYROX Hanoi"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "VN",
+    "city": {
+      "en": "Hanoi"
+    },
+    "startDate": "2027-03-06",
+    "endDate": "2027-03-07",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-hanoi/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-santiago-2027",
+    "name": {
+      "en": "HYROX Santiago"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "CL",
+    "city": {
+      "en": "Santiago"
+    },
+    "startDate": "2027-03-06",
+    "endDate": "2027-03-07",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-santiago/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-glasgow-2027",
+    "name": {
+      "en": "HYROX Glasgow"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "GB",
+    "city": {
+      "en": "Glasgow"
+    },
+    "startDate": "2027-03-10",
+    "endDate": "2027-03-14",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-glasgow-2/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-taipei-2027",
+    "name": {
+      "en": "HYROX Taipei"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "TW",
+    "city": {
+      "en": "Taipei"
+    },
+    "startDate": "2027-03-12",
+    "endDate": "2027-03-14",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-taipei/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "myfitnesspal-hyrox-las-vegas-2027",
+    "name": {
+      "en": "myfitnesspal HYROX Las Vegas"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Las Vegas"
+    },
+    "startDate": "2027-03-12",
+    "endDate": "2027-03-14",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-las-vegas-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "fitness-park-hyrox-madrid-2027",
+    "name": {
+      "en": "Fitness Park HYROX Madrid"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "ES",
+    "city": {
+      "en": "Madrid"
+    },
+    "startDate": "2027-03-17",
+    "endDate": "2027-03-21",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-madrid/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-buenos-aires-2027",
+    "name": {
+      "en": "HYROX Buenos Aires"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "AR",
+    "city": {
+      "en": "Buenos Aires"
+    },
+    "startDate": "2027-03-19",
+    "endDate": "2027-03-21",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-buenos-aires/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-guadalajara-2027",
+    "name": {
+      "en": "HYROX Guadalajara"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "MX",
+    "city": {
+      "en": "Guadalajara"
+    },
+    "startDate": "2027-03-19",
+    "endDate": "2027-03-21",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-guadalajara/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "biotherm-hyrox-copenhagen-2027",
+    "name": {
+      "en": "BIOTHERM HYROX Copenhagen"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "DK",
+    "city": {
+      "en": "Copenhagen"
+    },
+    "startDate": "2027-03-25",
+    "endDate": "2027-03-28",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-copenhagen/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "virgin-active-hyrox-cape-town-2027",
+    "name": {
+      "en": "Virgin Active HYROX Cape Town ||"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "ZA",
+    "city": {
+      "en": "Cape Town"
+    },
+    "startDate": "2027-03-25",
+    "endDate": "2027-03-28",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/virgin-active-hyrox-cape-town/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "sweatpals-hyrox-miami-beach-2027",
+    "name": {
+      "en": "Sweatpals HYROX Miami Beach"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Miami Beach"
+    },
+    "startDate": "2027-03-26",
+    "endDate": "2027-03-28",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/sweat-pals-hyrox-miami-beach-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-youngstars-miami-beach-2027",
+    "name": {
+      "en": "HYROX Youngstars Miami Beach"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Miami Beach"
+    },
+    "startDate": "2027-03-27",
+    "endDate": "2027-03-28",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-miami-beach/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "byd-hyrox-brisbane-2027",
+    "name": {
+      "en": "BYD HYROX Brisbane"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "AU",
+    "city": {
+      "en": "Brisbane"
+    },
+    "startDate": "2027-03-31",
+    "endDate": "2027-04-05",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-brisbane/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "academy-hyrox-houston-2027",
+    "name": {
+      "en": "Academy HYROX Houston"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Houston"
+    },
+    "startDate": "2027-04-01",
+    "endDate": "2027-04-04",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-houston-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "decathlon-hyrox-rotterdam-2027",
+    "name": {
+      "en": "Decathlon HYROX Rotterdam"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "NL",
+    "city": {
+      "en": "Rotterdam"
+    },
+    "startDate": "2027-04-01",
+    "endDate": "2027-04-04",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-rotterdam/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-bari-2027",
+    "name": {
+      "en": "HYROX Bari"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "IT",
+    "city": {
+      "en": "Bari"
+    },
+    "startDate": "2027-04-02",
+    "endDate": "2027-04-04",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-bari/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-youngstars-houston-2027",
+    "name": {
+      "en": "HYROX Youngstars Houston"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Houston"
+    },
+    "startDate": "2027-04-03",
+    "endDate": "2027-04-04",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-houston/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "medicover-sport-hyrox-warsaw-2027",
+    "name": {
+      "en": "MEDICOVER SPORT HYROX WARSAW"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "PL",
+    "city": {
+      "en": "Warsaw"
+    },
+    "startDate": "2027-04-07",
+    "endDate": "2027-04-11",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-warsaw-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "all-inclusive-fitness-hyrox-cologne-2027",
+    "name": {
+      "en": "all inclusive Fitness HYROX Cologne"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "DE",
+    "city": {
+      "en": "Cologne"
+    },
+    "startDate": "2027-04-08",
+    "endDate": "2027-04-11",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/all-inclusive-fitness-hyrox-cologne/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "maybelline-hyrox-paris-grand-palais-2027",
+    "name": {
+      "en": "MAYBELLINE HYROX PARIS GRAND PALAIS"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "FR",
+    "city": {
+      "en": "Paris"
+    },
+    "startDate": "2027-04-08",
+    "endDate": "2027-04-12",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-paris-grand-palais-s26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-malaga-2027",
+    "name": {
+      "en": "HYROX Málaga"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "ES",
+    "city": {
+      "en": "Málaga"
+    },
+    "startDate": "2027-04-15",
+    "endDate": "2027-04-18",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-malaga/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-helsinki-ii-2027",
+    "name": {
+      "en": "HYROX HELSINKI II"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "FI",
+    "city": {
+      "en": "Helsinki"
+    },
+    "startDate": "2027-04-16",
+    "endDate": "2027-04-18",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-helsinki/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-monterrey-2027",
+    "name": {
+      "en": "HYROX Monterrey"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "MX",
+    "city": {
+      "en": "Monterrey"
+    },
+    "startDate": "2027-04-16",
+    "endDate": "2027-04-18",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-monterrey/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "jr-central-hyrox-nagoya-2027",
+    "name": {
+      "en": "JR Central HYROX Nagoya"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "JP",
+    "city": {
+      "en": "Nagoya"
+    },
+    "startDate": "2027-04-16",
+    "endDate": "2027-04-18",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-nagoya/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "biotherm-hyrox-ottawa-2027",
+    "name": {
+      "en": "BIOTHERM HYROX Ottawa"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "CA",
+    "city": {
+      "en": "Ottawa"
+    },
+    "startDate": "2027-04-21",
+    "endDate": "2027-04-25",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-ottawa-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "factor-hyrox-atlanta-2027",
+    "name": {
+      "en": "Factor_ HYROX Atlanta"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Atlanta"
+    },
+    "startDate": "2027-04-23",
+    "endDate": "2027-04-25",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/factor_-hyrox-atlanta/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-youngstars-atlanta-2027",
+    "name": {
+      "en": "HYROX Youngstars Atlanta"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Atlanta"
+    },
+    "startDate": "2027-04-24",
+    "endDate": "2027-04-25",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-atlanta/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "original-source-hyrox-london-olympia-2027",
+    "name": {
+      "en": "Original Source HYROX London Olympia"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "GB",
+    "city": {
+      "en": "London"
+    },
+    "startDate": "2027-04-24",
+    "endDate": "2027-05-02",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-london-olympia-2/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-krakow-2027",
+    "name": {
+      "en": "HYROX KRAKÓW"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "PL",
+    "city": {
+      "en": "Kraków"
+    },
+    "startDate": "2027-05-07",
+    "endDate": "2027-05-09",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-krakow-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-minneapolis-2027",
+    "name": {
+      "en": "HYROX Minneapolis"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Minneapolis"
+    },
+    "startDate": "2027-05-07",
+    "endDate": "2027-05-09",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-minneapolis-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-sao-paulo-2027",
+    "name": {
+      "en": "HYROX São Paulo"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "BR",
+    "city": {
+      "en": "São Paulo"
+    },
+    "startDate": "2027-05-08",
+    "endDate": "2027-05-09",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-sao-paulo/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-lyon-2027",
+    "name": {
+      "en": "HYROX LYON"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "FR",
+    "city": {
+      "en": "Lyon"
+    },
+    "startDate": "2027-05-12",
+    "endDate": "2027-05-16",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-lyon-s26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "byd-hyrox-incheon-2027",
+    "name": {
+      "en": "BYD HYROX Incheon"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "KR",
+    "city": {
+      "en": "Incheon"
+    },
+    "startDate": "2027-05-13",
+    "endDate": "2027-05-16",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-incheon/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "eos-fitness-hyrox-san-diego-2027",
+    "name": {
+      "en": "EōS Fitness HYROX San Diego"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "San Diego"
+    },
+    "startDate": "2027-05-13",
+    "endDate": "2027-05-16",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-san-diego-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "aia-hyrox-singapore-2027",
+    "name": {
+      "en": "AIA HYROX SINGAPORE"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "SG",
+    "city": {
+      "en": "Singapore"
+    },
+    "startDate": "2027-05-14",
+    "endDate": "2027-05-16",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-singapore-2/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-youngstars-lyon-2027",
+    "name": {
+      "en": "HYROX Youngstars Lyon"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "FR",
+    "city": {
+      "en": "Lyon"
+    },
+    "startDate": "2027-05-16",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-lyon-2/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-bengaluru-2027",
+    "name": {
+      "en": "Hyrox Bengaluru"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "IN",
+    "city": {
+      "en": "Bengaluru"
+    },
+    "startDate": "2027-05-19",
+    "endDate": "2027-05-23",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-bengaluru/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-cardiff-2027",
+    "name": {
+      "en": "HYROX Cardiff"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "GB",
+    "city": {
+      "en": "Cardiff"
+    },
+    "startDate": "2027-05-20",
+    "endDate": "2027-05-29",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-cardiff-2/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "gillette-hyrox-berlin-2027",
+    "name": {
+      "en": "Gillette HYROX Berlin"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "DE",
+    "city": {
+      "en": "Berlin"
+    },
+    "startDate": "2027-05-21",
+    "endDate": "2027-05-30",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/gillette-hyrox-berlin/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "the-feed-hyrox-portland-2027",
+    "name": {
+      "en": "The Feed HYROX Portland"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "US",
+    "city": {
+      "en": "Portland"
+    },
+    "startDate": "2027-05-21",
+    "endDate": "2027-05-23",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-portland-26-27/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "bbva-hyrox-leon-2027",
+    "name": {
+      "en": "BBVA HYROX LEON"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "MX",
+    "city": {
+      "en": "León"
+    },
+    "startDate": "2027-05-22",
+    "endDate": "2027-05-23",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/bbva-hyrox-leon/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-rimini-2027",
+    "name": {
+      "en": "HYROX Rimini"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "IT",
+    "city": {
+      "en": "Rimini"
+    },
+    "startDate": "2027-05-27",
+    "endDate": "2027-05-30",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/cisalfa-hyrox-rimini/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-riga-2027",
+    "name": {
+      "en": "HYROX RIGA"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "LV",
+    "city": {
+      "en": "Riga"
+    },
+    "startDate": "2027-05-28",
+    "endDate": "2027-05-30",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-riga/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "hyrox-youngstars-berlin-2027",
+    "name": {
+      "en": "HYROX Youngstars Berlin"
+    },
+    "discipline": "hyrox",
+    "region": "global",
+    "countryCode": "DE",
+    "city": {
+      "en": "Berlin"
+    },
+    "startDate": "2027-05-29",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/hyrox-youngstars-berlin/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "puma-hyrox-world-championships-hong-kong-2027",
+    "name": {
+      "en": "PUMA HYROX World Championships Hong Kong"
+    },
+    "discipline": "hyrox",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong"
+    },
+    "startDate": "2027-06-10",
+    "endDate": "2027-06-13",
+    "series": [
+      "hyrox"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "HYROX Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Singles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Doubles"
+        }
+      },
+      {
+        "name": {
+          "en": "HYROX Pro Doubles"
+        }
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hyrox.com/event/puma-hyrox-world-championships-hong-kong/",
+    "provenance": {
+      "sources": [
+        "hyrox"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]

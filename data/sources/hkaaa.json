@@ -1,0 +1,69 @@
+[
+  {
+    "id": "hong-kong-trail-running-uphill-challenge-2026",
+    "name": {
+      "en": "Hong Kong Trail Running (Uphill) Challenge 2026",
+      "zh-HK": "香港山路(攀升)挑戰賽2026"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-12-06",
+    "series": [
+      "hkaaa"
+    ],
+    "categories": [],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hkaaa.com/en/contest/contestlist",
+    "provenance": {
+      "sources": [
+        "hkaaa"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "asics-hong-kong-half-marathon-championships-2026",
+    "name": {
+      "en": "ASICS Hong Kong Half-Marathon Championships 2026",
+      "zh-HK": "ASICS香港半馬拉松錦標賽2026"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-12-13",
+    "series": [
+      "hkaaa"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Half-Marathon"
+        },
+        "distanceKm": 21.1
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://hkaaa.com/en/contest/contestlist",
+    "provenance": {
+      "sources": [
+        "hkaaa"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "standard-chartered-hong-kong-marathon-2026",
+    "name": {
+      "en": "Standard Chartered Hong Kong Marathon 2026",
+      "zh-HK": "渣打香港馬拉松2026"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Covering public roads in HK Island, Kowloon and New Territories",
+      "zh-HK": "覆蓋香港島、九龍和新界的公路"
+    },
+    "startDate": "2026-01-18",
+    "series": [
+      "hk-m-mark"
+    ],
+    "categories": [],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://www.hkmarathon.com",
+    "provenance": {
+      "sources": [
+        "hk-m-mark"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]
