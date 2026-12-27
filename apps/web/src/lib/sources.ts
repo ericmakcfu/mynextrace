@@ -20,7 +20,7 @@ export const SOURCE_TIERS: readonly SourceTier[] = [
   'excluded',
 ];
 
-export const AUDITED_SOURCES_LAST_VERIFIED = '2026-12-24';
+export const AUDITED_SOURCES_LAST_VERIFIED = '2026-12-27';
 
 export const AUDITED_SOURCES: readonly AuditedSource[] = [
   {
@@ -77,9 +77,9 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
       'zh-HK': '失敗即關閉',
     },
     findings: {
-      en: 'hyrox.com/robots.txt (HTTP 200): User-agent: *, Content-Signal: search=yes,ai-train=no,use=reference, Allow: /. https://hyrox.com/find-my-race/ returned HTTP 200 clean HTML with no Cloudflare challenge and advertises WordPress REST API. Deterministic non-AI-training factual indexing complies with search=yes / use=reference.',
+      en: 'hyrox.com/robots.txt (HTTP 200): User-agent: *, Content-Signal: search=yes,ai-train=no,use=reference, Allow: /. https://hyrox.com/find-my-race/ returned HTTP 200 clean HTML with no Cloudflare challenge. Deterministic non-AI-training factual indexing complies with search=yes / use=reference.',
       'zh-HK':
-        'hyrox.com/robots.txt（HTTP 200）：User-agent: *、Content-Signal: search=yes,ai-train=no,use=reference、Allow: /。https://hyrox.com/find-my-race/ 回傳 HTTP 200 正常 HTML，無 Cloudflare 挑戰，並提供 WordPress REST API。非 AI 訓練用途的確定性事實索引符合 search=yes / use=reference。',
+        'hyrox.com/robots.txt（HTTP 200）：User-agent: *、Content-Signal: search=yes,ai-train=no,use=reference、Allow: /。https://hyrox.com/find-my-race/ 回傳 HTTP 200 正常 HTML，無 Cloudflare 挑戰。非 AI 訓練用途的確定性事實索引符合 search=yes / use=reference。',
     },
     rules: {
       en: '>= 3s between requests; fail closed to manual-curated if a WAF challenge ever appears.',
@@ -90,25 +90,121 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
   {
     id: 'hkaaa',
     name: 'HKAAA',
-    host: 'hkaaa.com',
+    host: 'hkaaa.com/{en,tc}/contest/contestlist',
     scope: {
-      en: 'Hong Kong official athletics & road races',
-      'zh-HK': '香港官方田徑及路跑賽事',
+      en: 'Hong Kong official & sanctioned road/trail races',
+      'zh-HK': '香港官方及認可路跑／越野賽事',
     },
-    tier: 'manual-curated',
+    tier: 'automated',
     tierNote: {
-      en: 'candidate for automated post-MVP',
-      'zh-HK': 'MVP 後可考慮自動化',
+      en: 'fail-closed',
+      'zh-HK': '失敗即關閉',
     },
     findings: {
-      en: 'hkaaa.com/robots.txt (HTTP 200): User-agent: *, Content-Signal: search=yes,ai-train=no,use=reference, Allow: /.',
+      en: 'hkaaa.com/robots.txt (HTTP 200): User-agent: *, Content-Signal: search=yes,ai-train=no,use=reference, Allow: /. Public Next.js SSR pages embed structured bilingual competition JSON (Road Races, Trail Races, Cross Country Races).',
       'zh-HK':
-        'hkaaa.com/robots.txt（HTTP 200）：User-agent: *、Content-Signal: search=yes,ai-train=no,use=reference、Allow: /。',
+        'hkaaa.com/robots.txt（HTTP 200）：User-agent: *、Content-Signal: search=yes,ai-train=no,use=reference、Allow: /。公開 Next.js SSR 頁面內嵌結構化雙語比賽 JSON（Road Races、Trail Races、Cross Country Races）。',
     },
     rules: {
-      en: 'MVP curates key HKAAA road races in data/manual/hk/; revisit automated connector after verifying stable calendar HTML structure.',
+      en: '>= 2s between requests (only 2 SSR pages: en + tc); filter out track & field and race walking; never fetch participant results.',
       'zh-HK':
-        'MVP 階段以 data/manual/hk/ 人手整理主要 HKAAA 路跑賽；待確認日曆 HTML 結構穩定後再研究自動連接器。',
+        '每次請求間隔 >= 2 秒（僅 2 個 SSR 頁面：en + tc）；篩走田徑及競走項目；絕不抓取參賽者成績。',
+    },
+  },
+  {
+    id: 'bibly-hk',
+    name: 'Bibly (Hong Kong)',
+    host: 'bibly.run/races/country/hong-kong',
+    scope: {
+      en: 'Hong Kong primary race registration portal',
+      'zh-HK': '香港主要賽事報名平台',
+    },
+    tier: 'automated',
+    tierNote: {
+      en: 'fail-closed',
+      'zh-HK': '失敗即關閉',
+    },
+    findings: {
+      en: 'bibly.run/robots.txt (HTTP 200): User-agent: *, Allow: / (explicitly disallows /api/, /account, /auth/, /organiser/, /receipt/, etc.). Public HK listing page and /events/* pages embed schema.org/ItemList and schema.org/SportsEvent JSON-LD.',
+      'zh-HK':
+        'bibly.run/robots.txt（HTTP 200）：User-agent: *、Allow: /（明確禁止 /api/、/account、/auth/、/organiser/、/receipt/ 等）。公開香港列表頁及 /events/* 頁面內嵌 schema.org/ItemList 及 schema.org/SportsEvent JSON-LD。',
+    },
+    rules: {
+      en: '>= 2s between requests; fetch only public /races/country/hong-kong and /events/* pages; strictly obey all Disallow rules.',
+      'zh-HK':
+        '每次請求間隔 >= 2 秒；僅抓取公開的 /races/country/hong-kong 及 /events/* 頁面；嚴格遵守所有 Disallow 規則。',
+    },
+  },
+  {
+    id: 'duv-hk',
+    name: 'DUV (Hong Kong Calendar)',
+    host: 'statistik.d-u-v.org/calendar.php?country=HKG',
+    scope: {
+      en: 'Hong Kong ultra & trail calendar',
+      'zh-HK': '香港超馬及越野賽日曆',
+    },
+    tier: 'automated',
+    tierNote: {
+      en: 'strict Crawl-delay: 20',
+      'zh-HK': '嚴格遵守 Crawl-delay: 20',
+    },
+    findings: {
+      en: 'robots.txt (HTTP 200): User-agent: *, Crawl-delay: 20, Allow: /*.php, Disallow: /resubmit_event.php. Single calendar page per year returns upcoming HK ultra/trail events (eventdetail.php).',
+      'zh-HK':
+        'robots.txt（HTTP 200）：User-agent: *、Crawl-delay: 20、Allow: /*.php、Disallow: /resubmit_event.php。每個年度單一賽事日曆頁回傳即將舉行的香港超馬／越野賽事（eventdetail.php）。',
+    },
+    rules: {
+      en: 'Enforce >= 20s per-host delay in PoliteClient; fetch calendar listing pages only, never participant result tables or /resubmit_event.php.',
+      'zh-HK':
+        '在 PoliteClient 強制執行每主機 >= 20 秒延遲；僅抓取日曆列表頁，絕不抓取參賽者成績表或 /resubmit_event.php。',
+    },
+  },
+  {
+    id: 'hkmarathonpro',
+    name: 'HK Marathon Promotion Society (HKMP)',
+    host: 'hkmarathonpro.com',
+    scope: {
+      en: 'Hong Kong primary local road race organizer',
+      'zh-HK': '香港主要本地路跑主辦機構',
+    },
+    tier: 'automated',
+    tierNote: {
+      en: 'fail-closed',
+      'zh-HK': '失敗即關閉',
+    },
+    findings: {
+      en: 'First-party race organizer website (robots.txt HTTP 404, no restrictions; homepage returns HTTP 200 Big5 HTML with upcoming race schedule).',
+      'zh-HK':
+        '第一方賽事主辦機構網站（robots.txt HTTP 404，無限制；首頁回傳 HTTP 200 Big5 HTML，附即將舉行的賽事時間表）。',
+    },
+    rules: {
+      en: 'Single homepage fetch per run (>= 2s delay); extract objective schedule facts only, ignore winner/result links.',
+      'zh-HK':
+        '每次執行僅抓取一次首頁（>= 2 秒延遲）；僅擷取客觀賽程資料，忽略得獎／成績連結。',
+    },
+  },
+  {
+    id: 'action-asia',
+    name: 'Action Asia Events',
+    host: 'actionasiaevents.com',
+    scope: {
+      en: 'Hong Kong primary trail & road race organizer',
+      'zh-HK': '香港主要越野及路跑主辦機構',
+    },
+    tier: 'automated',
+    tierNote: {
+      en: 'fail-closed',
+      'zh-HK': '失敗即關閉',
+    },
+    findings: {
+      en: 'robots.txt (HTTP 200): User-agent: *, Disallow: /wp-admin/, clean WordPress sitemap (post-sitemap.xml) and public WordPress pages.',
+      'zh-HK':
+        'robots.txt（HTTP 200）：User-agent: *、Disallow: /wp-admin/，清晰的 WordPress 網站地圖（post-sitemap.xml）及公開 WordPress 頁面。',
+    },
+    rules: {
+      en: '>= 2s between requests; filter strictly to Hong Kong road/trail events; extract objective event facts only.',
+      'zh-HK':
+        '每次請求間隔 >= 2 秒；嚴格篩選香港路跑／越野賽事；僅擷取客觀賽事資料。',
     },
   },
   {
@@ -128,30 +224,6 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
     rules: {
       en: 'Maintained in data/manual/global/wmm.yaml.',
       'zh-HK': '維護於 data/manual/global/wmm.yaml。',
-    },
-  },
-  {
-    id: 'duv',
-    name: 'DUV',
-    host: 'statistik.d-u-v.org',
-    scope: {
-      en: 'Global & HK ultra/trail calendar',
-      'zh-HK': '全球及香港超馬／越野賽日曆',
-    },
-    tier: 'manual-curated',
-    tierNote: {
-      en: 'post-MVP candidate',
-      'zh-HK': 'MVP 後候選',
-    },
-    findings: {
-      en: 'robots.txt (HTTP 200): User-agent: *, Crawl-delay: 20, Allow: /*.php, Disallow: /resubmit_event.php.',
-      'zh-HK':
-        'robots.txt（HTTP 200）：User-agent: *、Crawl-delay: 20、Allow: /*.php、Disallow: /resubmit_event.php。',
-    },
-    rules: {
-      en: 'Deferred past MVP; any future connector must enforce >= 20s Crawl-delay and exclude participant results.',
-      'zh-HK':
-        'MVP 後再考慮；任何日後連接器必須遵守 >= 20 秒 Crawl-delay，並排除參賽者成績。',
     },
   },
   {
@@ -217,18 +289,41 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
     },
   },
   {
+    id: 'startline-hk',
+    name: 'Startline.hk',
+    host: 'startline.hk',
+    scope: {
+      en: 'Hong Kong curated race calendar',
+      'zh-HK': '香港精選賽事日曆',
+    },
+    tier: 'link-only',
+    findings: {
+      en: 'Third-party curated calendar compilation.',
+      'zh-HK': '第三方精選賽事日曆彙編。',
+    },
+    rules: {
+      en: 'Do not scrape or bulk-copy; rely on primary organizers and registration portals instead.',
+      'zh-HK':
+        '絕不抓取或大量複製；請改用主要主辦機構及報名平台資料。',
+    },
+  },
+  {
     id: 'racetimingsolutions-rts',
     name: 'RaceTimingSolutions (RTS)',
-    host: 'racetimingsolutions.com',
+    host: 'results.racetimingsolutions.com',
     scope: {
       en: 'Hong Kong timing & results',
       'zh-HK': '香港計時及成績',
     },
     tier: 'excluded',
+    tierNote: {
+      en: 'results/leaderboards',
+      'zh-HK': '成績／排行榜',
+    },
     findings: {
-      en: 'Results/leaderboard paths protected by Cloudflare Bot Management and contain participant PII/results.',
+      en: 'Results/leaderboard subdomain and /leaderboard*/ /livecoverage* paths are protected by Cloudflare Bot Management / robots.txt Disallow and contain participant PII/results. (Main upcoming event links & raceresults.com.hk/event/* deferred to Wave 2 audit.)',
       'zh-HK':
-        '成績／排行榜路徑受 Cloudflare Bot Management 保護，並包含參賽者個人資料／成績。',
+        '成績／排行榜子網域及 /leaderboard*／/livecoverage* 路徑受 Cloudflare Bot Management／robots.txt Disallow 保護，並包含參賽者個人資料／成績。（主要即將舉行賽事連結及 raceresults.com.hk/event/* 延後至 Wave 2 審核。）',
     },
     rules: {
       en: 'Never scrape results/leaderboards or bypass Cloudflare.',

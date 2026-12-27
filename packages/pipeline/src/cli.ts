@@ -58,17 +58,21 @@ export interface CliDependencies {
   warn?: (message: string) => void;
 }
 
+const sourceChoices = [...SOURCE_IDS, 'all'];
+const sourceChoicesUsage = sourceChoices.join('|');
+const sourceChoicesError = `${SOURCE_IDS.join(', ')}, or all`;
+
 const usageText = [
   'Usage: tsx packages/pipeline/src/cli.ts merge [--check] [--root <dir>]',
-  '       tsx packages/pipeline/src/cli.ts fetch [--source <utmb|hk-m-mark|hyrox|all>] [--out-dir <dir>] [--root <dir>] [--allow-drop]',
+  `       tsx packages/pipeline/src/cli.ts fetch [--source <${sourceChoicesUsage}>] [--out-dir <dir>] [--root <dir>] [--allow-drop]`,
 ].join('\n');
 
 function parseSource(value: string): FetchSource {
-  if (value === 'all' || value === 'utmb' || value === 'hk-m-mark' || value === 'hyrox') {
-    return value;
+  if (value === 'all' || (SOURCE_IDS as readonly string[]).includes(value)) {
+    return value as FetchSource;
   }
   throw new Error(
-    `Unsupported source "${value}". Expected utmb, hk-m-mark, hyrox, or all.`,
+    `Unsupported source "${value}". Expected ${sourceChoicesError}.`,
   );
 }
 
@@ -107,14 +111,14 @@ function parseArgs(args: readonly string[], defaultRoot: string): CliOptions {
     } else if (arg === '--source') {
       const value = args[index + 1];
       if (value === undefined) {
-        throw new Error('--source requires utmb, hk-m-mark, hyrox, or all');
+        throw new Error(`--source requires ${sourceChoicesError}`);
       }
       index += 1;
       source = parseSource(value);
     } else if (arg.startsWith('--source=')) {
       const value = arg.slice('--source='.length);
       if (value.length === 0) {
-        throw new Error('--source requires utmb, hk-m-mark, hyrox, or all');
+        throw new Error(`--source requires ${sourceChoicesError}`);
       }
       source = parseSource(value);
     } else if (arg === '--out-dir') {

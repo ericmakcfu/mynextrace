@@ -23,6 +23,11 @@ on:
           - utmb
           - hk-m-mark
           - hyrox
+          - hkaaa
+          - duv-hk
+          - bibly-hk
+          - hkmarathonpro
+          - action-asia
 
 permissions:
   contents: write

@@ -1,7 +1,15 @@
 import type { PoliteClient } from '../http/polite-client';
 import type { SourceRaceRecord } from '../schema';
 
-export type SourceId = 'utmb' | 'hk-m-mark' | 'hyrox';
+export type SourceId =
+  | 'utmb'
+  | 'hk-m-mark'
+  | 'hyrox'
+  | 'hkaaa'
+  | 'duv-hk'
+  | 'bibly-hk'
+  | 'hkmarathonpro'
+  | 'action-asia';
 
 export interface ConnectorContext {
   client: PoliteClient;

@@ -8,6 +8,7 @@ import {
   ComplianceBlockedError,
   DEFAULT_MIN_DELAY_MS,
   DEFAULT_USER_AGENT,
+  DUV_MIN_DELAY_MS,
   PoliteClient,
   PoliteHttpError,
 } from '../../src/http/polite-client';
@@ -115,6 +116,33 @@ describe('PoliteClient', () => {
 
     expect(DEFAULT_MIN_DELAY_MS).toBe(2000);
     expect(harness.sleeps).toEqual([2000, 2000, 3000]);
+  });
+
+  it('enforces a minimum 20s per-host delay for statistik.d-u-v.org', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }));
+
+    await harness.client.get(
+      'https://statistik.d-u-v.org/calendar.php?country=HKG&year=2027',
+    );
+    await harness.client.get(
+      'https://statistik.d-u-v.org/calendar.php?country=HKG&year=2028',
+    );
+
+    expect(DUV_MIN_DELAY_MS).toBe(20000);
+    expect(harness.sleeps).toEqual([20000]);
+  });
+
+  it('does not allow configured host delays to lower compliance floors', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }), {
+      hostDelaysMs: { 'statistik.d-u-v.org': 10, 'hyrox.com': 10 },
+    });
+
+    await harness.client.get('https://statistik.d-u-v.org/calendar.php?year=2027');
+    await harness.client.get('https://statistik.d-u-v.org/calendar.php?year=2028');
+    await harness.client.get('https://hyrox.com/find-my-race/');
+    await harness.client.get('https://hyrox.com/find-my-race/?page=2');
+
+    expect(harness.sleeps).toEqual([20000, 3000]);
   });
 
   it('honors a configured higher minimum delay', async () => {
