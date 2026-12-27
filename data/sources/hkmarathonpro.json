@@ -63,7 +63,8 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "open",
+      "url": "https://go.fitz.hk/ST10K2027"
     },
     "officialUrl": "https://go.fitz.hk/ST10K2027",
     "provenance": {

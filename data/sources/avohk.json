@@ -1,0 +1,48 @@
+[
+  {
+    "id": "china-coast-marathon-2027-and-half-marathon-2027",
+    "name": {
+      "en": "China Coast Marathon 2027 AND Half Marathon"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Sai Kung Country Park"
+    },
+    "startDate": "2027-02-21",
+    "series": [
+      "avohk"
+    ],
+    "categories": [
+      {
+        "name": {
+          "en": "Half Marathon"
+        },
+        "distanceKm": 21.0975
+      },
+      {
+        "name": {
+          "en": "Marathon"
+        },
+        "distanceKm": 42.195
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "url": "https://in.njuko.com/china-coast-marathon-andhalf-marathon-2027-1790859464018?currentPage=select-competition"
+    },
+    "officialUrl": "https://avohk.org/index.php/2026/11/15/china-coast-marathon-2027-and-half-marathon-online-entry-live/",
+    "provenance": {
+      "sources": [
+        "avohk"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]

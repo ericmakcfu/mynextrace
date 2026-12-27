@@ -1,0 +1,608 @@
+[
+  {
+    "id": "hong-kong-island-coastal-trail-challenge-2026-27-2026",
+    "name": {
+      "en": "Hong Kong Island Coastal Trail Challenge 2026/27",
+      "zh-HK": "香港島環島徑挑戰 2026/27"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Hong Kong Island"
+    },
+    "startDate": "2026-11-16",
+    "endDate": "2027-03-31",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "7K"
+        },
+        "distanceKm": 7
+      },
+      {
+        "name": {
+          "en": "13K"
+        },
+        "distanceKm": 13
+      },
+      {
+        "name": {
+          "en": "62K"
+        },
+        "distanceKm": 62
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-03-30",
+      "url": "https://www.raceresults.com.hk/event/487"
+    },
+    "officialUrl": "https://coastaltrailchallenge.hk/racing-category/?lang=en",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "altra-king-of-the-hills-mountain-marathon-series-2026-27-2026",
+    "name": {
+      "en": "ALTRA King of the Hills Mountain Marathon Series 2026/27",
+      "zh-HK": "山野之王系列賽 2026/27"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-11-29",
+    "endDate": "2027-04-04",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "14K"
+        },
+        "distanceKm": 14
+      },
+      {
+        "name": {
+          "en": "16.9K"
+        },
+        "distanceKm": 16.9
+      },
+      {
+        "name": {
+          "en": "19.4K"
+        },
+        "distanceKm": 19.4
+      },
+      {
+        "name": {
+          "en": "19.52K"
+        },
+        "distanceKm": 19.52
+      },
+      {
+        "name": {
+          "en": "31.2K"
+        },
+        "distanceKm": 31.2
+      },
+      {
+        "name": {
+          "en": "35K"
+        },
+        "distanceKm": 35
+      },
+      {
+        "name": {
+          "en": "39.6K"
+        },
+        "distanceKm": 39.6
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-04-01",
+      "url": "https://www.raceresults.com.hk/event/483"
+    },
+    "officialUrl": "https://www.seyonasia.com/koth.php",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "four-sacred-beasts-2026",
+    "name": {
+      "en": "Four Sacred Beasts 2027",
+      "zh-HK": "四神記 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2026-12-20",
+    "endDate": "2027-03-31",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "10K"
+        },
+        "distanceKm": 10
+      },
+      {
+        "name": {
+          "en": "20K"
+        },
+        "distanceKm": 20
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-26",
+      "url": "https://www.raceresults.com.hk/event/474"
+    },
+    "officialUrl": "https://www.raceresults.com.hk/event/474",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "2026-27-2027",
+    "name": {
+      "en": "2026-27東區文化節：森活在東區-港島東郊野漫遊",
+      "zh-HK": "2026-27東區文化節：森活在東區-港島東郊野漫遊"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "港島東",
+      "zh-HK": "港島東"
+    },
+    "startDate": "2027-01-10",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "3K"
+        },
+        "distanceKm": 3
+      },
+      {
+        "name": {
+          "en": "5K"
+        },
+        "distanceKm": 5
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-01-04",
+      "url": "https://www.raceresults.com.hk/event/501"
+    },
+    "officialUrl": "https://www.easterncf.com/tc/event/2027/10012027",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "lions-clubs-peak-runner-emperio-shum-wan-shan-2027",
+    "name": {
+      "en": "Lions Clubs Peak Runner Emperio Shum Wan Shan 2027",
+      "zh-HK": "獅子會高峰對決帝鋒沈雲山 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "觀塘",
+      "zh-HK": "觀塘"
+    },
+    "startDate": "2027-01-30",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "2.6K"
+        },
+        "distanceKm": 2.6
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-01-21",
+      "url": "https://www.raceresults.com.hk/event/500"
+    },
+    "officialUrl": "https://www.thepeakrunner.com/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "four-trails-mini-2027",
+    "name": {
+      "en": "FOUR Trails MINI 2027",
+      "zh-HK": "迷你四徑 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-01-31",
+    "endDate": "2027-04-25",
+    "series": [],
+    "categories": [],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-04-18",
+      "url": "https://www.raceresults.com.hk/event/495"
+    },
+    "officialUrl": "https://www.fourtrailsmini.com/en/home/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "protrek-cny-goat-tour-2027",
+    "name": {
+      "en": "PROTREK CNY Goat Tour",
+      "zh-HK": "羊初三越野賽"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Hok Tau Reservoir BBQ Site 6",
+      "zh-HK": "鶴藪水塘燒烤場6號"
+    },
+    "startDate": "2027-02-08",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "11.4K"
+        },
+        "distanceKm": 11.4
+      },
+      {
+        "name": {
+          "en": "16.5K"
+        },
+        "distanceKm": 16.5
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-04",
+      "url": "https://www.raceresults.com.hk/event/496"
+    },
+    "officialUrl": "https://www.wildtrekhk.com/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "the-wonders-of-tai-mo-shan-charity-race-2027",
+    "name": {
+      "en": "The Wonders of Tai Mo Shan Charity Race 2027",
+      "zh-HK": "「大帽山之美」慈善越野跑比賽 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tai Mo Shan",
+      "zh-HK": "大帽山"
+    },
+    "startDate": "2027-02-13",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "3K"
+        },
+        "distanceKm": 3
+      },
+      {
+        "name": {
+          "en": "9K"
+        },
+        "distanceKm": 9
+      },
+      {
+        "name": {
+          "en": "25K"
+        },
+        "distanceKm": 25
+      },
+      {
+        "name": {
+          "en": "35K"
+        },
+        "distanceKm": 35
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-10",
+      "url": "https://www.raceresults.com.hk/event/489"
+    },
+    "officialUrl": "https://www.taimoshan.org/2027",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "rts-raceresults-503",
+    "name": {
+      "en": "跑.決戰東洋山 2027",
+      "zh-HK": "跑.決戰東洋山 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "東洋山",
+      "zh-HK": "東洋山"
+    },
+    "startDate": "2027-02-21",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "16K"
+        },
+        "distanceKm": 16
+      },
+      {
+        "name": {
+          "en": "32K"
+        },
+        "distanceKm": 32
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-10",
+      "url": "https://www.raceresults.com.hk/event/503"
+    },
+    "officialUrl": "https://starunhk.com/event-tysc-2027/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "2027-victoria-162-2027",
+    "name": {
+      "en": "2027 Victoria 162"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-03-12",
+    "endDate": "2027-03-14",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "25K"
+        },
+        "distanceKm": 25
+      },
+      {
+        "name": {
+          "en": "51K"
+        },
+        "distanceKm": 51
+      },
+      {
+        "name": {
+          "en": "57K"
+        },
+        "distanceKm": 57
+      },
+      {
+        "name": {
+          "en": "81K"
+        },
+        "distanceKm": 81
+      },
+      {
+        "name": {
+          "en": "163K"
+        },
+        "distanceKm": 163
+      },
+      {
+        "name": {
+          "en": "164K"
+        },
+        "distanceKm": 164
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-02-13",
+      "url": "https://www.raceresults.com.hk/event/490"
+    },
+    "officialUrl": "https://www.victoria162.hk/races",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "himalayan-harmony-2027",
+    "name": {
+      "en": "HIMALAYAN HARMONY 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "Tai Mo Shan Rotary Park",
+      "zh-HK": "大帽山扶輪公園"
+    },
+    "startDate": "2027-03-28",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "12K"
+        },
+        "distanceKm": 12
+      },
+      {
+        "name": {
+          "en": "12.5K"
+        },
+        "distanceKm": 12.5
+      },
+      {
+        "name": {
+          "en": "26K"
+        },
+        "distanceKm": 26
+      },
+      {
+        "name": {
+          "en": "51.7K"
+        },
+        "distanceKm": 51.7
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-03-17",
+      "url": "https://www.raceresults.com.hk/event/492"
+    },
+    "officialUrl": "https://himalayanharmony.hknutra.com/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "altra-summit-showdown-series-2027",
+    "name": {
+      "en": "ALTRA SUMMIT SHOWDOWN SERIES 2027",
+      "zh-HK": "巔峰決戰系列 2027"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-04-25",
+    "endDate": "2027-05-16",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "15K"
+        },
+        "distanceKm": 15
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-05-13",
+      "url": "https://www.raceresults.com.hk/event/497"
+    },
+    "officialUrl": "https://rundaevents.com/summit/",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-27",
+      "hasManualOverride": false
+    }
+  }
+]
