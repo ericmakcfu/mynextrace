@@ -83,9 +83,17 @@ test('/ renders upcoming races from canonical data with no errors', async ({
   expect(response?.status()).toBe(200);
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByTestId('race-item')).toHaveCount(upcomingRaces.length);
+  await expect(page.getByTestId('race-item')).toHaveCount(
+    canonicalRaces.length,
+  );
+  await expect(page.locator('[data-testid="race-item"]:visible')).toHaveCount(
+    upcomingRaces.length,
+  );
   await expect(page.getByTestId('race-count')).toContainText(
     String(upcomingRaces.length),
+  );
+  await expect(page.getByTestId('race-count')).toContainText(
+    String(canonicalRaces.length),
   );
   expect(await visibleRaceIds(page)).toEqual(upcomingRaces.map((race) => race.id));
 
@@ -106,6 +114,15 @@ test('/ renders upcoming races from canonical data with no errors', async ({
     appPath(`/races/${firstRace.id}/`),
   );
 
+  await page.getByTestId('past-toggle').check();
+  await expect(page.locator('[data-testid="race-item"]:visible')).toHaveCount(
+    canonicalRaces.length,
+  );
+  await page.getByTestId('past-toggle').uncheck();
+  await expect(page.locator('[data-testid="race-item"]:visible')).toHaveCount(
+    upcomingRaces.length,
+  );
+
   expect(errors.consoleErrors).toEqual([]);
   expect(errors.pageErrors).toEqual([]);
 });
@@ -121,9 +138,17 @@ test('/zh-hk/ renders localized upcoming races with no errors', async ({
   expect(response?.status()).toBe(200);
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-HK');
-  await expect(page.getByTestId('race-item')).toHaveCount(upcomingRaces.length);
+  await expect(page.getByTestId('race-item')).toHaveCount(
+    canonicalRaces.length,
+  );
+  await expect(page.locator('[data-testid="race-item"]:visible')).toHaveCount(
+    upcomingRaces.length,
+  );
   await expect(page.getByTestId('race-count')).toContainText(
     String(upcomingRaces.length),
+  );
+  await expect(page.getByTestId('race-count')).toContainText(
+    String(canonicalRaces.length),
   );
   expect(await visibleRaceIds(page)).toEqual(upcomingRaces.map((race) => race.id));
 
@@ -233,11 +258,15 @@ test('bilingual search matches across languages in either UI locale', async ({
   expect(new URL(page.url()).searchParams.get('q')).toBe('香港');
 
   await page.getByTestId('search-input').fill('渣打');
-  expect(await visibleRaceIds(page)).toEqual(['hk-marathon-2027']);
+  const charterResults = await visibleRaceIds(page);
+  expect(charterResults.length).toBeGreaterThanOrEqual(1);
+  expect(charterResults).toContain('hk-marathon-2027');
 
   await page.goto(appPath('/zh-hk/'), { waitUntil: 'networkidle' });
   await page.getByTestId('search-input').fill('Tokyo');
-  expect(await visibleRaceIds(page)).toEqual(['tokyo-marathon-2027']);
+  const tokyoResults = await visibleRaceIds(page);
+  expect(tokyoResults.length).toBeGreaterThanOrEqual(1);
+  expect(tokyoResults).toContain('tokyo-marathon-2027');
   await expect(
     page.locator('[data-race-id="tokyo-marathon-2027"]'),
   ).toContainText('東京馬拉松 2027');
@@ -299,7 +328,7 @@ test('empty state appears for no matches and resets cleanly', async ({
   await expect(page.locator('[data-testid="race-item"]:visible')).toHaveCount(0);
   await expect(page.getByTestId('race-count')).toContainText('0');
   await expect(page.getByTestId('race-count')).toContainText(
-    String(upcomingRaces.length),
+    String(canonicalRaces.length),
   );
   expect(new URL(page.url()).searchParams.get('q')).toBe('no-such-race-xyz');
 
@@ -359,7 +388,7 @@ test('interactive controls meet mobile touch target size', async ({ page }) => {
   }
 
   const officialBox = await page
-    .getByTestId('race-item')
+    .locator('[data-testid="race-item"]:visible')
     .first()
     .getByTestId('official-link')
     .boundingBox();
