@@ -330,13 +330,21 @@ export class PoliteClient {
       return hostname === normalizedHost || hostname.endsWith(`.${normalizedHost}`);
     };
     for (const [host, hostDelay] of Object.entries(this.hostDelaysMs)) {
-      if (matchesHost(host)) {
+      if (
+        matchesHost(host) &&
+        Number.isFinite(hostDelay) &&
+        hostDelay >= 0
+      ) {
         delay = Math.max(delay, hostDelay);
       }
     }
     // Compliance floors in DEFAULT_HOST_DELAYS_MS can never be lowered by options.
     for (const [host, floorDelay] of Object.entries(DEFAULT_HOST_DELAYS_MS)) {
-      if (matchesHost(host)) {
+      if (
+        matchesHost(host) &&
+        Number.isFinite(floorDelay) &&
+        floorDelay >= 0
+      ) {
         delay = Math.max(delay, floorDelay);
       }
     }

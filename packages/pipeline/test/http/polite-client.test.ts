@@ -145,6 +145,17 @@ describe('PoliteClient', () => {
     expect(harness.sleeps).toEqual([20000, 3000]);
   });
 
+  it('ignores a NaN configured host delay so it cannot poison the statistik.d-u-v.org 20s floor', async () => {
+    const harness = createHarness(() => ({ body: 'ok' }), {
+      hostDelaysMs: { 'statistik.d-u-v.org': Number.NaN },
+    });
+
+    await harness.client.get('https://statistik.d-u-v.org/calendar.php?year=2027');
+    await harness.client.get('https://statistik.d-u-v.org/calendar.php?year=2028');
+
+    expect(harness.sleeps).toEqual([20000]);
+  });
+
   it('honors a configured higher minimum delay', async () => {
     const harness = createHarness(() => ({ body: 'ok' }), { minDelayMs: 4500 });
 

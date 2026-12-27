@@ -321,7 +321,7 @@ export const AUDITED_SOURCES: readonly AuditedSource[] = [
       'zh-HK': '成績／排行榜',
     },
     findings: {
-      en: 'Results/leaderboard subdomain and /leaderboard*/ /livecoverage* paths are protected by Cloudflare Bot Management / robots.txt Disallow and contain participant PII/results. (Main upcoming event links & raceresults.com.hk/event/* deferred to Wave 2 audit.)',
+      en: 'Results/leaderboard subdomain and /leaderboard* and /livecoverage* paths are protected by Cloudflare Bot Management / robots.txt Disallow and contain participant PII/results. (Main upcoming event links & raceresults.com.hk/event/* deferred to Wave 2 audit.)',
       'zh-HK':
         '成績／排行榜子網域及 /leaderboard*／/livecoverage* 路徑受 Cloudflare Bot Management／robots.txt Disallow 保護，並包含參賽者個人資料／成績。（主要即將舉行賽事連結及 raceresults.com.hk/event/* 延後至 Wave 2 審核。）',
     },

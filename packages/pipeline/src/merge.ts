@@ -69,6 +69,11 @@ const TITLE_FILLERS: ReadonlySet<string> = new Set([
   'ultra',
   'marathon',
 ]);
+const GENERIC_LOCATION_TOKENS: ReadonlySet<string> = new Set([
+  'hong',
+  'kong',
+  'hk',
+]);
 const HK_PLACE_PHRASES: ReadonlyArray<readonly string[]> = [
   ['tsuen', 'wan'],
   ['sha', 'tin'],
@@ -86,6 +91,8 @@ const ONE_DAY_MS = 86_400_000;
 interface NormalizedTitle {
   tokens: string[];
   tokenSet: Set<string>;
+  allTokens: string[];
+  allTokenSet: Set<string>;
   years: Set<string>;
   places: Set<string>;
 }
@@ -137,16 +144,15 @@ function normalizeTitle(raw: string): NormalizedTitle {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
   const rawTokens = cleaned.length === 0 ? [] : cleaned.split(/\s+/);
+  const withoutStopwords = rawTokens.filter(
+    (token) => !TITLE_STOPWORDS.has(token),
+  );
+  const allTokens =
+    withoutStopwords.length > 0 ? withoutStopwords : rawTokens;
   const withoutFillers = rawTokens.filter(
     (token) => !TITLE_STOPWORDS.has(token) && !TITLE_FILLERS.has(token),
   );
-  let tokens = withoutFillers;
-  if (tokens.length === 0) {
-    const withoutStopwords = rawTokens.filter(
-      (token) => !TITLE_STOPWORDS.has(token),
-    );
-    tokens = withoutStopwords.length > 0 ? withoutStopwords : rawTokens;
-  }
+  const tokens = withoutFillers.length > 0 ? withoutFillers : allTokens;
   const places = new Set<string>();
   for (const phrase of HK_PLACE_PHRASES) {
     if (tokensIncludePhrase(tokens, phrase)) {
@@ -156,9 +162,32 @@ function normalizeTitle(raw: string): NormalizedTitle {
   return {
     tokens,
     tokenSet: new Set(tokens),
+    allTokens,
+    allTokenSet: new Set(allTokens),
     years,
     places,
   };
+}
+
+function hasDistinguishingCore(tokens: readonly string[]): boolean {
+  return tokens.some((token) => !GENERIC_LOCATION_TOKENS.has(token));
+}
+
+function measureTokenOverlap(
+  setA: ReadonlySet<string>,
+  setB: ReadonlySet<string>,
+): { overlap: number; includesNonGeneric: boolean } {
+  let overlap = 0;
+  let includesNonGeneric = false;
+  for (const token of setA) {
+    if (setB.has(token)) {
+      overlap += 1;
+      if (!GENERIC_LOCATION_TOKENS.has(token)) {
+        includesNonGeneric = true;
+      }
+    }
+  }
+  return { overlap, includesNonGeneric };
 }
 
 function titlesFuzzyMatch(a: NormalizedTitle, b: NormalizedTitle): boolean {
@@ -189,23 +218,38 @@ function titlesFuzzyMatch(a: NormalizedTitle, b: NormalizedTitle): boolean {
       return false;
     }
   }
-  if (a.tokens.join(' ') === b.tokens.join(' ')) {
-    return true;
-  }
-  let overlap = 0;
-  for (const token of a.tokenSet) {
-    if (b.tokenSet.has(token)) {
-      overlap += 1;
+  const bothHaveDistinguishingCore =
+    hasDistinguishingCore(a.tokens) && hasDistinguishingCore(b.tokens);
+  if (bothHaveDistinguishingCore) {
+    const { overlap, includesNonGeneric } = measureTokenOverlap(
+      a.tokenSet,
+      b.tokenSet,
+    );
+    if (overlap < 2 || !includesNonGeneric) {
+      return false;
     }
+    if (a.tokens.join(' ') === b.tokens.join(' ')) {
+      return true;
+    }
+    const unionSize = new Set([...a.tokenSet, ...b.tokenSet]).size;
+    const jaccard = overlap / unionSize;
+    const shorterSize = Math.min(a.tokenSet.size, b.tokenSet.size);
+    const containment = shorterSize === 0 ? 0 : overlap / shorterSize;
+    return jaccard >= 0.55 || containment >= 0.75;
   }
-  if (overlap < 2) {
+  // At least one side has only generic location tokens left after filler
+  // stripping (e.g. "Hong Kong Marathon" -> tokens ['hong', 'kong']), so fall
+  // back to full tokens and require complete containment of the shorter title.
+  const { overlap, includesNonGeneric } = measureTokenOverlap(
+    a.allTokenSet,
+    b.allTokenSet,
+  );
+  if (overlap < 2 || !includesNonGeneric) {
     return false;
   }
-  const unionSize = new Set([...a.tokenSet, ...b.tokenSet]).size;
-  const jaccard = overlap / unionSize;
-  const shorterSize = Math.min(a.tokenSet.size, b.tokenSet.size);
+  const shorterSize = Math.min(a.allTokenSet.size, b.allTokenSet.size);
   const containment = shorterSize === 0 ? 0 : overlap / shorterSize;
-  return jaccard >= 0.55 || containment >= 0.75;
+  return containment === 1;
 }
 
 function datesWithinOneDay(a: string, b: string): boolean {
@@ -263,6 +307,9 @@ function buildGroupProfile(root: number, group: RaceGroup): GroupProfile {
 }
 
 function groupProfilesFuzzyMatch(a: GroupProfile, b: GroupProfile): boolean {
+  if (a.hasManual && b.hasManual) {
+    return false;
+  }
   if (!a.hasManual && !b.hasManual && a.sourceSignature === b.sourceSignature) {
     return false;
   }
@@ -406,20 +453,57 @@ function groupRecords(
   const profiles = [...initialGroups.entries()].map(([root, group]) =>
     buildGroupProfile(root, group),
   );
-  for (let firstIndex = 0; firstIndex < profiles.length; firstIndex += 1) {
-    const first = profiles[firstIndex]!;
+  const manualProfiles = profiles.filter((profile) => profile.hasManual);
+  const automatedProfiles = profiles.filter((profile) => !profile.hasManual);
+
+  // Phase 2: fuzzy-cluster automated-only profiles.
+  for (
+    let firstIndex = 0;
+    firstIndex < automatedProfiles.length;
+    firstIndex += 1
+  ) {
+    const first = automatedProfiles[firstIndex]!;
     for (
       let secondIndex = firstIndex + 1;
-      secondIndex < profiles.length;
+      secondIndex < automatedProfiles.length;
       secondIndex += 1
     ) {
-      const second = profiles[secondIndex]!;
+      const second = automatedProfiles[secondIndex]!;
       if (find(first.root) === find(second.root)) {
         continue;
       }
       if (groupProfilesFuzzyMatch(first, second)) {
         union(first.root, second.root);
       }
+    }
+  }
+
+  // Phase 3: attach each automated cluster to at most one manual group.
+  // Clusters that fuzzy-match two or more distinct manual groups are ambiguous
+  // and stay standalone so they can never bridge two curated manual races.
+  const automatedClusters = new Map<number, GroupProfile[]>();
+  for (const profile of automatedProfiles) {
+    const clusterRoot = find(profile.root);
+    const cluster = automatedClusters.get(clusterRoot);
+    if (cluster === undefined) {
+      automatedClusters.set(clusterRoot, [profile]);
+    } else {
+      cluster.push(profile);
+    }
+  }
+  for (const [clusterRoot, clusterProfiles] of automatedClusters) {
+    const matchingManualRoots = new Set<number>();
+    for (const manualProfile of manualProfiles) {
+      const matchesCluster = clusterProfiles.some((automatedProfile) =>
+        groupProfilesFuzzyMatch(automatedProfile, manualProfile),
+      );
+      if (matchesCluster) {
+        matchingManualRoots.add(manualProfile.root);
+      }
+    }
+    if (matchingManualRoots.size === 1) {
+      const [manualRoot] = matchingManualRoots;
+      union(clusterRoot, manualRoot!);
     }
   }
 
@@ -553,6 +637,13 @@ function applyPatch(
   }
   if (patch.startDate !== undefined) {
     accumulator.startDate = patch.startDate;
+    if (
+      patch.endDate === undefined &&
+      accumulator.endDate !== undefined &&
+      accumulator.endDate < patch.startDate
+    ) {
+      accumulator.endDate = undefined;
+    }
   }
   if (patch.endDate !== undefined) {
     accumulator.endDate = patch.endDate;
