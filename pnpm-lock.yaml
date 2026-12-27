@@ -45,6 +45,9 @@ importers:
 
   packages/pipeline:
     dependencies:
+      undici:
+        specifier: ^8.14.1
+        version: 8.14.1
       yaml:
         specifier: ^2.9.1
         version: 2.9.1

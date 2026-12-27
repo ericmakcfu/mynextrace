@@ -180,6 +180,79 @@ function formatZodIssues(error: {
     .join('; ');
 }
 
+const MAX_ERROR_CAUSE_DEPTH = 3;
+
+interface ErrorLikeRecord {
+  message?: unknown;
+  name?: unknown;
+  code?: unknown;
+  cause?: unknown;
+}
+
+function formatErrorCauseSegment(cause: unknown): string | undefined {
+  if (cause === undefined || cause === null) {
+    return undefined;
+  }
+  if (typeof cause === 'string') {
+    const trimmed = cause.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  if (typeof cause !== 'object') {
+    return String(cause);
+  }
+  const record = cause as ErrorLikeRecord;
+  const code =
+    typeof record.code === 'string' && record.code.trim().length > 0
+      ? record.code.trim()
+      : undefined;
+  const message =
+    typeof record.message === 'string' && record.message.trim().length > 0
+      ? record.message.trim()
+      : undefined;
+  if (code !== undefined && message !== undefined) {
+    return `${code}: ${message}`;
+  }
+  return code ?? message;
+}
+
+export function formatErrorDetail(error: unknown): string {
+  if (typeof error !== 'object' || error === null) {
+    return String(error);
+  }
+  const record = error as ErrorLikeRecord;
+  const message =
+    typeof record.message === 'string' && record.message.trim().length > 0
+      ? record.message.trim()
+      : typeof record.name === 'string' && record.name.trim().length > 0
+        ? record.name.trim()
+        : undefined;
+  if (message === undefined) {
+    return String(error);
+  }
+
+  const segments: string[] = [message];
+  const seen = new Set<string>([message]);
+  let cause = record.cause;
+  let depth = 0;
+  while (cause !== undefined && cause !== null && depth < MAX_ERROR_CAUSE_DEPTH) {
+    const segment = formatErrorCauseSegment(cause);
+    if (
+      segment !== undefined &&
+      !seen.has(segment) &&
+      !segments.some((existing) => existing.includes(segment))
+    ) {
+      seen.add(segment);
+      segments.push(segment);
+    }
+    cause = typeof cause === 'object' ? (cause as ErrorLikeRecord).cause : undefined;
+    depth += 1;
+  }
+  if (segments.length === 1) {
+    return segments[0]!;
+  }
+  return `${segments[0]!} (${segments.slice(1).join(' -> ')})`;
+}
+
 function compareRaceRecords(a: SourceRaceRecord, b: SourceRaceRecord): number {
   if (a.startDate !== b.startDate) {
     return a.startDate < b.startDate ? -1 : 1;
@@ -267,72 +340,76 @@ async function runFetch(
   const client = clientFactory();
   let failures = 0;
 
-  for (const sourceId of selectedSources) {
-    const connector = dependencies.connectors?.[sourceId] ?? CONNECTORS[sourceId];
-    const snapshotPath = join(options.outDir, `${sourceId}.json`);
-    try {
-      if (connector === undefined) {
-        throw new Error(`Connector "${sourceId}" is not registered`);
-      }
-      const records = await connector.fetchRaces({
-        client,
-        ...(dependencies.now !== undefined ? { now: dependencies.now } : {}),
-      });
-      const validated = sourceRaceRecordSchema.array().parse(records);
-      const sorted = [...validated].sort(compareRaceRecords);
-      const previous = await readExistingSnapshot(snapshotPath);
-      const decision = evaluateSnapshotUpdate(sourceId, previous, sorted);
+  try {
+    for (const sourceId of selectedSources) {
+      const connector = dependencies.connectors?.[sourceId] ?? CONNECTORS[sourceId];
+      const snapshotPath = join(options.outDir, `${sourceId}.json`);
+      try {
+        if (connector === undefined) {
+          throw new Error(`Connector "${sourceId}" is not registered`);
+        }
+        const records = await connector.fetchRaces({
+          client,
+          ...(dependencies.now !== undefined ? { now: dependencies.now } : {}),
+        });
+        const validated = sourceRaceRecordSchema.array().parse(records);
+        const sorted = [...validated].sort(compareRaceRecords);
+        const previous = await readExistingSnapshot(snapshotPath);
+        const decision = evaluateSnapshotUpdate(sourceId, previous, sorted);
 
-      if (!decision.accepted && !options.allowDrop) {
-        failures += 1;
-        const countDetail = `${decision.previousCount} -> ${decision.nextCount} races`;
-        const detail =
-          decision.reason === 'catastrophic_drop'
-            ? `reason: ${decision.reason}; ${countDetail} (minimum allowed: ${decision.minimumCount})`
-            : `reason: ${decision.reason}; ${countDetail}`;
-        if (previous.length > 0) {
+        if (!decision.accepted && !options.allowDrop) {
+          failures += 1;
+          const countDetail = `${decision.previousCount} -> ${decision.nextCount} races`;
+          const detail =
+            decision.reason === 'catastrophic_drop'
+              ? `reason: ${decision.reason}; ${countDetail} (minimum allowed: ${decision.minimumCount})`
+              : `reason: ${decision.reason}; ${countDetail}`;
+          if (previous.length > 0) {
+            warn(
+              `Warning: snapshot guard rejected update for "${sourceId}" (${detail}). ` +
+                `Preserving existing snapshot at ${snapshotPath}. ` +
+                'Pass --allow-drop only if this reduction is intentional.',
+            );
+          } else {
+            warn(
+              `Warning: snapshot guard rejected update for "${sourceId}" (${detail}). ` +
+                `No snapshot written at ${snapshotPath}. ` +
+                'Pass --allow-drop only if this reduction is intentional.',
+            );
+          }
+          continue;
+        }
+
+        if (!decision.accepted) {
           warn(
-            `Warning: snapshot guard rejected update for "${sourceId}" (${detail}). ` +
-              `Preserving existing snapshot at ${snapshotPath}. ` +
-              'Pass --allow-drop only if this reduction is intentional.',
+            `Warning: snapshot guard rejected update for "${sourceId}" ` +
+              `(reason: ${decision.reason}; ${decision.previousCount} -> ${decision.nextCount} races), ` +
+              `but --allow-drop was set; overwriting ${snapshotPath}.`,
+          );
+        }
+
+        await writeSnapshot(snapshotPath, sorted);
+        log(`Fetched ${sorted.length} races from ${sourceId} -> ${snapshotPath}`);
+      } catch (error) {
+        failures += 1;
+        const detail = formatErrorDetail(error);
+        const exists = await fileExists(snapshotPath);
+        if (exists) {
+          warn(
+            `Warning: connector "${sourceId}" failed: ${detail}. Preserving existing snapshot at ${snapshotPath}.`,
           );
         } else {
           warn(
-            `Warning: snapshot guard rejected update for "${sourceId}" (${detail}). ` +
-              `No snapshot written at ${snapshotPath}. ` +
-              'Pass --allow-drop only if this reduction is intentional.',
+            `Warning: connector "${sourceId}" failed: ${detail}. No snapshot written (no existing snapshot at ${snapshotPath}).`,
           );
         }
-        continue;
-      }
-
-      if (!decision.accepted) {
-        warn(
-          `Warning: snapshot guard rejected update for "${sourceId}" ` +
-            `(reason: ${decision.reason}; ${decision.previousCount} -> ${decision.nextCount} races), ` +
-            `but --allow-drop was set; overwriting ${snapshotPath}.`,
-        );
-      }
-
-      await writeSnapshot(snapshotPath, sorted);
-      log(`Fetched ${sorted.length} races from ${sourceId} -> ${snapshotPath}`);
-    } catch (error) {
-      failures += 1;
-      const detail = error instanceof Error ? error.message : String(error);
-      const exists = await fileExists(snapshotPath);
-      if (exists) {
-        warn(
-          `Warning: connector "${sourceId}" failed: ${detail}. Preserving existing snapshot at ${snapshotPath}.`,
-        );
-      } else {
-        warn(
-          `Warning: connector "${sourceId}" failed: ${detail}. No snapshot written (no existing snapshot at ${snapshotPath}).`,
-        );
       }
     }
-  }
 
-  return failures === 0 ? 0 : 1;
+    return failures === 0 ? 0 : 1;
+  } finally {
+    await client.close?.();
+  }
 }
 
 export async function runCli(
@@ -411,7 +488,7 @@ if (isMain) {
       process.exitCode = code;
     })
     .catch((error: unknown) => {
-      console.error(error instanceof Error ? error.message : String(error));
+      console.error(formatErrorDetail(error));
       process.exitCode = 1;
     });
 }

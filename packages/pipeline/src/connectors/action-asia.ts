@@ -15,7 +15,7 @@ import {
 
 export const ACTION_ASIA_SOURCE_ID = 'action-asia';
 export const ACTION_ASIA_POSTS_URL =
-  'https://actionasiaevents.com/wp-json/wp/v2/posts?per_page=50&_fields=id,link,slug,title,content,excerpt';
+  'https://actionasiaevents.com/wp-json/wp/v2/posts?per_page=50&_fields=id,link,slug,title,content';
 export const ACTION_ASIA_SERIES = 'action-asia';
 
 export interface ActionAsiaParseOptions {

@@ -86,7 +86,11 @@ jobs:
       - name: Create or update ingestion pull request
         if: steps.data_changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          # Setting a fine-grained PAT in secrets.INGEST_BOT_TOKEN
+          # (contents: write, pull-requests: write) lets GitHub run required PR
+          # checks and auto-merge hands-free without action_required. Without
+          # it, github.token preserves zero-secret default behavior.
+          GH_TOKEN: ${{ secrets.INGEST_BOT_TOKEN || github.token }}
           GH_REPO: ${{ github.repository }}
           SOURCE: ${{ inputs.source || 'all' }}
           FETCH_OUTCOME: ${{ steps.fetch.outcome }}

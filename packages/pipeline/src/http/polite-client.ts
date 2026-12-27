@@ -2,12 +2,19 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+import { Agent, fetch as undiciFetch } from 'undici';
+
 export const DEFAULT_USER_AGENT =
   'mynextrace-bot/0.1 (+https://github.com/ericmakcfu/mynextrace)';
 export const DEFAULT_MIN_DELAY_MS = 2000;
 export const HYROX_MIN_DELAY_MS = 3000;
 export const DUV_MIN_DELAY_MS = 20_000;
-export const DEFAULT_MAX_RETRIES = 2;
+export const DEFAULT_MAX_RETRIES = 3;
+export const DEFAULT_CONNECT_TIMEOUT_MS = 30_000;
+export const DEFAULT_HEADERS_TIMEOUT_MS = 30_000;
+export const DEFAULT_BODY_TIMEOUT_MS = 60_000;
+export const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
+export const DEFAULT_RETRY_BASE_DELAY_MS = 2_000;
 export const DEFAULT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export const DEFAULT_HOST_DELAYS_MS: Readonly<Record<string, number>> = {
@@ -87,12 +94,19 @@ export interface PoliteClientOptions {
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
   maxRetries?: number;
+  connectTimeoutMs?: number;
+  headersTimeoutMs?: number;
+  bodyTimeoutMs?: number;
+  timeoutMs?: number;
+  retryBaseDelayMs?: number;
   cache?: boolean | PoliteCacheOptions;
 }
 
 export interface PoliteRequestInit {
   headers?: ConstructorParameters<typeof Headers>[0];
   signal?: AbortSignal;
+  /** Optional per-request override for the overall attempt timeout. */
+  timeoutMs?: number;
   /**
    * Optional TextDecoder label (e.g. "big5") used to decode the response
    * bytes when the source does not serve UTF-8. Omit to keep response.text().
@@ -142,6 +156,27 @@ function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolveSleep) => {
     setTimeout(resolveSleep, ms);
   });
+}
+
+function positiveTimeout(value: number | undefined, fallback: number): number {
+  if (value === undefined) {
+    return fallback;
+  }
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+function combineAbortSignals(
+  timeoutMs: number,
+  callerSignal: AbortSignal | undefined,
+): AbortSignal | undefined {
+  const timeoutSignal =
+    Number.isFinite(timeoutMs) && timeoutMs > 0
+      ? AbortSignal.timeout(timeoutMs)
+      : undefined;
+  if (timeoutSignal !== undefined && callerSignal !== undefined) {
+    return AbortSignal.any([callerSignal, timeoutSignal]);
+  }
+  return timeoutSignal ?? callerSignal;
 }
 
 function isCaptchaChallengeStatus(status: number): boolean {
@@ -213,11 +248,14 @@ export class PoliteClient {
   readonly userAgent: string;
   readonly minDelayMs: number;
   readonly maxRetries: number;
+  readonly retryBaseDelayMs: number;
+  readonly timeoutMs: number;
 
   private readonly hostDelaysMs: Record<string, number>;
   private readonly fetchImpl: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly now: () => number;
+  private readonly agent: Agent | undefined;
   private readonly cache: { directory: string; ttlMs: number } | undefined;
   private readonly lastRequestAt = new Map<string, number>();
   private readonly hostLocks = new Map<string, Promise<void>>();
@@ -229,11 +267,53 @@ export class PoliteClient {
       ...DEFAULT_HOST_DELAYS_MS,
       ...(options.hostDelaysMs ?? {}),
     };
-    this.fetchImpl = options.fetch ?? fetch;
+    const connectTimeoutMs = positiveTimeout(
+      options.connectTimeoutMs,
+      DEFAULT_CONNECT_TIMEOUT_MS,
+    );
+    const headersTimeoutMs = positiveTimeout(
+      options.headersTimeoutMs,
+      DEFAULT_HEADERS_TIMEOUT_MS,
+    );
+    const bodyTimeoutMs = positiveTimeout(
+      options.bodyTimeoutMs,
+      DEFAULT_BODY_TIMEOUT_MS,
+    );
+
+    if (options.fetch !== undefined) {
+      this.fetchImpl = options.fetch;
+      this.agent = undefined;
+    } else {
+      const agent = new Agent({
+        connectTimeout: connectTimeoutMs,
+        headersTimeout: headersTimeoutMs,
+        bodyTimeout: bodyTimeoutMs,
+        keepAliveTimeout: 1_000,
+        keepAliveMaxTimeout: 1_000,
+      });
+      this.agent = agent;
+      this.fetchImpl = (input, init) =>
+        undiciFetch(input as unknown as Parameters<typeof undiciFetch>[0], {
+          ...(init ?? {}),
+          dispatcher: agent,
+        } as Parameters<typeof undiciFetch>[1]) as unknown as Promise<Response>;
+    }
+
     this.sleep = options.sleep ?? defaultSleep;
     this.now = options.now ?? Date.now;
     this.maxRetries = Math.max(0, Math.floor(options.maxRetries ?? DEFAULT_MAX_RETRIES));
+    const configuredRetryBaseDelay = options.retryBaseDelayMs ?? DEFAULT_RETRY_BASE_DELAY_MS;
+    this.retryBaseDelayMs = Number.isFinite(configuredRetryBaseDelay)
+      ? Math.max(0, configuredRetryBaseDelay)
+      : DEFAULT_RETRY_BASE_DELAY_MS;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
     this.cache = normalizeCacheOptions(options.cache);
+  }
+
+  async close(): Promise<void> {
+    if (this.agent !== undefined) {
+      await this.agent.close();
+    }
   }
 
   async get(url: string, init: PoliteRequestInit = {}): Promise<PoliteResponse> {
@@ -241,6 +321,7 @@ export class PoliteClient {
     const hostname = parsedUrl.hostname.toLowerCase();
     const decoder =
       init.encoding !== undefined ? new TextDecoder(init.encoding) : undefined;
+    const effectiveTimeoutMs = init.timeoutMs ?? this.timeoutMs;
 
     const cached = await this.readCache(url);
     if (cached !== null) {
@@ -253,6 +334,7 @@ export class PoliteClient {
     let lastError: unknown;
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
       await this.waitForHost(hostname);
+      const signal = combineAbortSignals(effectiveTimeoutMs, init.signal);
 
       let response: Response;
       let body: string;
@@ -260,7 +342,7 @@ export class PoliteClient {
         response = await this.fetchImpl(url, {
           method: 'GET',
           headers,
-          ...(init.signal !== undefined ? { signal: init.signal } : {}),
+          ...(signal !== undefined ? { signal } : {}),
         });
         if (decoder !== undefined) {
           const buffer = await response.arrayBuffer();
@@ -269,10 +351,14 @@ export class PoliteClient {
           body = await response.text();
         }
       } catch (error) {
-        lastError = error;
-        if (attempt >= this.maxRetries) {
+        if (error instanceof ComplianceBlockedError) {
           throw error;
         }
+        lastError = error;
+        if (attempt >= this.maxRetries || init.signal?.aborted === true) {
+          throw error;
+        }
+        await this.backoff(attempt);
         continue;
       }
 
@@ -288,6 +374,7 @@ export class PoliteClient {
         if (attempt >= this.maxRetries) {
           throw lastError;
         }
+        await this.backoff(attempt);
         continue;
       }
 
@@ -309,6 +396,13 @@ export class PoliteClient {
     throw lastError instanceof Error
       ? lastError
       : new Error(`Request to ${url} failed after ${this.maxRetries + 1} attempts`);
+  }
+
+  private async backoff(attempt: number): Promise<void> {
+    const delay = this.retryBaseDelayMs * 2 ** attempt;
+    if (Number.isFinite(delay) && delay > 0) {
+      await this.sleep(delay);
+    }
   }
 
   async getJson<T = unknown>(url: string, init: PoliteRequestInit = {}): Promise<T> {

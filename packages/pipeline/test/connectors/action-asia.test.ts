@@ -76,6 +76,12 @@ function findByEnglishName(
 }
 
 describe('fetchActionAsiaRaces', () => {
+  it('requests the trimmed WordPress payload without the unused excerpt field', () => {
+    expect(ACTION_ASIA_POSTS_URL).toBe(
+      'https://actionasiaevents.com/wp-json/wp/v2/posts?per_page=50&_fields=id,link,slug,title,content',
+    );
+  });
+
   it('parses recorded WordPress posts into dated upcoming Hong Kong trail races only', async () => {
     const { client, requests } = createActionAsiaClient(() => ({
       status: 200,
