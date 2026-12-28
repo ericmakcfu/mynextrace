@@ -14,7 +14,7 @@
   venue:
     en: Nathan Road, Tsim Sha Tsui to Victoria Park, Causeway Bay
     zh-HK: 尖沙咀彌敦道至銅鑼灣維多利亞公園
-  startDate: '2027-01-17'
+  startDate: 2027-01-17
   series:
     - hk-m-mark
     - hkaaa
@@ -34,15 +34,14 @@
       distanceKm: 10
   registration:
     status: closed
-    ballotOpensAt: '2026-09-11'
-    ballotClosesAt: '2026-09-20'
+    ballotOpensAt: 2026-09-11
+    ballotClosesAt: 2026-09-20
     url: https://www.hkmarathon.com/event-important-note
   officialUrl: https://www.hkmarathon.com/
   provenance:
     sources:
       - manual:hk-local
-    lastVerifiedAt: '2026-12-25'
-
+    lastVerifiedAt: 2026-12-25
 - id: hk100-2027
   name:
     en: Hong Kong 100 Ultra Marathon 2027
@@ -56,8 +55,8 @@
   venue:
     en: Pak Tam Chung, Sai Kung
     zh-HK: 西貢北潭涌
-  startDate: '2027-01-21'
-  endDate: '2027-01-24'
+  startDate: 2027-01-21
+  endDate: 2027-01-24
   series: []
   categories:
     - name:
@@ -77,14 +76,13 @@
       elevationGainM: 1558
   registration:
     status: closed
-    ballotOpensAt: '2026-07-30'
-    ballotClosesAt: '2026-08-04'
+    ballotOpensAt: 2026-07-30
+    ballotClosesAt: 2026-08-04
   officialUrl: https://hk100ultra.com/
   provenance:
     sources:
       - manual:hk-local
-    lastVerifiedAt: '2026-12-25'
-
+    lastVerifiedAt: 2026-12-25
 - id: translantau-2027
   name:
     en: TransLantau by UTMB 2027
@@ -98,8 +96,8 @@
   venue:
     en: Mui Wo, Lantau Island
     zh-HK: 大嶼山梅窩
-  startDate: '2027-11-12'
-  endDate: '2027-11-14'
+  startDate: 2027-11-12
+  endDate: 2027-11-14
   series:
     - utmb-world-series
   categories:
@@ -129,8 +127,7 @@
   provenance:
     sources:
       - manual:hk-local
-    lastVerifiedAt: '2026-12-25'
-
+    lastVerifiedAt: 2026-12-25
 - id: oxfam-trailwalker-hong-kong-2027
   name:
     en: Oxfam Trailwalker Hong Kong 2027
@@ -144,8 +141,8 @@
   venue:
     en: Pak Tam Chung, Sai Kung to Tuen Mun
     zh-HK: 西貢北潭涌至屯門
-  startDate: '2027-11-19'
-  endDate: '2027-11-21'
+  startDate: 2027-11-19
+  endDate: 2027-11-21
   series: []
   categories:
     - name:
@@ -158,8 +155,7 @@
   provenance:
     sources:
       - manual:hk-local
-    lastVerifiedAt: '2026-12-25'
-
+    lastVerifiedAt: 2026-12-25
 - id: hyrox-hong-kong-2027
   name:
     en: AIA HYROX Hong Kong 2027
@@ -173,8 +169,8 @@
   venue:
     en: AsiaWorld-Expo
     zh-HK: 亞洲國際博覽館
-  startDate: '2027-01-07'
-  endDate: '2027-01-10'
+  startDate: 2027-01-07
+  endDate: 2027-01-10
   series:
     - hyrox
   categories:
@@ -195,13 +191,12 @@
         zh-HK: HYROX 接力組
   registration:
     status: sold_out
-    opensAt: '2026-08-27'
+    opensAt: 2026-08-27
   officialUrl: https://hyrox.com/event/hyrox-hong-kong/
   provenance:
     sources:
       - manual:hk-local
-    lastVerifiedAt: '2026-12-25'
-
+    lastVerifiedAt: 2026-12-25
 - id: hkaaa-half-marathon-2027
   name:
     en: HKAAA Hong Kong Half Marathon Championships 2027
@@ -212,7 +207,7 @@
   city:
     en: Hong Kong
     zh-HK: 香港
-  startDate: '2027-12-12'
+  startDate: 2027-12-12
   series:
     - hkaaa
   categories:
@@ -226,8 +221,7 @@
   provenance:
     sources:
       - manual:hk-local
-    lastVerifiedAt: '2026-12-25'
-
+    lastVerifiedAt: 2026-12-25
 - id: hkaaa-10k-2027
   name:
     en: HKAAA Hong Kong 10K Championships 2027
@@ -238,7 +232,7 @@
   city:
     en: Hong Kong
     zh-HK: 香港
-  startDate: '2027-10-17'
+  startDate: 2027-10-17
   series:
     - hkaaa
   categories:
@@ -252,4 +246,51 @@
   provenance:
     sources:
       - manual:hk-local
-    lastVerifiedAt: '2026-12-25'
+    lastVerifiedAt: 2026-12-25
+- id: pok-oi-charity-run-2027
+  name:
+    en: Henderson Land x Pok Oi Central Charity Run 2027
+    zh-HK: 恒基x博愛中環慈善跑2027
+  discipline: road
+  region: hk
+  countryCode: HK
+  city:
+    en: Hong Kong
+    zh-HK: 香港
+  startDate: 2027-02-14
+  endDate: 2027-02-14
+  series: []
+  categories:
+    - name:
+        en: Individual 10KM
+        zh-HK: 10公里個人賽
+      distanceKm: 10
+    - name:
+        en: Corporate & Group 10KM
+        zh-HK: 10公里企業及團體組
+      distanceKm: 10
+    - name:
+        en: Individual 3KM
+        zh-HK: 3公里個人賽
+      distanceKm: 3
+    - name:
+        en: Corporate & Group 3KM
+        zh-HK: 3公里企業及團體組
+      distanceKm: 3
+    - name:
+        en: Individual 1KM Fun Run
+        zh-HK: 1公里繽紛跑（個人組）
+      distanceKm: 1
+    - name:
+        en: Family 1KM Fun Run
+        zh-HK: 1公里繽紛跑（親子組）
+      distanceKm: 1
+  registration:
+    status: open
+    url: https://pokoirun.hk/zh-hant/form/enrolment-form
+  officialUrl: https://pokoirun.hk/
+  provenance:
+    sources:
+      - manual:backstage
+    lastVerifiedAt: 2026-12-28
+    hasManualOverride: true
