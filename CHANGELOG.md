@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/ericmakcfu/mynextrace/compare/v1.3.0...v1.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **admin:** avoid hardcoding live manual YAML counts in unit test ([#12](https://github.com/ericmakcfu/mynextrace/issues/12)) ([0c346fa](https://github.com/ericmakcfu/mynextrace/commit/0c346fa1341fb7f22c50c2fff4ce90434955065e))
+
 ## [1.3.0](https://github.com/ericmakcfu/mynextrace/compare/v1.2.0...v1.3.0) (2026-12-28)
 
 
