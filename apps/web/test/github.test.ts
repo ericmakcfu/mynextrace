@@ -432,6 +432,52 @@ test('maps 401/403/404/409/422 responses into actionable typed errors', async ()
   });
 });
 
+test('publishBatch rejects empty files and invalid manual paths before any fetch', async () => {
+  const { fetchImpl, requests } = createMockFetch(() => {
+    throw new Error('fetch should not be called');
+  });
+  const client = createGitHubAdminClient({
+    owner: 'ericmakcfu',
+    repo: 'mynextrace',
+    branch: 'main',
+    token: 'pat-token',
+    fetchImpl,
+  });
+  const base = {
+    baseHeadSha: 'base-head',
+    baseTreeSha: 'base-tree',
+    commitMessage: 'chore(data): add 1 race',
+    mode: 'direct' as const,
+  };
+
+  await assert.rejects(
+    client.publishBatch({ ...base, files: [] }),
+    /empty batch|at least one/i,
+  );
+  await assert.rejects(
+    client.publishBatch({
+      ...base,
+      files: [{ path: 'data/canonical/races.json', content: '[]\n' }],
+    }),
+    /Invalid manual YAML path/,
+  );
+  await assert.rejects(
+    client.publishBatch({
+      ...base,
+      files: [{ path: 'data/manual/../escape.yaml', content: '[]\n' }],
+    }),
+    /Invalid manual YAML path/,
+  );
+  await assert.rejects(
+    client.publishBatch({
+      ...base,
+      files: [{ path: '/data/manual/overrides.yaml', content: '[]\n' }],
+    }),
+    /Invalid manual YAML path/,
+  );
+  assert.equal(requests.length, 0);
+});
+
 test('publishBatch direct mode creates blobs, tree, commit and patches the branch ref', async () => {
   let blobCounter = 0;
   const files = [

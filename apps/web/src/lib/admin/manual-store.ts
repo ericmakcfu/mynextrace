@@ -27,6 +27,34 @@ export const DEFAULT_WMM_MANUAL_PATH = 'data/manual/global/wmm.yaml';
 export const DEFAULT_WA_MANUAL_PATH = 'data/manual/global/world-athletics.yaml';
 export const DEFAULT_GLOBAL_MANUAL_PATH = 'data/manual/global/global-races.yaml';
 
+const MANUAL_YAML_PATH_PATTERN =
+  /^data\/manual\/(?!.*\.\.)[^/]+(?:\/[^/]+)*\.ya?ml$/;
+
+/**
+ * Ensures a path targets a manual-layer YAML file under `data/manual/` and
+ * cannot escape that boundary through absolute paths or `..` segments.
+ */
+export function assertValidManualPath(path: string): void {
+  if (
+    typeof path !== 'string' ||
+    !MANUAL_YAML_PATH_PATTERN.test(path) ||
+    path.split('/').includes('..')
+  ) {
+    throw new Error(
+      `Invalid manual YAML path "${String(path)}": expected a relative path under data/manual/ ending in .yaml or .yml without ".." segments`,
+    );
+  }
+}
+
+function assertValidManualTargetFile(path: string): void {
+  assertValidManualPath(path);
+  if (path === OVERRIDES_PATH) {
+    throw new Error(
+      `Invalid target manual file "${path}": overrides.yaml is reserved for field-level overrides`,
+    );
+  }
+}
+
 type PartialLocalizedValue = NonNullable<ManualOverrideEntry['name']>;
 type PartialRegistrationValue = NonNullable<ManualOverrideEntry['registration']>;
 
@@ -638,52 +666,21 @@ export function computeMinimalOverride(
   }
 
   const result: Record<string, unknown> = { id: canonical.id };
-  if (existingOverride !== undefined) {
-    for (const [key, value] of Object.entries(existingOverride)) {
-      if (key === 'id' || key === 'provenance') {
-        continue;
-      }
-      result[key] = cloneJson(value);
-    }
-  }
-
-  for (const key of ['name', 'city', 'venue', 'registration'] as const) {
-    if (!(key in computed)) {
-      continue;
-    }
-    const existingValue = result[key];
-    const computedValue = computed[key];
-    if (isRecord(existingValue) && isRecord(computedValue)) {
-      result[key] = { ...existingValue, ...computedValue };
-    } else {
-      result[key] = computedValue;
-    }
-    if (
-      isRecord(result[key]) &&
-      Object.keys(result[key] as Record<string, unknown>).length === 0
-    ) {
-      delete result[key];
-    }
-  }
-
   for (const [key, value] of Object.entries(computed)) {
-    if (
-      key === 'name' ||
-      key === 'city' ||
-      key === 'venue' ||
-      key === 'registration'
-    ) {
-      continue;
-    }
     result[key] = value;
   }
-
-  const existingProvenance =
-    existingOverride?.provenance !== undefined
-      ? cloneJson(existingOverride.provenance)
-      : {};
+  if (computed.aliases === undefined && existingOverride?.aliases !== undefined) {
+    result.aliases = [...existingOverride.aliases];
+  }
+  if (
+    computed.suppressed === undefined &&
+    existingOverride?.suppressed !== undefined
+  ) {
+    result.suppressed = existingOverride.suppressed;
+  }
+  const existingSources = existingOverride?.provenance?.sources;
   result.provenance = {
-    ...existingProvenance,
+    ...(existingSources !== undefined ? { sources: [...existingSources] } : {}),
     lastVerifiedAt: verifiedDate ?? formatTodayIsoDate(),
   };
 
@@ -783,6 +780,7 @@ export function applyBatchToFiles(
   for (const operation of batch.operations) {
     switch (operation.type) {
       case 'add': {
+        assertValidManualTargetFile(operation.targetFile);
         const entry = parseManualEntryOrThrow(operation.entry, operation.id);
         if (entry.id !== operation.id) {
           throw new Error(
@@ -799,6 +797,7 @@ export function applyBatchToFiles(
         break;
       }
       case 'edit-manual': {
+        assertValidManualTargetFile(operation.targetFile);
         const entry = parseManualEntryOrThrow(operation.entry, operation.id);
         if (entry.id !== operation.id) {
           throw new Error(
@@ -878,6 +877,7 @@ export function applyBatchToFiles(
         break;
       }
       case 'delete-manual': {
+        assertValidManualTargetFile(operation.targetFile);
         let removed = false;
         for (const path of [...files.keys()].sort(compareStrings)) {
           if (path === OVERRIDES_PATH) {

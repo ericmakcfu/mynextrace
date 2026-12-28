@@ -1,6 +1,9 @@
 import type { Race } from '@mynextrace/pipeline/schema';
 
-import { parseManualYamlFile } from './manual-store.ts';
+import {
+  assertValidManualPath,
+  parseManualYamlFile,
+} from './manual-store.ts';
 import type {
   GitHubIssue,
   ManualFileSnapshot,
@@ -428,6 +431,15 @@ export function createGitHubAdminClient(
     },
 
     async publishBatch(params: PublishBatchParams): Promise<PublishResult> {
+      if (params.files.length === 0) {
+        throw new Error(
+          'Cannot publish an empty batch: at least one manual YAML file is required',
+        );
+      }
+      for (const file of params.files) {
+        assertValidManualPath(file.path);
+      }
+
       const report = (step: string): void => {
         params.onProgress?.(step);
       };

@@ -25,6 +25,7 @@ import {
 import { computeLineDiff } from '../src/lib/admin/diff.ts';
 import {
   applyBatchToFiles,
+  assertValidManualPath,
   buildAdminRaceList,
   computeMinimalOverride,
   DEFAULT_GLOBAL_MANUAL_PATH,
@@ -192,6 +193,37 @@ test('resolveDefaultManualFile routes by region and series', () => {
     resolveDefaultManualFile({ region: 'global', series: [] }),
     DEFAULT_GLOBAL_MANUAL_PATH,
   );
+});
+
+test('assertValidManualPath accepts manual YAML paths and rejects path traversal', () => {
+  for (const valid of [
+    OVERRIDES_PATH,
+    DEFAULT_HK_MANUAL_PATH,
+    DEFAULT_GLOBAL_MANUAL_PATH,
+    'data/manual/global/custom.yml',
+    'data/manual/foo.yaml',
+  ]) {
+    assert.doesNotThrow(() => assertValidManualPath(valid));
+  }
+
+  for (const invalid of [
+    '',
+    '/data/manual/hk/local-races.yaml',
+    '../data/manual/overrides.yaml',
+    'data/manual/../overrides.yaml',
+    'data/manual/hk/../../escape.yaml',
+    'data/manual//local-races.yaml',
+    'data/manual/races.json',
+    'data/canonical/races.json',
+    'data/manual\\local-races.yaml',
+    'data/manual/.yaml',
+  ]) {
+    assert.throws(
+      () => assertValidManualPath(invalid),
+      /Invalid manual YAML path/,
+      `${invalid} should be rejected`,
+    );
+  }
 });
 
 test('parseManualYamlFile preserves leading comments and parses repo files', () => {
@@ -382,8 +414,42 @@ test('stageOperation coalesces edits, overrides, suppression and linked issues',
     linkedIssues: [6],
   });
   assert.equal(overrideBatch.operations.length, 1);
-  assert.equal(overrideBatch.operations[0]!.type, 'suppress');
+  assert.equal(overrideBatch.operations[0]!.type, 'edit-override');
+  if (overrideBatch.operations[0]!.type === 'edit-override') {
+    assert.deepEqual(overrideBatch.operations[0]!.override, {
+      id: AUTO_RACE.id,
+      name: { en: 'Renamed Auto Race 2027' },
+      provenance: { lastVerifiedAt: '2026-12-28' },
+      suppressed: true,
+    });
+  }
   assert.deepEqual(overrideBatch.operations[0]!.linkedIssues, [5, 6]);
+
+  let suppressThenEdit = stageOperation(createEmptyBatch(), {
+    type: 'suppress',
+    id: AUTO_RACE.id,
+    linkedIssues: [7],
+  });
+  suppressThenEdit = stageOperation(suppressThenEdit, {
+    type: 'edit-override',
+    id: AUTO_RACE.id,
+    override: {
+      id: AUTO_RACE.id,
+      name: { en: 'Edited After Suppress' },
+      suppressed: false,
+    },
+    linkedIssues: [8],
+  });
+  assert.equal(suppressThenEdit.operations.length, 1);
+  assert.equal(suppressThenEdit.operations[0]!.type, 'edit-override');
+  if (suppressThenEdit.operations[0]!.type === 'edit-override') {
+    assert.deepEqual(suppressThenEdit.operations[0]!.override, {
+      id: AUTO_RACE.id,
+      name: { en: 'Edited After Suppress' },
+      suppressed: true,
+    });
+  }
+  assert.deepEqual(suppressThenEdit.operations[0]!.linkedIssues, [7, 8]);
 
   let toggled = stageOperation(createEmptyBatch(), {
     type: 'suppress',
@@ -430,6 +496,59 @@ test('stageOperation coalesces edits, overrides, suppression and linked issues',
       id: AUTO_RACE.id,
       name: { en: 'Still Here' },
     });
+  }
+});
+
+test('stageOperation coalesces delete-manual + add and edit-manual + add into edit-manual', () => {
+  const updatedEntry: ManualRaceEntry = {
+    ...toManualEntry(MANUAL_RACE),
+    name: { en: 'Updated Manual Race 2027', 'zh-HK': '更新手動賽 2027' },
+  };
+
+  let afterDelete = stageOperation(createEmptyBatch(), {
+    type: 'delete-manual',
+    id: MANUAL_RACE.id,
+    targetFile: DEFAULT_HK_MANUAL_PATH,
+    linkedIssues: [1],
+  });
+  afterDelete = stageOperation(afterDelete, {
+    type: 'add',
+    id: MANUAL_RACE.id,
+    targetFile: DEFAULT_GLOBAL_MANUAL_PATH,
+    entry: updatedEntry,
+    linkedIssues: [2, 1],
+  });
+  assert.equal(afterDelete.operations.length, 1);
+  const deleteAddOp = afterDelete.operations[0]!;
+  assert.equal(deleteAddOp.type, 'edit-manual');
+  if (deleteAddOp.type === 'edit-manual') {
+    assert.equal(deleteAddOp.id, MANUAL_RACE.id);
+    assert.equal(deleteAddOp.targetFile, DEFAULT_GLOBAL_MANUAL_PATH);
+    assert.deepEqual(deleteAddOp.entry, updatedEntry);
+    assert.deepEqual(deleteAddOp.linkedIssues, [1, 2]);
+  }
+
+  let afterEdit = stageOperation(createEmptyBatch(), {
+    type: 'edit-manual',
+    id: MANUAL_RACE.id,
+    targetFile: DEFAULT_HK_MANUAL_PATH,
+    entry: toManualEntry(MANUAL_RACE),
+    linkedIssues: [3],
+  });
+  afterEdit = stageOperation(afterEdit, {
+    type: 'add',
+    id: MANUAL_RACE.id,
+    targetFile: DEFAULT_GLOBAL_MANUAL_PATH,
+    entry: updatedEntry,
+    linkedIssues: [4],
+  });
+  assert.equal(afterEdit.operations.length, 1);
+  const editAddOp = afterEdit.operations[0]!;
+  assert.equal(editAddOp.type, 'edit-manual');
+  if (editAddOp.type === 'edit-manual') {
+    assert.equal(editAddOp.targetFile, DEFAULT_GLOBAL_MANUAL_PATH);
+    assert.deepEqual(editAddOp.entry, updatedEntry);
+    assert.deepEqual(editAddOp.linkedIssues, [3, 4]);
   }
 });
 
@@ -633,6 +752,142 @@ test('draft persistence stores, loads, clears and rejects corrupt drafts', () =>
     }),
   );
   assert.equal(loadBatchDraft(storage, key), null);
+
+  const validManualEntry = toManualEntry(MANUAL_RACE);
+  const newRaceEntry = toManualEntry(
+    makeRace({ id: 'new-race-2027', name: { en: 'New Race 2027' } }),
+  );
+  const mixedBatch: StagedBatch = {
+    operations: [
+      {
+        type: 'add',
+        id: 'new-race-2027',
+        targetFile: DEFAULT_HK_MANUAL_PATH,
+        entry: newRaceEntry,
+        linkedIssues: [],
+      },
+      {
+        type: 'edit-manual',
+        id: MANUAL_RACE.id,
+        targetFile: DEFAULT_HK_MANUAL_PATH,
+        entry: validManualEntry,
+        linkedIssues: [],
+      },
+      {
+        type: 'edit-override',
+        id: AUTO_RACE.id,
+        override: { id: AUTO_RACE.id, suppressed: true },
+        linkedIssues: [],
+      },
+      {
+        type: 'delete-manual',
+        id: MANUAL_RACE.id,
+        targetFile: DEFAULT_HK_MANUAL_PATH,
+        linkedIssues: [],
+      },
+    ],
+    linkedIssues: [],
+  };
+  saveBatchDraft(storage, key, mixedBatch);
+  assert.deepEqual(loadBatchDraft(storage, key), mixedBatch);
+
+  const invalidDrafts: unknown[] = [
+    {
+      operations: [
+        { type: 'add', id: 'x', targetFile: DEFAULT_HK_MANUAL_PATH, linkedIssues: [] },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'add',
+          id: 'x',
+          targetFile: DEFAULT_HK_MANUAL_PATH,
+          entry: 'not-an-object',
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        { type: 'edit-manual', id: 'x', entry: validManualEntry, linkedIssues: [] },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'edit-manual',
+          id: 'x',
+          targetFile: 42,
+          entry: validManualEntry,
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        { type: 'edit-override', id: 'x', linkedIssues: [] },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'edit-override',
+          id: 'x',
+          override: { id: 'different-id' },
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [{ type: 'delete-manual', id: 'x', linkedIssues: [] }],
+      linkedIssues: [],
+    },
+  ];
+  for (const draft of invalidDrafts) {
+    storage.setItem(key, JSON.stringify(draft));
+    assert.equal(loadBatchDraft(storage, key), null);
+  }
+});
+
+test('draft storage guards SecurityError and quota failures', () => {
+  const batch: StagedBatch = {
+    operations: [
+      { type: 'suppress', id: AUTO_RACE.id, linkedIssues: [9] },
+    ],
+    linkedIssues: [],
+  };
+  const securityError = Object.assign(new Error('storage blocked'), {
+    name: 'SecurityError',
+  });
+  const throwingGet = {
+    getItem(): string | null {
+      throw securityError;
+    },
+  };
+  assert.equal(loadBatchDraft(throwingGet, 'draft-key'), null);
+
+  const throwingSet = {
+    setItem(): void {
+      throw securityError;
+    },
+  };
+  assert.doesNotThrow(() => saveBatchDraft(throwingSet, 'draft-key', batch));
+
+  const throwingRemove = {
+    removeItem(): void {
+      throw Object.assign(new Error('quota exceeded'), {
+        name: 'QuotaExceededError',
+      });
+    },
+  };
+  assert.doesNotThrow(() => clearBatchDraft(throwingRemove, 'draft-key'));
 });
 
 test('computeMinimalOverride emits only fields that differ from canonical', () => {
@@ -695,49 +950,92 @@ test('computeMinimalOverride emits only fields that differ from canonical', () =
   });
 });
 
-test('computeMinimalOverride preserves non-conflicting existing overrides and validates', () => {
+test('computeMinimalOverride reverts previously overridden fields back to canonical', () => {
   const existing: ManualOverrideEntry = {
     id: AUTO_RACE.id,
-    name: { 'zh-HK': '舊中文名' },
+    name: { en: 'Old English Name', 'zh-HK': '舊中文名' },
     venue: { en: 'Old Venue' },
+    startDate: '2027-04-01',
+    registration: { status: 'open', opensAt: '2027-01-01' },
+    aliases: ['auto-race-alias-2027'],
     suppressed: true,
     provenance: {
       sources: ['manual:existing'],
       lastVerifiedAt: '2026-01-01',
     },
   };
-  const edited = toManualEntry(AUTO_RACE);
-  edited.name = { ...edited.name, en: 'New English Name 2027' };
-  edited.registration = {
-    ...edited.registration,
-    status: 'open',
-  };
-  const override = computeMinimalOverride(
+
+  const fullyReverted = computeMinimalOverride(
     AUTO_RACE,
-    edited,
+    toManualEntry(AUTO_RACE),
     existing,
     '2026-12-28',
   );
-  assert.deepEqual(override, {
+  assert.deepEqual(fullyReverted, {
     id: AUTO_RACE.id,
-    name: { 'zh-HK': '舊中文名', en: 'New English Name 2027' },
-    venue: { en: 'Old Venue' },
+    aliases: ['auto-race-alias-2027'],
     suppressed: true,
-    registration: { status: 'open' },
     provenance: {
       sources: ['manual:existing'],
       lastVerifiedAt: '2026-12-28',
     },
   });
 
-  const explicitlyUnsuppressed = { ...toManualEntry(AUTO_RACE), suppressed: false };
-  const unsuppressedOverride = computeMinimalOverride(
+  const partiallyEdited = toManualEntry(AUTO_RACE);
+  partiallyEdited.name = {
+    ...partiallyEdited.name,
+    'zh-HK': '新中文名 2027',
+  };
+  partiallyEdited.discipline = 'trail';
+  const partialOverride = computeMinimalOverride(
     AUTO_RACE,
-    explicitlyUnsuppressed,
+    partiallyEdited,
     existing,
     '2026-12-28',
   );
-  assert.equal(unsuppressedOverride.suppressed, false);
+  assert.deepEqual(partialOverride, {
+    id: AUTO_RACE.id,
+    name: { 'zh-HK': '新中文名 2027' },
+    discipline: 'trail',
+    aliases: ['auto-race-alias-2027'],
+    suppressed: true,
+    provenance: {
+      sources: ['manual:existing'],
+      lastVerifiedAt: '2026-12-28',
+    },
+  });
+  assert.equal('startDate' in partialOverride, false);
+  assert.equal('venue' in partialOverride, false);
+  assert.equal('registration' in partialOverride, false);
+
+  const existingRegistrationOnly: ManualOverrideEntry = {
+    id: AUTO_RACE.id,
+    registration: { status: 'open', opensAt: '2027-01-01' },
+  };
+  const clearedRegistration = computeMinimalOverride(
+    AUTO_RACE,
+    toManualEntry(AUTO_RACE),
+    existingRegistrationOnly,
+    '2026-12-28',
+  );
+  assert.deepEqual(clearedRegistration, {
+    id: AUTO_RACE.id,
+    provenance: { lastVerifiedAt: '2026-12-28' },
+  });
+
+  const explicitlyChangedMetadata = {
+    ...toManualEntry(AUTO_RACE),
+    aliases: ['new-alias-2027'],
+    suppressed: false,
+  };
+  const metadataOverride = computeMinimalOverride(
+    AUTO_RACE,
+    explicitlyChangedMetadata,
+    existing,
+    '2026-12-28',
+  );
+  assert.deepEqual(metadataOverride.aliases, ['new-alias-2027']);
+  assert.equal(metadataOverride.suppressed, false);
 
   const invalidEdited = {
     ...toManualEntry(AUTO_RACE),
@@ -1053,6 +1351,197 @@ test('applyBatchToFiles adds races to existing and newly created manual files', 
   assert.equal(parsedGlobal.headerComment, '');
   assert.deepEqual(parsedGlobal.records, [toManualEntry(newGlobalRace)]);
   assert.ok(globalDiff.lines.every((line) => line.type === 'add'));
+});
+
+test('applyBatchToFiles rejects invalid target paths and overrides.yaml as targetFile', () => {
+  const manualEntry = toManualEntry(MANUAL_RACE);
+  const newRace = makeRace({
+    id: 'path-guard-new-2027',
+    name: { en: 'Path Guard New 2027' },
+  });
+  const snapshot = makeSnapshot({
+    canonicalRaces: [MANUAL_RACE],
+    manualFiles: {
+      [DEFAULT_HK_MANUAL_PATH]: makeManualFile(DEFAULT_HK_MANUAL_PATH, [
+        manualEntry,
+      ]),
+    },
+  });
+
+  const invalidBatches: StagedBatch[] = [
+    {
+      operations: [
+        {
+          type: 'add',
+          id: newRace.id,
+          targetFile: 'data/manual/../escape.yaml',
+          entry: toManualEntry(newRace),
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'add',
+          id: newRace.id,
+          targetFile: OVERRIDES_PATH,
+          entry: toManualEntry(newRace),
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'edit-manual',
+          id: MANUAL_RACE.id,
+          targetFile: '/data/manual/hk/local-races.yaml',
+          entry: manualEntry,
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'edit-manual',
+          id: MANUAL_RACE.id,
+          targetFile: OVERRIDES_PATH,
+          entry: manualEntry,
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'delete-manual',
+          id: MANUAL_RACE.id,
+          targetFile: 'data/canonical/races.json',
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+    {
+      operations: [
+        {
+          type: 'delete-manual',
+          id: MANUAL_RACE.id,
+          targetFile: OVERRIDES_PATH,
+          linkedIssues: [],
+        },
+      ],
+      linkedIssues: [],
+    },
+  ];
+
+  for (const batch of invalidBatches) {
+    assert.throws(
+      () => applyBatchToFiles(snapshot, batch),
+      /Invalid (?:manual YAML path|target manual file)/,
+    );
+  }
+  assert.equal(
+    snapshot.manualFiles[DEFAULT_HK_MANUAL_PATH]!.records.length,
+    1,
+  );
+});
+
+test('applyBatchToFiles moves manual entries when edit-manual changes targetFile', () => {
+  const manualEntry = toManualEntry(MANUAL_RACE);
+  const snapshot = makeSnapshot({
+    canonicalRaces: [MANUAL_RACE],
+    manualFiles: {
+      [DEFAULT_HK_MANUAL_PATH]: makeManualFile(DEFAULT_HK_MANUAL_PATH, [
+        manualEntry,
+      ]),
+    },
+  });
+  const movedEntry: ManualRaceEntry = {
+    ...clone(manualEntry),
+    region: 'global',
+    countryCode: 'GB',
+    city: { en: 'London' },
+    name: { en: 'Moved Manual Race 2027', 'zh-HK': '搬遷手動賽 2027' },
+  };
+  const diffs = applyBatchToFiles(snapshot, {
+    operations: [
+      {
+        type: 'edit-manual',
+        id: MANUAL_RACE.id,
+        targetFile: DEFAULT_GLOBAL_MANUAL_PATH,
+        entry: movedEntry,
+        linkedIssues: [],
+      },
+    ],
+    linkedIssues: [],
+  });
+  assert.deepEqual(
+    diffs.map((diff) => diff.path),
+    [DEFAULT_GLOBAL_MANUAL_PATH, DEFAULT_HK_MANUAL_PATH],
+  );
+  const globalDiff = diffs[0]!;
+  assert.equal(globalDiff.status, 'added');
+  assert.equal(globalDiff.before, '');
+  assert.deepEqual(
+    parseManualYamlFile(globalDiff.path, globalDiff.after).records,
+    [movedEntry],
+  );
+  const hkDiff = diffs[1]!;
+  assert.equal(hkDiff.status, 'modified');
+  const hkParsed = parseManualYamlFile(hkDiff.path, hkDiff.after);
+  assert.equal(hkParsed.headerComment, '# Test header');
+  assert.deepEqual(hkParsed.records, []);
+});
+
+test('coalesced delete-manual + add edits and moves the existing race', () => {
+  const manualEntry = toManualEntry(MANUAL_RACE);
+  const snapshot = makeSnapshot({
+    canonicalRaces: [MANUAL_RACE],
+    manualFiles: {
+      [DEFAULT_HK_MANUAL_PATH]: makeManualFile(DEFAULT_HK_MANUAL_PATH, [
+        manualEntry,
+      ]),
+    },
+  });
+  const replacementEntry: ManualRaceEntry = {
+    ...clone(manualEntry),
+    name: { en: 'Re-added Manual Race 2027', 'zh-HK': '重新加入手動賽 2027' },
+  };
+  let batch = stageOperation(createEmptyBatch(), {
+    type: 'delete-manual',
+    id: MANUAL_RACE.id,
+    targetFile: DEFAULT_HK_MANUAL_PATH,
+    linkedIssues: [1],
+  });
+  batch = stageOperation(batch, {
+    type: 'add',
+    id: MANUAL_RACE.id,
+    targetFile: DEFAULT_GLOBAL_MANUAL_PATH,
+    entry: replacementEntry,
+    linkedIssues: [2],
+  });
+  assert.equal(batch.operations[0]!.type, 'edit-manual');
+
+  const diffs = applyBatchToFiles(snapshot, batch);
+  assert.deepEqual(
+    diffs.map((diff) => diff.path),
+    [DEFAULT_GLOBAL_MANUAL_PATH, DEFAULT_HK_MANUAL_PATH],
+  );
+  assert.deepEqual(
+    parseManualYamlFile(DEFAULT_GLOBAL_MANUAL_PATH, diffs[0]!.after).records,
+    [replacementEntry],
+  );
+  assert.deepEqual(
+    parseManualYamlFile(DEFAULT_HK_MANUAL_PATH, diffs[1]!.after).records,
+    [],
+  );
 });
 
 test('applyBatchToFiles rejects duplicate ids and invalid entries', () => {

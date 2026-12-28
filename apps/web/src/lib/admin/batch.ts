@@ -9,6 +9,10 @@ function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function dedupeNumbers(values: readonly number[]): number[] {
   const seen = new Set<number>();
   const result: number[] = [];
@@ -112,7 +116,13 @@ function coalesceOperation(
             linkedIssues,
           };
         case 'add':
-          return { ...incoming, linkedIssues };
+          return {
+            type: 'edit-manual',
+            id: existing.id,
+            targetFile: incoming.targetFile,
+            entry: cloneJson(incoming.entry),
+            linkedIssues,
+          };
         default:
           return withLinkedIssues(incoming, linkedIssues);
       }
@@ -126,8 +136,16 @@ function coalesceOperation(
             override: cloneJson(incoming.override),
             linkedIssues,
           };
-        case 'suppress':
-          return { type: 'suppress', id: existing.id, linkedIssues };
+        case 'suppress': {
+          const override = cloneJson(existing.override);
+          override.suppressed = true;
+          return {
+            type: 'edit-override',
+            id: existing.id,
+            override,
+            linkedIssues,
+          };
+        }
         case 'unsuppress': {
           const override = cloneJson(existing.override);
           if (override.suppressed === true) {
@@ -153,7 +171,13 @@ function coalesceOperation(
     case 'delete-manual': {
       switch (incoming.type) {
         case 'add':
-          return { ...incoming, linkedIssues };
+          return {
+            type: 'edit-manual',
+            id: existing.id,
+            targetFile: incoming.targetFile,
+            entry: cloneJson(incoming.entry),
+            linkedIssues,
+          };
         case 'delete-manual':
           return { ...existing, linkedIssues };
         default:
@@ -168,9 +192,7 @@ function coalesceOperation(
           return null;
         case 'edit-override': {
           const override = cloneJson(incoming.override);
-          if (override.suppressed === undefined) {
-            override.suppressed = true;
-          }
+          override.suppressed = true;
           return {
             type: 'edit-override',
             id: existing.id,
@@ -411,44 +433,68 @@ function isStagedBatch(value: unknown): value is StagedBatch {
     'unsuppress',
   ]);
   return candidate.operations.every((operation) => {
-    if (
-      typeof operation !== 'object' ||
-      operation === null ||
-      Array.isArray(operation)
-    ) {
+    if (!isRecord(operation)) {
       return false;
     }
     const op = operation as {
       type?: unknown;
       id?: unknown;
       linkedIssues?: unknown;
+      targetFile?: unknown;
+      entry?: unknown;
+      override?: unknown;
     };
-    return (
-      typeof op.type === 'string' &&
-      validTypes.has(op.type) &&
-      typeof op.id === 'string' &&
-      isNumberArray(op.linkedIssues)
-    );
+    if (
+      typeof op.type !== 'string' ||
+      !validTypes.has(op.type) ||
+      typeof op.id !== 'string' ||
+      !isNumberArray(op.linkedIssues)
+    ) {
+      return false;
+    }
+    switch (op.type) {
+      case 'add':
+      case 'edit-manual':
+        return typeof op.targetFile === 'string' && isRecord(op.entry);
+      case 'edit-override':
+        return isRecord(op.override) && op.override.id === op.id;
+      case 'delete-manual':
+        return typeof op.targetFile === 'string';
+      case 'suppress':
+      case 'unsuppress':
+        return true;
+      default:
+        return false;
+    }
   });
 }
 
+/**
+ * Persists a staged batch. Storage failures (e.g. `SecurityError` in private
+ * browsing modes or `QuotaExceededError`) are ignored so callers never crash.
+ */
 export function saveBatchDraft(
   storage: Pick<Storage, 'setItem'>,
   key: string,
   batch: StagedBatch,
 ): void {
-  storage.setItem(key, JSON.stringify(batch));
+  try {
+    storage.setItem(key, JSON.stringify(batch));
+  } catch {
+    // Browser storage may be unavailable or full; draft persistence is
+    // best-effort and must not interrupt editing.
+  }
 }
 
 export function loadBatchDraft(
   storage: Pick<Storage, 'getItem'>,
   key: string,
 ): StagedBatch | null {
-  const raw = storage.getItem(key);
-  if (raw === null) {
-    return null;
-  }
   try {
+    const raw = storage.getItem(key);
+    if (raw === null) {
+      return null;
+    }
     const parsed: unknown = JSON.parse(raw);
     if (!isStagedBatch(parsed)) {
       return null;
@@ -462,9 +508,17 @@ export function loadBatchDraft(
   }
 }
 
+/**
+ * Clears a stored draft. Storage failures are ignored for the same reason as
+ * `saveBatchDraft`.
+ */
 export function clearBatchDraft(
   storage: Pick<Storage, 'removeItem'>,
   key: string,
 ): void {
-  storage.removeItem(key);
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Ignore unavailable storage.
+  }
 }
