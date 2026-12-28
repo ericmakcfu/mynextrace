@@ -229,6 +229,46 @@ function splitCommaList(raw: string): string[] {
     .filter((part) => part.length > 0);
 }
 
+function toSafeHttpsUrl(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'https:') {
+      return null;
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function addDescribedBy(control: HTMLElement, id: string): void {
+  const existing = (control.getAttribute('aria-describedby') ?? '')
+    .split(/\s+/)
+    .filter((token) => token.length > 0);
+  if (!existing.includes(id)) {
+    existing.push(id);
+    control.setAttribute('aria-describedby', existing.join(' '));
+  }
+}
+
+function removeDescribedBy(control: HTMLElement, id: string): void {
+  const remaining = (control.getAttribute('aria-describedby') ?? '')
+    .split(/\s+/)
+    .filter((token) => token.length > 0 && token !== id);
+  if (remaining.length > 0) {
+    control.setAttribute('aria-describedby', remaining.join(' '));
+  } else {
+    control.removeAttribute('aria-describedby');
+  }
+}
+
 function formatIssueDate(value: string, locale: Locale): string {
   if (value.trim().length === 0) {
     return '—';
@@ -643,6 +683,13 @@ function initAdmin(): void {
   let publishActiveStepKey: keyof AdminDict['batch']['steps'] | null = null;
   let editor: EditorState | null = null;
   let categoryUid = 0;
+  let diffHasError = false;
+  let diffHasChanges = false;
+  let inertBackgroundState: Array<{
+    element: HTMLElement;
+    inert: boolean;
+    ariaHidden: string | null;
+  }> = [];
 
   /* ------------------------------------------------------------------ *
    * Storage & error helpers
@@ -1071,18 +1118,24 @@ function initAdmin(): void {
 
     const actions = el('div', { class: 'admin-race-row__actions' });
 
-    const editButton = el('button', {
-      type: 'button',
-      class: 'admin-button admin-button--secondary admin-button--small',
-      'data-testid': 'edit-race',
-      text: admin.races.actions.edit,
-    });
-    editButton.setAttribute(
-      'aria-label',
-      `${admin.races.actions.edit} ${displayName}`,
-    );
-    editButton.addEventListener('click', () => openEditEditor(record));
-    actions.append(editButton);
+    const canEdit =
+      record.race !== undefined ||
+      record.canonicalRace !== undefined ||
+      record.manualEntry !== undefined;
+    if (canEdit) {
+      const editButton = el('button', {
+        type: 'button',
+        class: 'admin-button admin-button--secondary admin-button--small',
+        'data-testid': 'edit-race',
+        text: admin.races.actions.edit,
+      });
+      editButton.setAttribute(
+        'aria-label',
+        `${admin.races.actions.edit} ${displayName}`,
+      );
+      editButton.addEventListener('click', () => openEditEditor(record));
+      actions.append(editButton);
+    }
 
     if (record.manualFilePath !== undefined) {
       const deleteButton = el('button', {
@@ -1300,9 +1353,8 @@ function initAdmin(): void {
     ]);
 
     const githubHref =
-      issue.htmlUrl.length > 0
-        ? issue.htmlUrl
-        : `https://github.com/${owner}/${repo}/issues/${issue.number}`;
+      toSafeHttpsUrl(issue.htmlUrl) ??
+      `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues/${issue.number}`;
     const githubLink = el('a', {
       class: 'admin-button admin-button--secondary',
       href: githubHref,
@@ -1533,6 +1585,8 @@ function initAdmin(): void {
   function renderDiff(): void {
     diffError.hidden = true;
     diffError.textContent = '';
+    diffHasError = false;
+    diffHasChanges = false;
     if (snapshot === null || batch.operations.length === 0) {
       diffPreview.replaceChildren(
         el('p', { class: 'admin-hint', text: admin.batch.diffEmpty }),
@@ -1548,6 +1602,7 @@ function initAdmin(): void {
         message: error instanceof Error ? error.message : String(error),
       });
       diffError.hidden = false;
+      diffHasError = true;
       return;
     }
     if (diffs.length === 0) {
@@ -1556,6 +1611,7 @@ function initAdmin(): void {
       );
       return;
     }
+    diffHasChanges = true;
     const files = diffs.map((diff) => {
       const lines = diff.lines.map((line) =>
         el(
@@ -1631,7 +1687,11 @@ function initAdmin(): void {
 
   function renderPublishFeedback(): void {
     publishButton.disabled =
-      publishing || batch.operations.length === 0 || snapshot === null;
+      publishing ||
+      batch.operations.length === 0 ||
+      snapshot === null ||
+      diffHasError ||
+      !diffHasChanges;
     publishButton.textContent = publishing
       ? admin.batch.publishing
       : admin.batch.publish;
@@ -1658,6 +1718,21 @@ function initAdmin(): void {
     if (publishResult !== null) {
       publishSuccessElement.hidden = false;
       const sha = shortSha(publishResult.commitSha);
+      const rawUrl =
+        publishResult.mode === 'pr'
+          ? (publishResult.prUrl ?? publishResult.commitUrl)
+          : publishResult.commitUrl;
+      const fallbackUrl =
+        publishResult.mode === 'pr' && publishResult.prNumber !== undefined
+          ? `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pull/${encodeURIComponent(String(publishResult.prNumber))}`
+          : `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commit/${encodeURIComponent(publishResult.commitSha)}`;
+      const safeUrl =
+        toSafeHttpsUrl(rawUrl) ?? toSafeHttpsUrl(fallbackUrl);
+      if (safeUrl !== null) {
+        publishLink.href = safeUrl;
+      } else {
+        publishLink.removeAttribute('href');
+      }
       if (publishResult.mode === 'pr') {
         publishSuccessTitle.textContent = admin.batch.successPrTitle;
         publishSuccessText.textContent = fillTemplate(
@@ -1668,8 +1743,6 @@ function initAdmin(): void {
             number: publishResult.prNumber ?? '',
           },
         );
-        const url = publishResult.prUrl ?? publishResult.commitUrl;
-        publishLink.href = url;
         publishLink.textContent = fillTemplate(admin.batch.viewPullRequest, {
           number: publishResult.prNumber ?? '',
         });
@@ -1679,7 +1752,6 @@ function initAdmin(): void {
           admin.batch.successDirectBody,
           { sha, branch },
         );
-        publishLink.href = publishResult.commitUrl;
         publishLink.textContent = fillTemplate(admin.batch.viewCommit, { sha });
       }
     } else {
@@ -1784,6 +1856,16 @@ function initAdmin(): void {
     for (const errorElement of drawer.querySelectorAll<HTMLElement>(
       '.field-error',
     )) {
+      const errorId = errorElement.id;
+      if (errorId.length > 0) {
+        const field = errorElement.closest<HTMLElement>('.admin-field');
+        const control = field?.querySelector<HTMLElement>(
+          'input, select, textarea',
+        );
+        if (control !== null && control !== undefined) {
+          removeDescribedBy(control, errorId);
+        }
+      }
       errorElement.textContent = '';
       errorElement.hidden = true;
     }
@@ -1814,7 +1896,12 @@ function initAdmin(): void {
       const control = field?.querySelector<HTMLElement>(
         'input, select, textarea',
       );
-      control?.setAttribute('aria-invalid', 'true');
+      if (control !== null && control !== undefined) {
+        control.setAttribute('aria-invalid', 'true');
+        if (errorElement.id.length > 0) {
+          addDescribedBy(control, errorElement.id);
+        }
+      }
     }
     const general =
       errors.general ??
@@ -1881,6 +1968,7 @@ function initAdmin(): void {
       'data-testid': testId,
     });
     const error = el('p', {
+      id: `field-error-category-${uid}-${fieldKey}`,
       class: 'field-error',
       'data-error-for': `categories.0.${errorBase}`,
       'data-error-base': errorBase,
@@ -2001,6 +2089,53 @@ function initAdmin(): void {
     return hasDraft ? admin.editor.draftTitle : admin.editor.addTitle;
   }
 
+  function setBackgroundInert(inert: boolean): void {
+    if (inert) {
+      if (inertBackgroundState.length > 0) {
+        return;
+      }
+      const selectors = [
+        '.site-header',
+        '.site-footer',
+        '.skip-link',
+        '.admin-heading',
+        '.admin-status',
+        '.admin-auth',
+        '.admin-connected',
+        '.admin-sticky',
+      ];
+      const elements = new Set<HTMLElement>();
+      for (const selector of selectors) {
+        for (const element of document.querySelectorAll<HTMLElement>(
+          selector,
+        )) {
+          if (element !== drawer && !element.contains(drawer)) {
+            elements.add(element);
+          }
+        }
+      }
+      inertBackgroundState = [...elements].map((element) => ({
+        element,
+        inert: element.inert,
+        ariaHidden: element.getAttribute('aria-hidden'),
+      }));
+      for (const element of elements) {
+        element.inert = true;
+        element.setAttribute('aria-hidden', 'true');
+      }
+      return;
+    }
+    for (const state of inertBackgroundState) {
+      state.element.inert = state.inert;
+      if (state.ariaHidden === null) {
+        state.element.removeAttribute('aria-hidden');
+      } else {
+        state.element.setAttribute('aria-hidden', state.ariaHidden);
+      }
+    }
+    inertBackgroundState = [];
+  }
+
   function openEditor(
     nextEditor: EditorState,
     prefill: EditorPrefill,
@@ -2093,6 +2228,7 @@ function initAdmin(): void {
     }
 
     updateEditorSource();
+    setBackgroundInert(true);
     drawerBackdrop.hidden = false;
     drawer.hidden = false;
     document.body.classList.add('admin-drawer-open');
@@ -2106,6 +2242,7 @@ function initAdmin(): void {
     const returnFocus = editor?.returnFocus ?? null;
     drawer.hidden = true;
     drawerBackdrop.hidden = true;
+    setBackgroundInert(false);
     document.body.classList.remove('admin-drawer-open');
     editor = null;
     clearEditorErrors();
@@ -2169,6 +2306,13 @@ function initAdmin(): void {
   }
 
   function openEditEditor(record: AdminRaceRecord): void {
+    if (
+      record.race === undefined &&
+      record.canonicalRace === undefined &&
+      record.manualEntry === undefined
+    ) {
+      return;
+    }
     const returnFocus =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -2357,10 +2501,11 @@ function initAdmin(): void {
     const series = currentFormSeries();
 
     const categories: Category[] = [];
+    const categoryRowDomIndex: number[] = [];
     const categoryRows = Array.from(
       categoryRowsContainer.querySelectorAll<HTMLElement>('.category-row'),
     );
-    categoryRows.forEach((row, index) => {
+    categoryRows.forEach((row, domIndex) => {
       const nameEnInput = row.querySelector<HTMLInputElement>(
         '[data-cat="nameEn"]',
       );
@@ -2385,11 +2530,12 @@ function initAdmin(): void {
       ) {
         return;
       }
+      categoryRowDomIndex.push(domIndex);
       const catNameEn = rawNameEn.trim();
       const catNameZh = rawNameZh.trim();
       if (rawNameZh.length > 0 && catNameZh.length === 0) {
         addError(
-          `categories.${index}.name.zh-HK`,
+          `categories.${domIndex}.name.zh-HK`,
           fieldErrors.categoryNameZh,
         );
       }
@@ -2402,7 +2548,10 @@ function initAdmin(): void {
       if (rawDistance.length > 0) {
         const value = Number(rawDistance);
         if (!Number.isFinite(value)) {
-          addError(`categories.${index}.distanceKm`, fieldErrors.distanceKm);
+          addError(
+            `categories.${domIndex}.distanceKm`,
+            fieldErrors.distanceKm,
+          );
         } else {
           category.distanceKm = value;
         }
@@ -2411,7 +2560,7 @@ function initAdmin(): void {
         const value = Number(rawElevation);
         if (!Number.isFinite(value)) {
           addError(
-            `categories.${index}.elevationGainM`,
+            `categories.${domIndex}.elevationGainM`,
             fieldErrors.elevationGainM,
           );
         } else {
@@ -2493,7 +2642,10 @@ function initAdmin(): void {
       const duplicateManual = Object.values(snapshot.manualFiles).some((file) =>
         file.records.some((record) => record.id === id),
       );
-      if (duplicateCanonical || duplicateManual) {
+      const duplicateStagedAdd = batch.operations.some(
+        (operation) => operation.type === 'add' && operation.id === id,
+      );
+      if (duplicateCanonical || duplicateManual || duplicateStagedAdd) {
         addError('id', fieldErrors.duplicateId);
       }
     }
@@ -2502,11 +2654,21 @@ function initAdmin(): void {
     if (!parsedEntry.success) {
       for (const issue of parsedEntry.error.issues) {
         const rawKey = issue.path.map((part) => String(part)).join('.');
-        const key = rawKey.startsWith('aliases.')
+        let key = rawKey.startsWith('aliases.')
           ? 'aliases'
           : rawKey.startsWith('series.')
             ? 'series'
             : rawKey;
+        const categoryMatch = /^categories\.(\d+)\.(.+)$/.exec(key);
+        if (categoryMatch !== null) {
+          const categoryIndex = Number(categoryMatch[1]);
+          const categorySuffix = categoryMatch[2] ?? '';
+          const domIndex = categoryRowDomIndex[categoryIndex];
+          key =
+            domIndex === undefined
+              ? 'categories'
+              : `categories.${domIndex}.${categorySuffix}`;
+        }
         if (key === 'id' && errors.id === fieldErrors.duplicateId) {
           continue;
         }
@@ -2618,6 +2780,7 @@ function initAdmin(): void {
     publishResult = null;
     commitError.hidden = true;
     commitError.textContent = '';
+    commitMessageInput.removeAttribute('aria-invalid');
 
     const finalMessage = formatCommitMessageWithCloses(
       commitMessage,
@@ -2626,6 +2789,7 @@ function initAdmin(): void {
     if (firstLine(finalMessage).length === 0) {
       commitError.textContent = admin.batch.commitRequired;
       commitError.hidden = false;
+      commitMessageInput.setAttribute('aria-invalid', 'true');
       commitMessageInput.focus();
       return;
     }
@@ -2784,6 +2948,7 @@ function initAdmin(): void {
       storeToken(tokenValue, mode);
       syncStorageRadios(mode);
       setAuthError(null);
+      tokenInput.value = '';
       authPanel.hidden = true;
       workbench.hidden = false;
       rebuildCommitMessage();
@@ -2996,7 +3161,6 @@ function initAdmin(): void {
     rebuildCommitMessage();
     publishResult = null;
     publishError = null;
-    saveBatchDraft(window.localStorage, draftKey, batch);
     renderTabsCounts();
     renderRaces();
     renderIssues();
@@ -3044,6 +3208,7 @@ function initAdmin(): void {
     commitMessageDirty = true;
     commitError.hidden = true;
     commitError.textContent = '';
+    commitMessageInput.removeAttribute('aria-invalid');
     if (!prTitleDirty) {
       prTitle = firstLine(commitMessage);
       prTitleInput.value = prTitle;
@@ -3143,6 +3308,11 @@ function initAdmin(): void {
     }
     const first = focusable[0]!;
     const last = focusable[focusable.length - 1]!;
+    if (!drawer.contains(document.activeElement)) {
+      event.preventDefault();
+      first.focus();
+      return;
+    }
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last.focus();

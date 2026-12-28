@@ -245,6 +245,9 @@ interface CommitRecord {
 
 interface MockOptions {
   issues?: Record<string, unknown>[];
+  unsafeCommitUrl?: boolean;
+  unsafePrUrl?: boolean;
+  overridesYaml?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -261,13 +264,17 @@ class GitHubApiMock {
   private readonly trees = new Map<string, TreeEntry[]>();
   private readonly commits = new Map<string, CommitRecord>();
   private readonly issues: Record<string, unknown>[];
+  private readonly unsafeCommitUrl: boolean;
+  private readonly unsafePrUrl: boolean;
   private blobCounter = 1;
   private treeCounter = 1;
   private commitCounter = 1;
 
   constructor(options: MockOptions = {}) {
+    this.unsafeCommitUrl = options.unsafeCommitUrl ?? false;
+    this.unsafePrUrl = options.unsafePrUrl ?? false;
     this.blobs.set(LOCAL_BLOB_SHA, LOCAL_RACES_YAML);
-    this.blobs.set(OVERRIDES_BLOB_SHA, OVERRIDES_YAML);
+    this.blobs.set(OVERRIDES_BLOB_SHA, options.overridesYaml ?? OVERRIDES_YAML);
     this.blobs.set(CANONICAL_BLOB_SHA, JSON.stringify(CANONICAL_RACES, null, 2));
     this.blobs.set(README_BLOB_SHA, '# mynextrace\n');
     const initialTree: TreeEntry[] = [
@@ -459,7 +466,9 @@ class GitHubApiMock {
       this.commits.set(sha, { tree: payload.tree ?? TREE_SHA });
       await this.respond(route, record, 201, {
         sha,
-        html_url: `https://github.com/${OWNER}/${REPO}/commit/${sha}`,
+        html_url: this.unsafeCommitUrl
+          ? 'javascript:alert(1)'
+          : `https://github.com/${OWNER}/${REPO}/commit/${sha}`,
         message: payload.message,
       });
       return;
@@ -495,7 +504,9 @@ class GitHubApiMock {
       };
       await this.respond(route, record, 201, {
         number: 42,
-        html_url: `https://github.com/${OWNER}/${REPO}/pull/42`,
+        html_url: this.unsafePrUrl
+          ? 'javascript:alert(1)'
+          : `https://github.com/${OWNER}/${REPO}/pull/42`,
         title: payload.title,
         body: payload.body,
         head: { ref: payload.head },
@@ -626,6 +637,7 @@ test('full backstage workflow: connect, draft from issue #9, edit/suppress, diff
 
   /* 2. Connect with mock PAT and load races, issue #9, and HEAD SHA. */
   await connect(page);
+  await expect(page.getByTestId('token-input')).toHaveValue('');
   await expect(page.getByTestId('repo-label')).toHaveText(
     `${OWNER}/${REPO} · ${BRANCH}`,
   );
@@ -1041,6 +1053,7 @@ test('issue text renders as literal text with no injected DOM elements or XSS', 
         title:
           '[Race]: <img src=x onerror=alert(1)> Evil Fun Run 2027',
         body: XSS_ISSUE_BODY,
+        htmlUrl: 'javascript:alert(1)',
         author: 'mallory',
         updatedAt: '2026-12-27T12:00:00Z',
       }),
@@ -1062,6 +1075,12 @@ test('issue text renders as literal text with no injected DOM elements or XSS', 
     '<script>window.__xss=1</script>惡意跑',
   );
   await expect(issueCard.locator('img, script')).toHaveCount(0);
+  const githubLink = issueCard.getByTestId('issue-github-link');
+  await expect(githubLink).toHaveAttribute(
+    'href',
+    `https://github.com/${OWNER}/${REPO}/issues/21`,
+  );
+  await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
   expect(
     await page.evaluate(() => (window as unknown as { __xss?: unknown }).__xss),
   ).toBeUndefined();
@@ -1091,6 +1110,203 @@ test('issue text renders as literal text with no injected DOM elements or XSS', 
 
   await page.getByTestId('editor-cancel').click();
   await expect(page.getByTestId('race-editor')).toBeHidden();
+
+  expect(errors.consoleErrors).toEqual([]);
+  expect(errors.pageErrors).toEqual([]);
+});
+
+test('unsafe API-supplied publish URLs fall back to safe GitHub links', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  const mock = new GitHubApiMock({
+    unsafeCommitUrl: true,
+    unsafePrUrl: true,
+  });
+  await setupMock(page, mock);
+  await page.goto(appPath('/admin/'), { waitUntil: 'networkidle' });
+  await connect(page);
+  await expect(page.getByTestId('token-input')).toHaveValue('');
+
+  await page.getByTestId('tab-races').click();
+  await page
+    .locator('[data-testid="race-row"][data-race-id="osaka-marathon-2027"]')
+    .getByTestId('suppress-race')
+    .click();
+  await page.getByTestId('tab-batch').click();
+  const directStart = mock.requests.length;
+  await page.getByTestId('publish-button').click();
+  await expect(page.getByTestId('publish-success')).toBeVisible();
+  const commitPost = mock.requests
+    .slice(directStart)
+    .find(
+      (request) =>
+        request.method === 'POST' && request.path.endsWith('/git/commits'),
+    );
+  expect(commitPost).toBeDefined();
+  const commitSha = (commitPost!.response as { sha: string }).sha;
+  await expect(page.getByTestId('publish-link')).toHaveAttribute(
+    'href',
+    `https://github.com/${OWNER}/${REPO}/commit/${commitSha}`,
+  );
+  await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
+
+  await page.getByTestId('tab-races').click();
+  await page
+    .locator('[data-testid="race-row"][data-race-id="taipei-marathon-2027"]')
+    .getByTestId('suppress-race')
+    .click();
+  await page.getByTestId('tab-batch').click();
+  await page.getByTestId('mode-pr').check();
+  await page.getByTestId('publish-button').click();
+  await expect(page.getByTestId('publish-success-title')).toHaveText(
+    'Pull request opened',
+  );
+  await expect(page.getByTestId('publish-link')).toHaveAttribute(
+    'href',
+    `https://github.com/${OWNER}/${REPO}/pull/42`,
+  );
+  await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
+
+  expect(errors.consoleErrors).toEqual([]);
+  expect(errors.pageErrors).toEqual([]);
+});
+
+test('editor validation links errors, remaps blank category rows, guards staged duplicate ids, and restores inert state', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  const mock = new GitHubApiMock({
+    overridesYaml: `# Orphan override.\n- id: orphan-race-2027\n  suppressed: true\n`,
+  });
+  await setupMock(page, mock);
+  await page.goto(appPath('/admin/'), { waitUntil: 'networkidle' });
+  await connect(page);
+
+  /* Orphan suppressed overrides cannot be edited and expose no Edit action. */
+  const orphanRow = page.locator(
+    '[data-testid="race-row"][data-race-id="orphan-race-2027"]',
+  );
+  await expect(orphanRow).toBeVisible();
+  await expect(orphanRow.getByTestId('edit-race')).toHaveCount(0);
+  await expect(orphanRow.getByTestId('unsuppress-race')).toBeVisible();
+
+  await page.getByTestId('add-race-button').click();
+  const drawer = page.getByTestId('race-editor');
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toHaveAttribute('role', 'dialog');
+  await expect(drawer).toHaveAttribute('aria-modal', 'true');
+  expect(await drawer.evaluate((element) => element.tagName)).toBe('DIV');
+  await expect(page.locator('.admin-connected')).toHaveAttribute('inert', '');
+  await expect(page.locator('.admin-connected')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
+  await expect(page.locator('.site-header')).toHaveAttribute('inert', '');
+  await expect(page.locator('.site-footer')).toHaveAttribute('inert', '');
+
+  /* Submitting an empty form shows inline, programmatically linked errors. */
+  await page.getByTestId('editor-stage').click();
+  await expect(drawer).toBeVisible();
+  const nameError = page.locator('#field-error-name-en');
+  await expect(nameError).toBeVisible();
+  await expect(nameError).toHaveText('English name is required.');
+  const nameInput = page.getByTestId('editor-name-en');
+  await expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+  await expect(nameInput).toHaveAttribute(
+    'aria-describedby',
+    'field-error-name-en',
+  );
+
+  await page.getByTestId('editor-id').fill('test-validation-race-2027');
+  await nameInput.fill('Validation Test Race 2027');
+  await expect(nameInput).not.toHaveAttribute('aria-describedby');
+  await expect(nameInput).not.toHaveAttribute('aria-invalid');
+  await page.getByTestId('editor-city-en').fill('Hong Kong');
+  await page.getByTestId('editor-start-date').fill('2027-06-01');
+  await page
+    .getByTestId('editor-official-url')
+    .fill('https://example.com/race');
+
+  /* A blank first row is skipped; Zod's filtered index must map to DOM row 2. */
+  await page.getByTestId('add-category-button').click();
+  const categoryRows = page.getByTestId('category-row');
+  await expect(categoryRows).toHaveCount(2);
+  await categoryRows.nth(1).getByTestId('category-distance').fill('10');
+  await page.getByTestId('editor-stage').click();
+  await expect(drawer).toBeVisible();
+  const secondRowName = categoryRows.nth(1).getByTestId('category-name-en');
+  await expect(secondRowName).toHaveAttribute('aria-invalid', 'true');
+  const categoryErrorId = await secondRowName.getAttribute('aria-describedby');
+  expect(categoryErrorId).toBeTruthy();
+  const categoryError = drawer.locator(`[id="${categoryErrorId!}"]`);
+  await expect(categoryError).toBeVisible();
+  await expect(categoryError).toHaveText('English category name is required.');
+  await expect(categoryRows.nth(0).locator('.field-error:visible')).toHaveCount(0);
+
+  await secondRowName.fill('10K');
+  await page.getByTestId('editor-stage').click();
+  await expect(drawer).toBeHidden();
+  await expect(page.locator('.admin-connected')).not.toHaveAttribute('inert');
+  await expect(page.locator('.site-header')).not.toHaveAttribute('inert');
+
+  /* Small action controls meet the 40px touch target minimum. */
+  const addedRow = page.locator(
+    '[data-testid="race-row"][data-race-id="test-validation-race-2027"]',
+  );
+  await expect(addedRow).toBeVisible();
+  const editBox = await addedRow.getByTestId('edit-race').boundingBox();
+  expect(editBox).not.toBeNull();
+  expect(editBox!.height).toBeGreaterThanOrEqual(40);
+
+  /* Adding the same ID as an already-staged add is rejected. */
+  await page.getByTestId('add-race-button').click();
+  await expect(drawer).toBeVisible();
+  await page.getByTestId('editor-id').fill('test-validation-race-2027');
+  await page.getByTestId('editor-name-en').fill('Duplicate Attempt 2027');
+  await page.getByTestId('editor-city-en').fill('Hong Kong');
+  await page.getByTestId('editor-start-date').fill('2027-06-01');
+  await page
+    .getByTestId('editor-official-url')
+    .fill('https://example.com/race');
+  await page.getByTestId('editor-stage').click();
+  await expect(drawer).toBeVisible();
+  const idError = page.locator('#field-error-id');
+  await expect(idError).toBeVisible();
+  await expect(idError).toHaveText(
+    'A race with this ID already exists in the repository.',
+  );
+  await expect(page.getByTestId('editor-id')).toHaveAttribute(
+    'aria-describedby',
+    'field-error-id',
+  );
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(page.locator('.admin-connected')).not.toHaveAttribute('inert');
+
+  /* Commit message error has a stable id/role and is linked via aria-describedby. */
+  await page.getByTestId('tab-batch').click();
+  const commitMessage = page.getByTestId('commit-message');
+  await expect(commitMessage).toHaveAttribute(
+    'aria-describedby',
+    'commit-error',
+  );
+  const commitError = page.locator('#commit-error');
+  await expect(commitError).toHaveAttribute('role', 'alert');
+  await commitMessage.fill('');
+  await page.getByTestId('publish-button').click();
+  await expect(commitError).toBeVisible();
+  await expect(commitError).toHaveText(
+    'Enter a commit message before publishing.',
+  );
+  await expect(commitMessage).toHaveAttribute('aria-invalid', 'true');
+
+  /* Clear All removes the persisted draft without re-saving an empty batch. */
+  await page.getByTestId('clear-all-button').click();
+  await expect(page.getByTestId('batch-empty')).toBeVisible();
+  expect(
+    await page.evaluate((key) => localStorage.getItem(key), DRAFT_STORAGE_KEY),
+  ).toBeNull();
 
   expect(errors.consoleErrors).toEqual([]);
   expect(errors.pageErrors).toEqual([]);

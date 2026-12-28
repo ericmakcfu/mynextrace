@@ -45,6 +45,8 @@ const layers = [
   { value: 'suppressed', label: admin.races.layerSuppressed },
   { value: 'staged', label: admin.races.layerStaged },
 ] as const;
+const fieldErrorId = (key: string): string =>
+  `field-error-${key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 ---
 
 <div
@@ -520,10 +522,17 @@ const layers = [
             class="admin-textarea admin-mono"
             rows="6"
             spellcheck="false"
+            aria-describedby="commit-error"
             data-testid="commit-message"
           ></textarea>
           <p class="admin-hint">{admin.batch.commitHint}</p>
-          <p class="admin-error" data-testid="commit-error" hidden></p>
+          <p
+            id="commit-error"
+            class="admin-error"
+            role="alert"
+            data-testid="commit-error"
+            hidden
+          ></p>
         </div>
 
         <fieldset class="admin-fieldset">
@@ -650,7 +659,7 @@ const layers = [
   >
   </div>
 
-  <aside
+  <div
     class="admin-drawer"
     role="dialog"
     aria-modal="true"
@@ -721,7 +730,7 @@ const layers = [
                 data-testid="editor-id"
               />
               <p class="admin-hint">{admin.editor.idHint}</p>
-              <p class="field-error" data-error-for="id" hidden></p>
+              <p class="field-error" id={fieldErrorId('id')} data-error-for="id" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -735,7 +744,7 @@ const layers = [
               >
               </select>
               <p class="admin-hint">{admin.editor.targetFileHint}</p>
-              <p class="field-error" data-error-for="targetFile" hidden></p>
+              <p class="field-error" id={fieldErrorId('targetFile')} data-error-for="targetFile" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -748,7 +757,7 @@ const layers = [
                 type="text"
                 data-testid="editor-name-en"
               />
-              <p class="field-error" data-error-for="name.en" hidden></p>
+              <p class="field-error" id={fieldErrorId('name.en')} data-error-for="name.en" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -762,7 +771,7 @@ const layers = [
                 lang="zh-HK"
                 data-testid="editor-name-zh"
               />
-              <p class="field-error" data-error-for="name.zh-HK" hidden></p>
+              <p class="field-error" id={fieldErrorId('name.zh-HK')} data-error-for="name.zh-HK" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -780,7 +789,7 @@ const layers = [
                   ))
                 }
               </select>
-              <p class="field-error" data-error-for="discipline" hidden></p>
+              <p class="field-error" id={fieldErrorId('discipline')} data-error-for="discipline" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -798,7 +807,7 @@ const layers = [
                   ))
                 }
               </select>
-              <p class="field-error" data-error-for="region" hidden></p>
+              <p class="field-error" id={fieldErrorId('region')} data-error-for="region" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -815,7 +824,7 @@ const layers = [
                 data-testid="editor-country"
               />
               <p class="admin-hint">{admin.editor.countryCodeHint}</p>
-              <p class="field-error" data-error-for="countryCode" hidden></p>
+              <p class="field-error" id={fieldErrorId('countryCode')} data-error-for="countryCode" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -828,7 +837,7 @@ const layers = [
                 type="text"
                 data-testid="editor-city-en"
               />
-              <p class="field-error" data-error-for="city.en" hidden></p>
+              <p class="field-error" id={fieldErrorId('city.en')} data-error-for="city.en" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -842,7 +851,7 @@ const layers = [
                 lang="zh-HK"
                 data-testid="editor-city-zh"
               />
-              <p class="field-error" data-error-for="city.zh-HK" hidden></p>
+              <p class="field-error" id={fieldErrorId('city.zh-HK')} data-error-for="city.zh-HK" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -855,7 +864,7 @@ const layers = [
                 type="text"
                 data-testid="editor-venue-en"
               />
-              <p class="field-error" data-error-for="venue.en" hidden></p>
+              <p class="field-error" id={fieldErrorId('venue.en')} data-error-for="venue.en" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -870,7 +879,7 @@ const layers = [
                 data-testid="editor-venue-zh"
               />
               <p class="admin-hint">{admin.editor.venueHint}</p>
-              <p class="field-error" data-error-for="venue.zh-HK" hidden></p>
+              <p class="field-error" id={fieldErrorId('venue.zh-HK')} data-error-for="venue.zh-HK" hidden></p>
             </div>
           </div>
         </fieldset>
@@ -890,7 +899,7 @@ const layers = [
                 type="date"
                 data-testid="editor-start-date"
               />
-              <p class="field-error" data-error-for="startDate" hidden></p>
+              <p class="field-error" id={fieldErrorId('startDate')} data-error-for="startDate" hidden></p>
             </div>
             <div class="admin-field">
               <label class="admin-label" for="editor-end-date">
@@ -902,7 +911,7 @@ const layers = [
                 type="date"
                 data-testid="editor-end-date"
               />
-              <p class="field-error" data-error-for="endDate" hidden></p>
+              <p class="field-error" id={fieldErrorId('endDate')} data-error-for="endDate" hidden></p>
             </div>
           </div>
         </fieldset>
@@ -940,7 +949,7 @@ const layers = [
               data-testid="editor-series-custom"
             />
             <p class="admin-hint">{admin.editor.customSeriesHint}</p>
-            <p class="field-error" data-error-for="series" hidden></p>
+            <p class="field-error" id={fieldErrorId('series')} data-error-for="series" hidden></p>
           </div>
         </fieldset>
 
@@ -950,7 +959,7 @@ const layers = [
           </legend>
           <p class="admin-hint">{admin.editor.categoriesHint}</p>
           <div class="category-rows" data-testid="editor-categories"></div>
-          <p class="field-error" data-error-for="categories" hidden></p>
+          <p class="field-error" id={fieldErrorId('categories')} data-error-for="categories" hidden></p>
           <button
             type="button"
             class="admin-button admin-button--secondary"
@@ -982,6 +991,7 @@ const layers = [
               </select>
               <p
                 class="field-error"
+                id={fieldErrorId('registration.status')}
                 data-error-for="registration.status"
                 hidden
               >
@@ -1001,6 +1011,7 @@ const layers = [
               />
               <p
                 class="field-error"
+                id={fieldErrorId('registration.url')}
                 data-error-for="registration.url"
                 hidden
               >
@@ -1021,6 +1032,7 @@ const layers = [
               />
               <p
                 class="field-error"
+                id={fieldErrorId('registration.opensAt')}
                 data-error-for="registration.opensAt"
                 hidden
               >
@@ -1041,6 +1053,7 @@ const layers = [
               />
               <p
                 class="field-error"
+                id={fieldErrorId('registration.closesAt')}
                 data-error-for="registration.closesAt"
                 hidden
               >
@@ -1061,6 +1074,7 @@ const layers = [
               />
               <p
                 class="field-error"
+                id={fieldErrorId('registration.ballotOpensAt')}
                 data-error-for="registration.ballotOpensAt"
                 hidden
               >
@@ -1081,6 +1095,7 @@ const layers = [
               />
               <p
                 class="field-error"
+                id={fieldErrorId('registration.ballotClosesAt')}
                 data-error-for="registration.ballotClosesAt"
                 hidden
               >
@@ -1106,7 +1121,7 @@ const layers = [
                 data-testid="editor-official-url"
               />
               <p class="admin-hint">{admin.editor.officialUrlHint}</p>
-              <p class="field-error" data-error-for="officialUrl" hidden></p>
+              <p class="field-error" id={fieldErrorId('officialUrl')} data-error-for="officialUrl" hidden></p>
             </div>
 
             <div class="admin-field">
@@ -1123,7 +1138,7 @@ const layers = [
                 data-testid="editor-aliases"
               />
               <p class="admin-hint">{admin.editor.aliasesHint}</p>
-              <p class="field-error" data-error-for="aliases" hidden></p>
+              <p class="field-error" id={fieldErrorId('aliases')} data-error-for="aliases" hidden></p>
             </div>
 
             <div class="admin-field editor-grid__wide">
@@ -1140,7 +1155,7 @@ const layers = [
                 data-testid="editor-linked-issues"
               />
               <p class="admin-hint">{admin.editor.linkedIssuesHint}</p>
-              <p class="field-error" data-error-for="linkedIssues" hidden></p>
+              <p class="field-error" id={fieldErrorId('linkedIssues')} data-error-for="linkedIssues" hidden></p>
             </div>
           </div>
         </fieldset>
@@ -1163,7 +1178,7 @@ const layers = [
         </button>
       </div>
     </form>
-  </aside>
+  </div>
 
   <div class="admin-sticky" data-testid="sticky-batch-bar" hidden>
     <div class="admin-sticky__inner">
