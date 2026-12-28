@@ -18,9 +18,10 @@ interface Props {
   locale: Locale;
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { locale, title, description } = Astro.props;
+const { locale, title, description, noindex = false } = Astro.props;
 const t = getDictionary(locale);
 const configuredBase = import.meta.env.BASE_URL;
 const releaseTag = `v${rootPackage.version}`;
@@ -53,6 +54,7 @@ const pageDescription = description ?? t.meta.description;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#f6f4ee" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
