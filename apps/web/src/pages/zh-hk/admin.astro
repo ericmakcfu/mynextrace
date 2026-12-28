@@ -1,0 +1,21 @@
+---
+import AdminWorkbench from '../../components/AdminWorkbench.astro';
+import { getDictionary } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const t = getDictionary('zh-HK');
+---
+
+<BaseLayout
+  locale="zh-HK"
+  title={t.admin.meta.title}
+  description={t.admin.meta.description}
+  noindex={true}
+>
+  <AdminWorkbench
+    locale="zh-HK"
+    owner="ericmakcfu"
+    repo="mynextrace"
+    branch="main"
+  />
+</BaseLayout>

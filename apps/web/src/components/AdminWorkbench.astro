@@ -1,0 +1,1208 @@
+---
+import '../styles/admin.css';
+
+import { getDictionary, getSeriesInfo, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  owner?: string;
+  repo?: string;
+  branch?: string;
+}
+
+const {
+  locale,
+  owner = 'ericmakcfu',
+  repo = 'mynextrace',
+  branch = 'main',
+} = Astro.props;
+const t = getDictionary(locale);
+const admin = t.admin;
+
+const seriesIds = [
+  'wmm',
+  'utmb-world-series',
+  'world-athletics-label',
+  'hyrox',
+  'hk-m-mark',
+  'hkaaa',
+] as const;
+const disciplines = ['road', 'trail', 'hyrox'] as const;
+const regions = ['hk', 'global'] as const;
+const statuses = [
+  'open',
+  'upcoming',
+  'ballot',
+  'sold_out',
+  'closed',
+  'unknown',
+] as const;
+const layers = [
+  { value: 'all', label: admin.races.layerAll },
+  { value: 'manual', label: admin.races.layerManual },
+  { value: 'automated', label: admin.races.layerAutomated },
+  { value: 'overridden', label: admin.races.layerOverridden },
+  { value: 'suppressed', label: admin.races.layerSuppressed },
+  { value: 'staged', label: admin.races.layerStaged },
+] as const;
+const fieldErrorId = (key: string): string =>
+  `field-error-${key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+---
+
+<div
+  class="admin-workbench"
+  data-admin-root
+  data-owner={owner}
+  data-repo={repo}
+  data-branch={branch}
+  data-locale={locale}
+>
+  <div class="page-heading admin-heading">
+    <h1>{admin.pageTitle}</h1>
+    <p class="lede">{admin.lede}</p>
+  </div>
+
+  <p
+    class="admin-status"
+    role="status"
+    aria-live="polite"
+    data-testid="admin-status"
+  >
+  </p>
+
+  <section
+    class="admin-panel admin-auth"
+    data-testid="auth-panel"
+    aria-labelledby="admin-auth-title"
+  >
+    <div class="admin-panel__head">
+      <h2 id="admin-auth-title" class="admin-panel__title">
+        {admin.auth.title}
+      </h2>
+      <p class="admin-panel__lede">{admin.auth.lede}</p>
+    </div>
+
+    <div class="admin-auth__grid">
+      <form class="admin-auth__form" data-testid="connect-form" novalidate>
+        <div class="admin-field">
+          <label class="admin-label" for="admin-token">
+            {admin.auth.tokenLabel}
+          </label>
+          <input
+            id="admin-token"
+            class="admin-input admin-mono"
+            type="password"
+            name="token"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={admin.auth.tokenPlaceholder}
+            data-testid="token-input"
+            required
+          />
+          <p class="admin-hint">{admin.auth.tokenHint}</p>
+        </div>
+
+        <fieldset class="admin-fieldset">
+          <legend class="admin-label">{admin.auth.storageLegend}</legend>
+          <div class="admin-radio-row">
+            <label class="admin-radio" for="admin-storage-local">
+              <input
+                id="admin-storage-local"
+                type="radio"
+                name="storage-mode"
+                value="local"
+                checked
+                data-testid="storage-local"
+              />
+              <span>{admin.auth.storageLocal}</span>
+            </label>
+            <label class="admin-radio" for="admin-storage-session">
+              <input
+                id="admin-storage-session"
+                type="radio"
+                name="storage-mode"
+                value="session"
+                data-testid="storage-session"
+              />
+              <span>{admin.auth.storageSession}</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p
+          class="admin-error"
+          role="alert"
+          data-testid="auth-error"
+          hidden
+        >
+        </p>
+
+        <div class="admin-form-actions">
+          <button
+            type="submit"
+            class="admin-button admin-button--primary"
+            data-testid="connect-button"
+          >
+            {admin.auth.connect}
+          </button>
+        </div>
+      </form>
+
+      <aside
+        class="admin-permissions"
+        aria-labelledby="admin-permissions-title"
+      >
+        <h3 id="admin-permissions-title" class="admin-subtitle">
+          {admin.auth.permissionsTitle}
+        </h3>
+        <ul class="admin-permission-list">
+          <li>
+            <code>Contents: Read &amp; Write</code>
+            <span>{admin.auth.permissionContents}</span>
+          </li>
+          <li>
+            <code>Issues: Read</code>
+            <span>{admin.auth.permissionIssues}</span>
+          </li>
+          <li>
+            <code>Pull requests: Read &amp; Write</code>
+            <span>{admin.auth.permissionPrs}</span>
+          </li>
+        </ul>
+        <p class="admin-hint">{admin.auth.permissionNote}</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="admin-connected" data-testid="workbench" hidden>
+    <div class="workbench-bar" data-testid="workbench-bar">
+      <div class="workbench-bar__identity">
+        <span class="workbench-repo" data-testid="repo-label" translate="no"
+          >{owner}/{repo} · {branch}</span
+        >
+        <span class="workbench-sha" data-testid="head-sha" translate="no"
+          >{admin.workbench.headPrefix} {admin.workbench.headLoading}</span
+        >
+      </div>
+      <div class="workbench-bar__actions">
+        <button
+          type="button"
+          class="admin-button admin-button--secondary"
+          data-testid="refresh-button"
+        >
+          {admin.workbench.refresh}
+        </button>
+        <button
+          type="button"
+          class="admin-button admin-button--ghost"
+          data-testid="disconnect-button"
+        >
+          {admin.workbench.disconnect}
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="admin-tabs"
+      role="tablist"
+      aria-label={admin.tabs.label}
+    >
+      <button
+        type="button"
+        class="admin-tab"
+        role="tab"
+        id="admin-tab-races"
+        aria-controls="admin-panel-races"
+        aria-selected="true"
+        data-tab="races"
+        data-testid="tab-races"
+      >
+        {admin.tabs.races}
+      </button>
+      <button
+        type="button"
+        class="admin-tab"
+        role="tab"
+        id="admin-tab-issues"
+        aria-controls="admin-panel-issues"
+        aria-selected="false"
+        tabindex="-1"
+        data-tab="issues"
+        data-testid="tab-issues"
+      >
+        {admin.tabs.issues}
+        <span class="admin-tab__count" data-testid="issues-count">0</span>
+      </button>
+      <button
+        type="button"
+        class="admin-tab"
+        role="tab"
+        id="admin-tab-batch"
+        aria-controls="admin-panel-batch"
+        aria-selected="false"
+        tabindex="-1"
+        data-tab="batch"
+        data-testid="tab-batch"
+      >
+        {admin.tabs.batch}
+        <span class="admin-tab__count" data-testid="batch-count">0</span>
+      </button>
+    </div>
+
+    <section
+      class="admin-tab-panel"
+      role="tabpanel"
+      id="admin-panel-races"
+      aria-labelledby="admin-tab-races"
+      data-panel="races"
+    >
+      <div class="races-toolbar">
+        <div class="admin-field races-toolbar__search">
+          <label class="admin-label" for="admin-races-search">
+            {admin.races.searchLabel}
+          </label>
+          <input
+            id="admin-races-search"
+            class="admin-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={admin.races.searchPlaceholder}
+            data-testid="races-search"
+          />
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="admin-filter-discipline">
+            {admin.races.disciplineFilter}
+          </label>
+          <select
+            id="admin-filter-discipline"
+            class="admin-select"
+            data-testid="filter-discipline"
+          >
+            <option value="all">{t.filters.all}</option>
+            {
+              disciplines.map((discipline) => (
+                <option value={discipline}>{t.disciplines[discipline]}</option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="admin-filter-region">
+            {admin.races.regionFilter}
+          </label>
+          <select
+            id="admin-filter-region"
+            class="admin-select"
+            data-testid="filter-region"
+          >
+            <option value="all">{t.filters.all}</option>
+            {
+              regions.map((region) => (
+                <option value={region}>{t.regions[region]}</option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="admin-filter-layer">
+            {admin.races.layerFilter}
+          </label>
+          <select
+            id="admin-filter-layer"
+            class="admin-select"
+            data-testid="filter-layer"
+          >
+            {layers.map((layer) => <option value={layer.value}>{layer.label}</option>)}
+          </select>
+        </div>
+
+        <button
+          type="button"
+          class="admin-button admin-button--primary races-toolbar__add"
+          data-testid="add-race-button"
+        >
+          {admin.races.addRace}
+        </button>
+      </div>
+
+      <div class="races-meta">
+        <p
+          class="admin-count"
+          data-testid="races-count"
+          aria-live="polite"
+        >
+        </p>
+        <button
+          type="button"
+          class="admin-button admin-button--ghost admin-button--small"
+          data-testid="clear-race-filters"
+          hidden
+        >
+          {admin.races.clearFilters}
+        </button>
+      </div>
+
+      <ul
+        class="admin-race-list"
+        data-testid="races-list"
+        aria-label={admin.races.listLabel}
+      >
+      </ul>
+
+      <div class="admin-empty" data-testid="races-empty" hidden>
+        <h3 class="admin-empty__title">{admin.races.emptyTitle}</h3>
+        <p class="admin-empty__body">{admin.races.emptyBody}</p>
+        <button
+          type="button"
+          class="admin-button admin-button--secondary"
+          data-testid="races-empty-clear"
+        >
+          {admin.races.clearFilters}
+        </button>
+      </div>
+    </section>
+
+    <section
+      class="admin-tab-panel"
+      role="tabpanel"
+      id="admin-panel-issues"
+      aria-labelledby="admin-tab-issues"
+      data-panel="issues"
+      hidden
+    >
+      <p class="admin-loading" data-testid="issues-loading" hidden>
+        {admin.issues.loading}
+      </p>
+
+      <div
+        class="admin-error-banner"
+        role="alert"
+        data-testid="issues-error"
+        hidden
+      >
+        <h3 class="admin-banner__title">{admin.issues.errorTitle}</h3>
+        <p data-testid="issues-error-text"></p>
+        <button
+          type="button"
+          class="admin-button admin-button--secondary"
+          data-testid="issues-retry"
+        >
+          {admin.issues.retry}
+        </button>
+      </div>
+
+      <ul class="issue-list" data-testid="issues-list"></ul>
+
+      <div class="admin-empty" data-testid="issues-empty" hidden>
+        <h3 class="admin-empty__title">{admin.issues.emptyTitle}</h3>
+        <p class="admin-empty__body">{admin.issues.emptyBody}</p>
+      </div>
+    </section>
+
+    <section
+      class="admin-tab-panel"
+      role="tabpanel"
+      id="admin-panel-batch"
+      aria-labelledby="admin-tab-batch"
+      data-panel="batch"
+      hidden
+    >
+      <div class="batch-section">
+        <div class="batch-section__head">
+          <h2 class="admin-panel__title">{admin.batch.operationsTitle}</h2>
+          <button
+            type="button"
+            class="admin-button admin-button--ghost admin-button--small"
+            data-testid="clear-all-button"
+          >
+            {admin.batch.clearAll}
+          </button>
+        </div>
+        <ul class="batch-ops" data-testid="batch-ops"></ul>
+        <div
+          class="admin-empty admin-empty--compact"
+          data-testid="batch-empty"
+        >
+          <h3 class="admin-empty__title">{admin.batch.emptyTitle}</h3>
+          <p class="admin-empty__body">{admin.batch.emptyBody}</p>
+          <button
+            type="button"
+            class="admin-button admin-button--primary"
+            data-testid="batch-add-race"
+          >
+            {admin.batch.addRaceCta}
+          </button>
+        </div>
+      </div>
+
+      <div class="batch-section">
+        <h2 class="admin-panel__title">{admin.batch.linkedIssuesTitle}</h2>
+        <ul class="batch-issues" data-testid="batch-issues"></ul>
+        <p
+          class="admin-hint"
+          data-testid="batch-issues-empty"
+        >
+          {admin.batch.linkedIssuesEmpty}
+        </p>
+        <form class="batch-issue-form" data-testid="batch-issue-form" novalidate>
+          <label class="admin-label" for="admin-batch-issue-input">
+            {admin.batch.issueInputLabel}
+          </label>
+          <div class="batch-issue-form__row">
+            <input
+              id="admin-batch-issue-input"
+              class="admin-input admin-mono"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder={admin.batch.issueInputPlaceholder}
+              data-testid="batch-issue-input"
+            />
+            <button
+              type="submit"
+              class="admin-button admin-button--secondary"
+              data-testid="batch-issue-add"
+            >
+              {admin.batch.addIssue}
+            </button>
+          </div>
+          <p
+            class="admin-error"
+            data-testid="batch-issue-error"
+            role="alert"
+            hidden
+          >
+          </p>
+        </form>
+      </div>
+
+      <div class="batch-section">
+        <h2 class="admin-panel__title">{admin.batch.diffTitle}</h2>
+        <ul
+          class="diff-legend"
+          aria-label={admin.batch.diffLegendLabel}
+        >
+          <li>
+            <span class="diff-legend__mark diff-legend__mark--add">+</span>
+            {admin.batch.legendAdded}
+          </li>
+          <li>
+            <span class="diff-legend__mark diff-legend__mark--remove">-</span>
+            {admin.batch.legendRemoved}
+          </li>
+          <li>
+            <span class="diff-legend__mark diff-legend__mark--context"> </span>
+            {admin.batch.legendContext}
+          </li>
+        </ul>
+        <div class="diff-preview" data-testid="diff-preview"></div>
+        <p
+          class="admin-error"
+          role="alert"
+          data-testid="diff-error"
+          hidden
+        >
+        </p>
+      </div>
+
+      <div class="batch-section batch-publish">
+        <h2 class="admin-panel__title">{admin.batch.publishTitle}</h2>
+
+        <div class="admin-field">
+          <label class="admin-label" for="admin-commit-message">
+            {admin.batch.commitLabel}
+          </label>
+          <textarea
+            id="admin-commit-message"
+            class="admin-textarea admin-mono"
+            rows="6"
+            spellcheck="false"
+            aria-describedby="commit-error"
+            data-testid="commit-message"
+          ></textarea>
+          <p class="admin-hint">{admin.batch.commitHint}</p>
+          <p
+            id="commit-error"
+            class="admin-error"
+            role="alert"
+            data-testid="commit-error"
+            hidden
+          ></p>
+        </div>
+
+        <fieldset class="admin-fieldset">
+          <legend class="admin-label">{admin.batch.modeLegend}</legend>
+          <div class="publish-mode-list">
+            <label class="publish-mode" for="admin-mode-direct">
+              <input
+                id="admin-mode-direct"
+                type="radio"
+                name="publish-mode"
+                value="direct"
+                checked
+                data-testid="mode-direct"
+              />
+              <span class="publish-mode__text">
+                <strong>{admin.batch.modeDirect}</strong>
+                <small>{admin.batch.modeDirectHint}</small>
+              </span>
+            </label>
+            <label class="publish-mode" for="admin-mode-pr">
+              <input
+                id="admin-mode-pr"
+                type="radio"
+                name="publish-mode"
+                value="pr"
+                data-testid="mode-pr"
+              />
+              <span class="publish-mode__text">
+                <strong>{admin.batch.modePr}</strong>
+                <small>{admin.batch.modePrHint}</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="admin-field" data-pr-title-field hidden>
+          <label class="admin-label" for="admin-pr-title">
+            {admin.batch.prTitleLabel}
+          </label>
+          <input
+            id="admin-pr-title"
+            class="admin-input"
+            type="text"
+            autocomplete="off"
+            placeholder={admin.batch.prTitlePlaceholder}
+            data-testid="pr-title"
+          />
+          <p class="admin-hint">{admin.batch.prTitleHint}</p>
+        </div>
+
+        <div class="publish-actions">
+          <button
+            type="button"
+            class="admin-button admin-button--primary admin-button--publish"
+            data-testid="publish-button"
+          >
+            {admin.batch.publish}
+          </button>
+        </div>
+
+        <div
+          class="publish-progress"
+          data-testid="publish-progress"
+          hidden
+        >
+          <p
+            class="publish-progress__current"
+            data-testid="publish-progress-text"
+          >
+          </p>
+          <ol class="publish-steps" data-testid="publish-steps"></ol>
+        </div>
+
+        <div
+          class="admin-error-banner"
+          role="alert"
+          data-testid="publish-error"
+          hidden
+        >
+          <h3
+            class="admin-banner__title"
+            data-testid="publish-error-title"
+          >
+          </h3>
+          <p data-testid="publish-error-text"></p>
+          <button
+            type="button"
+            class="admin-button admin-button--secondary"
+            data-testid="reload-remote-button"
+            hidden
+          >
+            {admin.batch.reloadRemote}
+          </button>
+        </div>
+
+        <div
+          class="admin-success-banner"
+          role="status"
+          data-testid="publish-success"
+          hidden
+        >
+          <h3
+            class="admin-banner__title"
+            data-testid="publish-success-title"
+          >
+          </h3>
+          <p data-testid="publish-success-text"></p>
+          <a
+            class="admin-button admin-button--primary"
+            data-testid="publish-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div
+    class="admin-drawer-backdrop"
+    data-testid="editor-backdrop"
+    hidden
+  >
+  </div>
+
+  <div
+    class="admin-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="admin-editor-title"
+    data-testid="race-editor"
+    hidden
+  >
+    <div class="admin-drawer__header">
+      <div class="admin-drawer__heading">
+        <h2 id="admin-editor-title" class="admin-drawer__title" data-testid="editor-title">
+        </h2>
+        <p class="admin-drawer__source" data-testid="editor-source"></p>
+      </div>
+      <button
+        type="button"
+        class="admin-icon-button"
+        data-testid="editor-close"
+        aria-label={admin.editor.close}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path>
+        </svg>
+      </button>
+    </div>
+
+    <form class="admin-editor-form" data-testid="editor-form" novalidate>
+      <div class="admin-drawer__body">
+        <div
+          class="admin-error-banner"
+          role="alert"
+          data-testid="editor-general-error"
+          hidden
+        >
+          <h3 class="admin-banner__title">{admin.editor.validationTitle}</h3>
+          <p data-testid="editor-general-error-text"></p>
+        </div>
+
+        <div class="editor-note" data-testid="editor-details-note" hidden>
+          <h3 class="editor-note__title">{admin.editor.detailsNoteTitle}</h3>
+          <p class="editor-note__body" data-testid="editor-details-note-text"></p>
+        </div>
+
+        <fieldset class="editor-section">
+          <legend class="editor-section__legend">
+            {admin.editor.sectionBasics}
+          </legend>
+          <div class="editor-grid">
+            <div class="admin-field">
+              <label class="admin-label" for="editor-id">
+                {admin.editor.idLabel}
+              </label>
+              <input
+                id="editor-id"
+                class="admin-input admin-mono"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                data-testid="editor-id"
+              />
+              <p class="admin-hint">{admin.editor.idHint}</p>
+              <p class="field-error" id={fieldErrorId('id')} data-error-for="id" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-target-file">
+                {admin.editor.targetFileLabel}
+              </label>
+              <select
+                id="editor-target-file"
+                class="admin-select admin-mono"
+                data-testid="editor-target-file"
+              >
+              </select>
+              <p class="admin-hint">{admin.editor.targetFileHint}</p>
+              <p class="field-error" id={fieldErrorId('targetFile')} data-error-for="targetFile" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-name-en">
+                {admin.editor.nameEnLabel}
+              </label>
+              <input
+                id="editor-name-en"
+                class="admin-input"
+                type="text"
+                data-testid="editor-name-en"
+              />
+              <p class="field-error" id={fieldErrorId('name.en')} data-error-for="name.en" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-name-zh">
+                {admin.editor.nameZhLabel}
+              </label>
+              <input
+                id="editor-name-zh"
+                class="admin-input"
+                type="text"
+                lang="zh-HK"
+                data-testid="editor-name-zh"
+              />
+              <p class="field-error" id={fieldErrorId('name.zh-HK')} data-error-for="name.zh-HK" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-discipline">
+                {admin.editor.disciplineLabel}
+              </label>
+              <select
+                id="editor-discipline"
+                class="admin-select"
+                data-testid="editor-discipline"
+              >
+                {
+                  disciplines.map((discipline) => (
+                    <option value={discipline}>{t.disciplines[discipline]}</option>
+                  ))
+                }
+              </select>
+              <p class="field-error" id={fieldErrorId('discipline')} data-error-for="discipline" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-region">
+                {admin.editor.regionLabel}
+              </label>
+              <select
+                id="editor-region"
+                class="admin-select"
+                data-testid="editor-region"
+              >
+                {
+                  regions.map((region) => (
+                    <option value={region}>{t.regions[region]}</option>
+                  ))
+                }
+              </select>
+              <p class="field-error" id={fieldErrorId('region')} data-error-for="region" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-country">
+                {admin.editor.countryCodeLabel}
+              </label>
+              <input
+                id="editor-country"
+                class="admin-input admin-mono"
+                type="text"
+                maxlength="2"
+                autocomplete="off"
+                spellcheck="false"
+                data-testid="editor-country"
+              />
+              <p class="admin-hint">{admin.editor.countryCodeHint}</p>
+              <p class="field-error" id={fieldErrorId('countryCode')} data-error-for="countryCode" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-city-en">
+                {admin.editor.cityEnLabel}
+              </label>
+              <input
+                id="editor-city-en"
+                class="admin-input"
+                type="text"
+                data-testid="editor-city-en"
+              />
+              <p class="field-error" id={fieldErrorId('city.en')} data-error-for="city.en" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-city-zh">
+                {admin.editor.cityZhLabel}
+              </label>
+              <input
+                id="editor-city-zh"
+                class="admin-input"
+                type="text"
+                lang="zh-HK"
+                data-testid="editor-city-zh"
+              />
+              <p class="field-error" id={fieldErrorId('city.zh-HK')} data-error-for="city.zh-HK" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-venue-en">
+                {admin.editor.venueEnLabel}
+              </label>
+              <input
+                id="editor-venue-en"
+                class="admin-input"
+                type="text"
+                data-testid="editor-venue-en"
+              />
+              <p class="field-error" id={fieldErrorId('venue.en')} data-error-for="venue.en" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-venue-zh">
+                {admin.editor.venueZhLabel}
+              </label>
+              <input
+                id="editor-venue-zh"
+                class="admin-input"
+                type="text"
+                lang="zh-HK"
+                data-testid="editor-venue-zh"
+              />
+              <p class="admin-hint">{admin.editor.venueHint}</p>
+              <p class="field-error" id={fieldErrorId('venue.zh-HK')} data-error-for="venue.zh-HK" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="editor-section">
+          <legend class="editor-section__legend">
+            {admin.editor.sectionSchedule}
+          </legend>
+          <div class="editor-grid">
+            <div class="admin-field">
+              <label class="admin-label" for="editor-start-date">
+                {admin.editor.startDateLabel}
+              </label>
+              <input
+                id="editor-start-date"
+                class="admin-input"
+                type="date"
+                data-testid="editor-start-date"
+              />
+              <p class="field-error" id={fieldErrorId('startDate')} data-error-for="startDate" hidden></p>
+            </div>
+            <div class="admin-field">
+              <label class="admin-label" for="editor-end-date">
+                {admin.editor.endDateLabel}
+              </label>
+              <input
+                id="editor-end-date"
+                class="admin-input"
+                type="date"
+                data-testid="editor-end-date"
+              />
+              <p class="field-error" id={fieldErrorId('endDate')} data-error-for="endDate" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="editor-section">
+          <legend class="editor-section__legend">
+            {admin.editor.sectionSeries}
+          </legend>
+          <div class="editor-checks" data-testid="editor-series-checks">
+            {
+              seriesIds.map((seriesId) => (
+                <label class="admin-check">
+                  <input
+                    type="checkbox"
+                    name="series"
+                    value={seriesId}
+                    data-testid={`editor-series-${seriesId}`}
+                  />
+                  <span>{getSeriesInfo(t, seriesId).full}</span>
+                </label>
+              ))
+            }
+          </div>
+          <div class="admin-field">
+            <label class="admin-label" for="editor-series-custom">
+              {admin.editor.customSeriesLabel}
+            </label>
+            <input
+              id="editor-series-custom"
+              class="admin-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder={admin.editor.customSeriesPlaceholder}
+              data-testid="editor-series-custom"
+            />
+            <p class="admin-hint">{admin.editor.customSeriesHint}</p>
+            <p class="field-error" id={fieldErrorId('series')} data-error-for="series" hidden></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="editor-section">
+          <legend class="editor-section__legend">
+            {admin.editor.sectionCategories}
+          </legend>
+          <p class="admin-hint">{admin.editor.categoriesHint}</p>
+          <div class="category-rows" data-testid="editor-categories"></div>
+          <p class="field-error" id={fieldErrorId('categories')} data-error-for="categories" hidden></p>
+          <button
+            type="button"
+            class="admin-button admin-button--secondary"
+            data-testid="add-category-button"
+          >
+            {admin.editor.addCategory}
+          </button>
+        </fieldset>
+
+        <fieldset class="editor-section">
+          <legend class="editor-section__legend">
+            {admin.editor.sectionRegistration}
+          </legend>
+          <div class="editor-grid">
+            <div class="admin-field">
+              <label class="admin-label" for="editor-registration-status">
+                {admin.editor.registrationStatusLabel}
+              </label>
+              <select
+                id="editor-registration-status"
+                class="admin-select"
+                data-testid="editor-registration-status"
+              >
+                {
+                  statuses.map((status) => (
+                    <option value={status}>{t.statuses[status]}</option>
+                  ))
+                }
+              </select>
+              <p
+                class="field-error"
+                id={fieldErrorId('registration.status')}
+                data-error-for="registration.status"
+                hidden
+              >
+              </p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-registration-url">
+                {admin.editor.registrationUrlLabel}
+              </label>
+              <input
+                id="editor-registration-url"
+                class="admin-input"
+                type="url"
+                placeholder="https://…"
+                data-testid="editor-registration-url"
+              />
+              <p
+                class="field-error"
+                id={fieldErrorId('registration.url')}
+                data-error-for="registration.url"
+                hidden
+              >
+              </p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-registration-opens">
+                {admin.editor.opensAtLabel}
+              </label>
+              <input
+                id="editor-registration-opens"
+                class="admin-input admin-mono"
+                type="text"
+                autocomplete="off"
+                placeholder={admin.editor.timestampPlaceholder}
+                data-testid="editor-registration-opens"
+              />
+              <p
+                class="field-error"
+                id={fieldErrorId('registration.opensAt')}
+                data-error-for="registration.opensAt"
+                hidden
+              >
+              </p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-registration-closes">
+                {admin.editor.closesAtLabel}
+              </label>
+              <input
+                id="editor-registration-closes"
+                class="admin-input admin-mono"
+                type="text"
+                autocomplete="off"
+                placeholder={admin.editor.timestampPlaceholder}
+                data-testid="editor-registration-closes"
+              />
+              <p
+                class="field-error"
+                id={fieldErrorId('registration.closesAt')}
+                data-error-for="registration.closesAt"
+                hidden
+              >
+              </p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-registration-ballot-opens">
+                {admin.editor.ballotOpensAtLabel}
+              </label>
+              <input
+                id="editor-registration-ballot-opens"
+                class="admin-input admin-mono"
+                type="text"
+                autocomplete="off"
+                placeholder={admin.editor.timestampPlaceholder}
+                data-testid="editor-registration-ballot-opens"
+              />
+              <p
+                class="field-error"
+                id={fieldErrorId('registration.ballotOpensAt')}
+                data-error-for="registration.ballotOpensAt"
+                hidden
+              >
+              </p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-registration-ballot-closes">
+                {admin.editor.ballotClosesAtLabel}
+              </label>
+              <input
+                id="editor-registration-ballot-closes"
+                class="admin-input admin-mono"
+                type="text"
+                autocomplete="off"
+                placeholder={admin.editor.timestampPlaceholder}
+                data-testid="editor-registration-ballot-closes"
+              />
+              <p
+                class="field-error"
+                id={fieldErrorId('registration.ballotClosesAt')}
+                data-error-for="registration.ballotClosesAt"
+                hidden
+              >
+              </p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="editor-section">
+          <legend class="editor-section__legend">
+            {admin.editor.sectionLinks}
+          </legend>
+          <div class="editor-grid">
+            <div class="admin-field">
+              <label class="admin-label" for="editor-official-url">
+                {admin.editor.officialUrlLabel}
+              </label>
+              <input
+                id="editor-official-url"
+                class="admin-input"
+                type="url"
+                placeholder="https://…"
+                data-testid="editor-official-url"
+              />
+              <p class="admin-hint">{admin.editor.officialUrlHint}</p>
+              <p class="field-error" id={fieldErrorId('officialUrl')} data-error-for="officialUrl" hidden></p>
+            </div>
+
+            <div class="admin-field">
+              <label class="admin-label" for="editor-aliases">
+                {admin.editor.aliasesLabel}
+              </label>
+              <input
+                id="editor-aliases"
+                class="admin-input admin-mono"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder={admin.editor.aliasesPlaceholder}
+                data-testid="editor-aliases"
+              />
+              <p class="admin-hint">{admin.editor.aliasesHint}</p>
+              <p class="field-error" id={fieldErrorId('aliases')} data-error-for="aliases" hidden></p>
+            </div>
+
+            <div class="admin-field editor-grid__wide">
+              <label class="admin-label" for="editor-linked-issues">
+                {admin.editor.linkedIssuesLabel}
+              </label>
+              <input
+                id="editor-linked-issues"
+                class="admin-input admin-mono"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder={admin.editor.linkedIssuesPlaceholder}
+                data-testid="editor-linked-issues"
+              />
+              <p class="admin-hint">{admin.editor.linkedIssuesHint}</p>
+              <p class="field-error" id={fieldErrorId('linkedIssues')} data-error-for="linkedIssues" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="admin-drawer__footer">
+        <button
+          type="button"
+          class="admin-button admin-button--ghost"
+          data-testid="editor-cancel"
+        >
+          {admin.editor.cancel}
+        </button>
+        <button
+          type="submit"
+          class="admin-button admin-button--primary"
+          data-testid="editor-stage"
+        >
+          {admin.editor.stage}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-sticky" data-testid="sticky-batch-bar" hidden>
+    <div class="admin-sticky__inner">
+      <div class="admin-sticky__counts">
+        <span
+          class="admin-sticky__count"
+          data-testid="sticky-op-count"
+        ></span>
+        <span
+          class="admin-sticky__count"
+          data-testid="sticky-issue-count"
+        ></span>
+      </div>
+      <button
+        type="button"
+        class="admin-button admin-button--primary"
+        data-testid="sticky-review-button"
+      >
+        {admin.sticky.review}
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/admin';
+</script>
