@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.2.0](https://github.com/ericmakcfu/mynextrace/compare/v1.1.0...v1.2.0) (2026-12-27)
+
+
+### Features
+
+* **pipeline:** add AVOHK official club races connector ([839d3c9](https://github.com/ericmakcfu/mynextrace/commit/839d3c9c818bd2146e8ec3b160d739525a570e97))
+* **pipeline:** add RTS / RaceResults HK compliant connector ([9bf8156](https://github.com/ericmakcfu/mynextrace/commit/9bf8156a75fe9af0d90a2ed9e2f23282f9d3c92d))
+* **pipeline:** extract live registration status and organizer URLs in connectors ([ec4711a](https://github.com/ericmakcfu/mynextrace/commit/ec4711a6b4aab35b150a639a38210adcba09341d))
+* **pipeline:** wire Wave 2 HK connectors, tune sponsor dedup, and sync /sources/ UI ([1994b00](https://github.com/ericmakcfu/mynextrace/commit/1994b009099bc0cb75d6eb761930ed3defcc091a))
+
+
+### Bug Fixes
+
+* **pipeline:** harden AVOHK ColorMag scoping and registration link filtering ([bf29825](https://github.com/ericmakcfu/mynextrace/commit/bf29825c4e76683247dfc1e904c6440eee19590f))
+* **pipeline:** increase fetch timeouts, add retry backoff, and log error causes ([deb5bdf](https://github.com/ericmakcfu/mynextrace/commit/deb5bdfc0cbe7edc608cdbd621198eadebfb7db6))
+* **pipeline:** scope registration status extraction and harden connector guards ([10e452c](https://github.com/ericmakcfu/mynextrace/commit/10e452c1eefbc0b2aefa1612f6d6761cead73301))
+
+
+### Documentation
+
+* **sources:** audit Wave 2 HK sources (RTS/RaceResults, AVOHK, Run2Gather, Sportsoho) ([6713f2d](https://github.com/ericmakcfu/mynextrace/commit/6713f2d058b2db9b2be856deb4913d4baace44f7))
+
 ## [1.1.0](https://github.com/ericmakcfu/mynextrace/compare/v1.0.0...v1.1.0) (2026-12-27)
 
 
