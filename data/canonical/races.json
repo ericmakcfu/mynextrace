@@ -2313,7 +2313,8 @@
   {
     "id": "win-win-run-2027",
     "name": {
-      "en": "Win Win Run"
+      "en": "Win Win Run",
+      "zh-HK": "皇者之戰馬拉松"
     },
     "discipline": "road",
     "region": "hk",
@@ -2323,7 +2324,8 @@
       "zh-HK": "香港"
     },
     "venue": {
-      "en": "Ma On Shan, New Territories"
+      "en": "Sha Tin / Tai Po",
+      "zh-HK": "沙田 / 大埔"
     },
     "startDate": "2027-01-01",
     "series": [],
@@ -2354,15 +2356,17 @@
       }
     ],
     "registration": {
-      "status": "unknown"
+      "status": "closed",
+      "closesAt": "2026-12-14",
+      "url": "https://www.acthk.org/event/p/3963"
     },
     "officialUrl": "https://www.acthk.org/event/p/3963",
     "provenance": {
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
-      "hasManualOverride": false
+      "lastVerifiedAt": "2026-12-28",
+      "hasManualOverride": true
     }
   },
   {
