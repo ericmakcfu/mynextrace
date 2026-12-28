@@ -12,4 +12,16 @@
 #       status: open
 #       opensAt: '2027-01-15'
 #     suppressed: false
-[]
+
+- id: win-win-run-2027
+  name:
+    zh-HK: 皇者之戰馬拉松
+  venue:
+    en: Sha Tin / Tai Po
+    zh-HK: 沙田 / 大埔
+  registration:
+    status: closed
+    closesAt: 2026-12-14
+    url: https://www.acthk.org/event/p/3963
+  provenance:
+    lastVerifiedAt: 2026-12-28
