@@ -1,0 +1,158 @@
+# Automated canonical dataset sync for manual-layer updates.
+#
+# Triggered when data/manual/** changes on main (or manually dispatched).
+# Rebuilds data/canonical/races.json from the manual layer plus scraped
+# snapshots, verifies the repository and static build, then commits the
+# regenerated canonical dataset. When secrets.INGEST_BOT_TOKEN is configured,
+# the commit is pushed directly to main and deploy-pages.yml is invoked via
+# workflow_call (avoiding GITHUB_TOKEN push-chaining restrictions); otherwise a
+# PR is opened/updated and auto-merge is requested, mirroring ingest-races.yml.
+name: Sync Canonical Data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/manual/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-canonical-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync canonical race data
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      pushed_direct: ${{ steps.publish.outputs.pushed_direct }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Rebuild canonical dataset
+        run: pnpm pipeline:merge
+
+      - name: Verify repository and build
+        run: ./scripts/verify.sh --build
+
+      - name: Check for canonical data changes
+        id: data_changes
+        run: |
+          if [ -n "$(git status --porcelain -- data/canonical/races.json)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes to data/canonical/races.json; skipping publish."
+          fi
+
+      - name: Publish canonical data update
+        id: publish
+        if: steps.data_changes.outputs.changed == 'true'
+        env:
+          # A fine-grained PAT in secrets.INGEST_BOT_TOKEN (contents: write,
+          # pull-requests: write) enables direct pushes to main and immediate
+          # Pages deployment via workflow_call. Without it, github.token opens
+          # or updates a PR with auto-merge requested when available.
+          INGEST_BOT_TOKEN: ${{ secrets.INGEST_BOT_TOKEN }}
+          DEFAULT_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          COMMIT_MESSAGE="chore(data): sync canonical races from manual update"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/canonical/races.json
+          git commit -m "$COMMIT_MESSAGE"
+
+          if [ -n "${INGEST_BOT_TOKEN:-}" ]; then
+            AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$INGEST_BOT_TOKEN" | base64 -w 0)"
+            git -c http.extraheader="$AUTH_HEADER" push origin HEAD:refs/heads/main
+            echo "pushed_direct=true" >> "$GITHUB_OUTPUT"
+            echo "Pushed canonical data update directly to main."
+            exit 0
+          fi
+
+          BRANCH="chore/sync-canonical-data"
+          TITLE="$COMMIT_MESSAGE"
+          export GH_TOKEN="$DEFAULT_TOKEN"
+
+          git checkout -B "$BRANCH"
+
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$DEFAULT_TOKEN" | base64 -w 0)"
+          REMOTE_BRANCH_REF="refs/heads/$BRANCH"
+          if git -c http.extraheader="$AUTH_HEADER" ls-remote --exit-code --heads origin \
+            "$BRANCH" >/dev/null 2>&1; then
+            git -c http.extraheader="$AUTH_HEADER" fetch --depth=1 origin \
+              "$BRANCH:refs/remotes/origin/$BRANCH"
+            REMOTE_SHA="$(git rev-parse "refs/remotes/origin/$BRANCH")"
+            git -c http.extraheader="$AUTH_HEADER" push \
+              --force-with-lease="$REMOTE_BRANCH_REF:$REMOTE_SHA" \
+              origin "HEAD:$REMOTE_BRANCH_REF"
+          else
+            git -c http.extraheader="$AUTH_HEADER" push origin "HEAD:$REMOTE_BRANCH_REF"
+          fi
+
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          BODY_FILE="$RUNNER_TEMP/sync-canonical-data-pr-body.md"
+          {
+            printf 'Automated canonical dataset sync triggered by a manual-layer update.\n\n'
+            printf '### Data diff summary\n\n```text\n'
+            git diff --stat HEAD~1 -- data/canonical/races.json
+            printf '```\n\n'
+            printf 'Workflow run: %s\n' "$RUN_URL"
+          } > "$BODY_FILE"
+
+          PR_NUMBER="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr edit "$PR_NUMBER" --title "$TITLE" --body-file "$BODY_FILE"
+          else
+            PR_URL="$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$BODY_FILE")"
+            PR_NUMBER="${PR_URL##*/}"
+            if ! printf '%s' "$PR_NUMBER" | grep -Eq '^[0-9]+$'; then
+              echo "::error::Could not determine pull request number from: $PR_URL"
+              exit 1
+            fi
+          fi
+
+          if ! gh pr merge "$PR_NUMBER" --auto --squash; then
+            echo "::notice::Could not enable auto-merge for PR #$PR_NUMBER. Enable 'Allow auto-merge' in repository settings or merge the PR manually."
+          fi
+
+          echo "pushed_direct=false" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy GitHub Pages
+    needs: sync
+    if: needs.sync.outputs.pushed_direct == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # timeout-minutes is not a supported keyword for reusable-workflow caller
+    # jobs; deploy-pages.yml bounds its own jobs (30m build, 15m deploy).
+    uses: ./.github/workflows/deploy-pages.yml
