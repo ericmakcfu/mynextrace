@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/ericmakcfu/mynextrace/compare/v1.2.0...v1.3.0) (2026-12-28)
+
+
+### Features
+
+* **admin:** add static Git-backed backstage workbench and canonical sync workflow ([#10](https://github.com/ericmakcfu/mynextrace/issues/10)) ([c63bd43](https://github.com/ericmakcfu/mynextrace/commit/c63bd43a73e8085189eb927f84a86bef5d3b6154))
+
 ## [1.2.0](https://github.com/ericmakcfu/mynextrace/compare/v1.1.0...v1.2.0) (2026-12-27)
 
 
