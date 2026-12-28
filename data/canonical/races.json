@@ -4620,6 +4620,79 @@
     }
   },
   {
+    "id": "pok-oi-charity-run-2027",
+    "name": {
+      "en": "Henderson Land x Pok Oi Central Charity Run 2027",
+      "zh-HK": "恒基x博愛中環慈善跑2027"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "startDate": "2027-02-14",
+    "endDate": "2027-02-14",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "Individual 10KM",
+          "zh-HK": "10公里個人賽"
+        },
+        "distanceKm": 10
+      },
+      {
+        "name": {
+          "en": "Corporate & Group 10KM",
+          "zh-HK": "10公里企業及團體組"
+        },
+        "distanceKm": 10
+      },
+      {
+        "name": {
+          "en": "Individual 3KM",
+          "zh-HK": "3公里個人賽"
+        },
+        "distanceKm": 3
+      },
+      {
+        "name": {
+          "en": "Corporate & Group 3KM",
+          "zh-HK": "3公里企業及團體組"
+        },
+        "distanceKm": 3
+      },
+      {
+        "name": {
+          "en": "Individual 1KM Fun Run",
+          "zh-HK": "1公里繽紛跑（個人組）"
+        },
+        "distanceKm": 1
+      },
+      {
+        "name": {
+          "en": "Family 1KM Fun Run",
+          "zh-HK": "1公里繽紛跑（親子組）"
+        },
+        "distanceKm": 1
+      }
+    ],
+    "registration": {
+      "status": "open",
+      "url": "https://pokoirun.hk/zh-hant/form/enrolment-form"
+    },
+    "officialUrl": "https://pokoirun.hk/",
+    "provenance": {
+      "sources": [
+        "manual:backstage"
+      ],
+      "lastVerifiedAt": "2026-12-28",
+      "hasManualOverride": true
+    }
+  },
+  {
     "id": "tarawera-ultra-trail-by-utmb-t14-2027",
     "name": {
       "en": "Tarawera Ultra-Trail by UTMB® - T14"
