@@ -48,7 +48,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -122,7 +122,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -166,7 +166,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -213,7 +213,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -254,7 +254,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -285,7 +285,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -332,7 +332,41 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "rts-raceresults-505",
+    "name": {
+      "en": "第三十一屆新界區新春冬泳錦標賽",
+      "zh-HK": "第三十一屆新界區新春冬泳錦標賽"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "屯門黃金泳灘",
+      "zh-HK": "屯門黃金泳灘"
+    },
+    "startDate": "2027-02-08",
+    "series": [],
+    "categories": [],
+    "registration": {
+      "status": "open",
+      "closesAt": "2027-01-25",
+      "url": "https://www.raceresults.com.hk/event/505"
+    },
+    "officialUrl": "https://www.raceresults.com.hk/event/505",
+    "provenance": {
+      "sources": [
+        "rts-raceresults"
+      ],
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -391,7 +425,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -438,7 +472,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -505,7 +539,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -563,7 +597,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -601,7 +635,7 @@
       "sources": [
         "rts-raceresults"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   }
