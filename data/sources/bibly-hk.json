@@ -1,130 +1,5 @@
 [
   {
-    "id": "gammon-china-coast-marathon-2026",
-    "name": {
-      "en": "Gammon China Coast Marathon 2026"
-    },
-    "discipline": "road",
-    "region": "hk",
-    "countryCode": "HK",
-    "city": {
-      "en": "Hong Kong",
-      "zh-HK": "香港"
-    },
-    "startDate": "2026-12-27",
-    "series": [],
-    "categories": [],
-    "registration": {
-      "status": "unknown"
-    },
-    "officialUrl": "https://bibly.run/events/gammon-china-coast-marathon-2026",
-    "provenance": {
-      "sources": [
-        "bibly-hk"
-      ],
-      "lastVerifiedAt": "2026-12-27",
-      "hasManualOverride": false
-    }
-  },
-  {
-    "id": "sai-kung-district-10km-open-long-run-and-2km-family-run-2026",
-    "name": {
-      "en": "Sai Kung District 10km Open Long Run and 2km Family Run 2026"
-    },
-    "discipline": "road",
-    "region": "hk",
-    "countryCode": "HK",
-    "city": {
-      "en": "Hong Kong",
-      "zh-HK": "香港"
-    },
-    "venue": {
-      "en": "Tseung Kwan O Sports Ground, New Territories"
-    },
-    "startDate": "2026-12-27",
-    "series": [],
-    "categories": [
-      {
-        "name": {
-          "en": "2K"
-        },
-        "distanceKm": 2
-      },
-      {
-        "name": {
-          "en": "10K"
-        },
-        "distanceKm": 10
-      }
-    ],
-    "registration": {
-      "status": "unknown"
-    },
-    "officialUrl": "https://bibly.run/events/sai-kung-district-10km-open-long-run-2km-family-run-2026",
-    "provenance": {
-      "sources": [
-        "bibly-hk"
-      ],
-      "lastVerifiedAt": "2026-12-27",
-      "hasManualOverride": false
-    }
-  },
-  {
-    "id": "tai-po-half-marathon-2026",
-    "name": {
-      "en": "Tai Po Half Marathon"
-    },
-    "discipline": "road",
-    "region": "hk",
-    "countryCode": "HK",
-    "city": {
-      "en": "Hong Kong",
-      "zh-HK": "香港"
-    },
-    "venue": {
-      "en": "New Territories"
-    },
-    "startDate": "2026-12-27",
-    "series": [],
-    "categories": [
-      {
-        "name": {
-          "en": "1K"
-        },
-        "distanceKm": 1
-      },
-      {
-        "name": {
-          "en": "3K"
-        },
-        "distanceKm": 3
-      },
-      {
-        "name": {
-          "en": "10K"
-        },
-        "distanceKm": 10
-      },
-      {
-        "name": {
-          "en": "21.1K"
-        },
-        "distanceKm": 21.1
-      }
-    ],
-    "registration": {
-      "status": "unknown"
-    },
-    "officialUrl": "https://bibly.run/events/tai-po-half-marathon-2026",
-    "provenance": {
-      "sources": [
-        "bibly-hk"
-      ],
-      "lastVerifiedAt": "2026-12-27",
-      "hasManualOverride": false
-    }
-  },
-  {
     "id": "dragon-soar-2027",
     "name": {
       "en": "Dragon Soar"
@@ -160,7 +35,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -215,7 +90,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -258,7 +133,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -313,7 +188,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -357,7 +232,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -400,7 +275,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -443,7 +318,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -498,7 +373,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -535,7 +410,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -584,7 +459,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -628,7 +503,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -677,7 +552,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -704,7 +579,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -747,7 +622,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -784,7 +659,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -821,7 +696,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -848,7 +723,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -897,7 +772,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -947,7 +822,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -984,7 +859,7 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   },
@@ -1021,7 +896,143 @@
       "sources": [
         "bibly-hk"
       ],
-      "lastVerifiedAt": "2026-12-27",
+      "lastVerifiedAt": "2026-12-31",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "fat-mak-trail-race-2027",
+    "name": {
+      "en": "Fat Mak Trail Race"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "New Territories"
+    },
+    "startDate": "2027-01-31",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "35.3K"
+        },
+        "distanceKm": 35.3
+      },
+      {
+        "name": {
+          "en": "35K"
+        },
+        "distanceKm": 35
+      },
+      {
+        "name": {
+          "en": "14K"
+        },
+        "distanceKm": 14
+      },
+      {
+        "name": {
+          "en": "13.9K"
+        },
+        "distanceKm": 13.9
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://bibly.run/events/fat-mak-trail-race-2027",
+    "provenance": {
+      "sources": [
+        "bibly-hk"
+      ],
+      "lastVerifiedAt": "2026-12-31",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "four-sacred-beasts-black-tortoise-town-tai-tong-2027",
+    "name": {
+      "en": "Four Sacred Beasts: Black Tortoise Town (Tai Tong)"
+    },
+    "discipline": "road",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "New Territories"
+    },
+    "startDate": "2027-01-31",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "19.9K"
+        },
+        "distanceKm": 19.9
+      },
+      {
+        "name": {
+          "en": "8.9K"
+        },
+        "distanceKm": 8.9
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://bibly.run/events/four-sacred-beasts-black-tortoise-town-tai-tong-2027",
+    "provenance": {
+      "sources": [
+        "bibly-hk"
+      ],
+      "lastVerifiedAt": "2026-12-31",
+      "hasManualOverride": false
+    }
+  },
+  {
+    "id": "mini-4-trails-hong-kong-trail-2027",
+    "name": {
+      "en": "Mini 4 Trails 迷你四徑 @ Hong Kong Trail",
+      "zh-HK": "4 迷你四徑 @"
+    },
+    "discipline": "trail",
+    "region": "hk",
+    "countryCode": "HK",
+    "city": {
+      "en": "Hong Kong",
+      "zh-HK": "香港"
+    },
+    "venue": {
+      "en": "香港仔, HK"
+    },
+    "startDate": "2027-01-31",
+    "series": [],
+    "categories": [
+      {
+        "name": {
+          "en": "16K"
+        },
+        "distanceKm": 16
+      }
+    ],
+    "registration": {
+      "status": "unknown"
+    },
+    "officialUrl": "https://www.fourtrailsmini.com/en/home/",
+    "provenance": {
+      "sources": [
+        "bibly-hk"
+      ],
+      "lastVerifiedAt": "2026-12-31",
       "hasManualOverride": false
     }
   }
